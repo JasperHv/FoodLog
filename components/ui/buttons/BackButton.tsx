@@ -13,7 +13,7 @@ export const BackButton = () => {
     if (navigation.canGoBack()) {
       router.back()
     } else {
-      router.replace("/auth/preloging")
+      router.replace("/auth/prelogin")
     }
   }
 

@@ -1,4 +1,7 @@
 {
+  "common": {
+    "back": "Terug"
+  },
   "diary": {
     "title": "Dagboek",
     "description": "Hier kun je je eten loggen",
@@ -19,7 +22,8 @@
     },
     "register": {
       "title": "Registreren",
-      "description": "Maak een account aan om je eten te loggen"
+      "description": "Maak een account aan om je eten te loggen",
+      "checkInbox": "Controleer je inbox om je e-mailadres te bevestigen."
     },
     "resetPassword": {
       "title": "Wachtwoord resetten",

@@ -22,7 +22,8 @@
     },
     "register": {
       "title": "Register",
-      "description": "Create an account to start logging your food"
+      "description": "Create an account to start logging your food",
+      "checkInbox": "Please check your inbox to verify your email address."
     },
     "resetPassword": {
       "title": "Reset password",
