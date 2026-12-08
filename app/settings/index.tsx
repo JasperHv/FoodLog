@@ -6,8 +6,8 @@ export default function Home() {
   const { t } = useTranslation()
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>{t("settings.title")}</Text>
-      <Text style={styles.subtitle}>{t("settings.description")}</Text>
+      <Text style={styles.title}>{t("profile.title")}</Text>
+      <Text style={styles.subtitle}>{t("profile.description")}</Text>
     </SafeAreaView>
   )
 }
