@@ -7,5 +7,5 @@ export default function Root() {
     return <Redirect href="/(app)/diary" />
   }
 
-  return <Redirect href="/auth/preloging" />
+  return <Redirect href="/auth/prelogin" />
 }

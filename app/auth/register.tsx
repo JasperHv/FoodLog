@@ -1,18 +1,49 @@
 import { BackButton } from "@components/ui/buttons/BackButton"
-import { RegisterForm } from "@components/_auth/RegisterForm"
+import {
+  RegisterForm,
+  type RegisterValues,
+} from "@components/_auth/RegisterForm"
 import { Button } from "@components/ui/buttons/Button"
-import { router } from "expo-router"
+import { router, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
+  Alert,
   KeyboardAvoidingView,
   ScrollView,
   StyleSheet,
   Text,
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { useState } from "react"
+import { supabase } from "@lib/supabase/supabase"
 
 export default function Register() {
   const { t } = useTranslation()
+  const { navigate } = useRouter()
+  const [loading, setLoading] = useState(false)
+
+  async function signUpWithEmail({ email, password }: RegisterValues) {
+    setLoading(true)
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+    })
+
+    if (error) {
+      Alert.alert(error.message)
+      setLoading(false)
+      return
+    }
+    if (!session) {
+      Alert.alert(t("auth.register.checkInbox"))
+      setLoading(false)
+      return
+    }
+    setLoading(false)
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -26,7 +57,10 @@ export default function Register() {
           <Text style={styles.title}>{t("auth.register.title")}</Text>
           <Text style={styles.subtitle}>{t("auth.register.description")}</Text>
 
-          <RegisterForm onSubmit={() => {}} />
+          <RegisterForm
+            onSubmit={signUpWithEmail}
+            status={loading ? "loading" : "idle"}
+          />
 
           <Button
             onPress={() => router.replace("/auth/login")}
