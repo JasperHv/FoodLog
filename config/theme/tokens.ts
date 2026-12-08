@@ -15,6 +15,8 @@ export type ColorTokens = {
   background: string
   /** Hairline separators and outlines. */
   border: string
+  /** Outline of the focused input. */
+  borderFocus: string
   /** Destructive actions. */
   danger: string
   /** Label/icon colour on top of `accent`. */
@@ -27,6 +29,8 @@ export type ColorTokens = {
   textInverted: string
   /** Default text. */
   textPrimary: string
+  /** Labels, placeholders and helper text. */
+  textSecondary: string
 }
 
 // TODO(human): choose FoodLog's brand colours for the light theme.
@@ -35,12 +39,14 @@ export const lightColors: ColorTokens = {
   accentMuted: "#DCEBDD",
   background: "#FFFFFF",
   border: "#E2E2E2",
+  borderFocus: "#111111",
   danger: "#C62828",
   onAccent: "#FFFFFF",
   surface: "#FFFFFF",
   surfaceInverted: "#111111",
   textInverted: "#FFFFFF",
   textPrimary: "#111111",
+  textSecondary: "#6B6B6B",
 }
 
 export const darkColors: ColorTokens = {
@@ -48,10 +54,12 @@ export const darkColors: ColorTokens = {
   accentMuted: "#25382A",
   background: "#0B0B0B",
   border: "#2A2A2A",
+  borderFocus: "#F5F5F5",
   danger: "#EF5350",
   onAccent: "#0B0B0B",
   surface: "#161616",
   surfaceInverted: "#F5F5F5",
   textInverted: "#111111",
   textPrimary: "#F5F5F5",
+  textSecondary: "#A0A0A0",
 }
