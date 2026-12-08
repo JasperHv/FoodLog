@@ -1,0 +1,13 @@
+{
+  "diary": {
+    "title": "Dagboek",
+    "description": "Hier kun je je eten loggen",
+    "empty": "Je hebt nog geen eten gelogd voor deze dag"
+  },
+  "profile": {
+    "title": "Profiel",
+    "description": "Hier kun je je profiel bewerken",
+    "name": "{{name}}"
+  },
+  "title": "FoodLog"
+}

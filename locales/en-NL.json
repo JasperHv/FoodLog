@@ -1,0 +1,13 @@
+{
+  "diary": {
+    "title": "Diary",
+    "description": "Here you can log your food",
+    "empty": "You have not logged any food for this day"
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "Here you can edit your profile",
+    "name": "{{name}}"
+  },
+  "title": "FoodLog"
+}

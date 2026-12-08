@@ -1,11 +1,13 @@
+import { useTranslation } from "react-i18next"
 import { StyleSheet, Text } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
 export default function Home() {
+  const { t } = useTranslation()
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>FoodLog</Text>
-      <Text style={styles.subtitle}>Nothing logged yet.</Text>
+      <Text style={styles.title}>{t("title")}</Text>
+      <Text style={styles.subtitle}>{t("diary.empty")}</Text>
     </SafeAreaView>
   )
 }
