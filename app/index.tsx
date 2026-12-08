@@ -1,7 +1,8 @@
 import { Redirect } from "expo-router"
-
+import { useSession } from "@lib/auth/SessionProvider"
 export default function Root() {
-  const isLoggedIn = false // TODO: Replace with your actual login check logic
+  const { session } = useSession()
+  const isLoggedIn = session !== null
 
   if (isLoggedIn) {
     return <Redirect href="/(app)/diary" />

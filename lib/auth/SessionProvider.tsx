@@ -1,0 +1,50 @@
+import { supabase } from "@lib/supabase/supabase"
+import type { Session } from "@supabase/supabase-js"
+import {
+  createContext,
+  type PropsWithChildren,
+  useContext,
+  useEffect,
+  useState,
+} from "react"
+
+type SessionContextValue = {
+  session: Session | null
+  isLoading: boolean
+}
+
+const SessionContext = createContext<SessionContextValue | null>(null)
+
+export function SessionProvider({ children }: PropsWithChildren) {
+  const [session, setSession] = useState<Session | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Every event carries the latest session (null when signed out),
+      // including INITIAL_SESSION, which is what ends the loading state.
+      setSession(session)
+      setIsLoading(false)
+    })
+
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  return (
+    <SessionContext.Provider value={{ session, isLoading }}>
+      {children}
+    </SessionContext.Provider>
+  )
+}
+
+export function useSession() {
+  const value = useContext(SessionContext)
+  if (!value) {
+    throw new Error("useSession must be used inside a <SessionProvider>")
+  }
+  return value
+}
