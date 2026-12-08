@@ -18,7 +18,8 @@
     },
     "login": {
       "title": "Inloggen",
-      "description": "Hier kun je inloggen op je account"
+      "description": "Hier kun je inloggen op je account",
+      "error": "Inloggen mislukt. Controleer je e-mailadres en wachtwoord en probeer het opnieuw."
     },
     "register": {
       "title": "Registreren",

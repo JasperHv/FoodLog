@@ -18,7 +18,8 @@
     },
     "login": {
       "title": "Login",
-      "description": "Here you can log in to your account"
+      "description": "Here you can log in to your account",
+      "error": "Login failed. Check your email and password and try again."
     },
     "register": {
       "title": "Register",

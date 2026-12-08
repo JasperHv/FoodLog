@@ -27,7 +27,7 @@ export default function Login() {
     })
 
     if (error) {
-      Alert.alert(error.message)
+      Alert.alert(t("auth.login.error"))
       setLoading(false)
       return
     }
