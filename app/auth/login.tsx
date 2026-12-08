@@ -2,7 +2,7 @@ import { BackButton } from "@components/ui/buttons/BackButton"
 import { LoginForm, type LoginValues } from "@components/_auth/LoginForm"
 import { Button } from "@components/ui/buttons/Button"
 import { supabase } from "@lib/supabase/supabase"
-import { router, useRouter } from "expo-router"
+import { router } from "expo-router"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
@@ -16,24 +16,22 @@ import { SafeAreaView } from "react-native-safe-area-context"
 
 export default function Login() {
   const { t } = useTranslation()
-  const { navigate } = useRouter()
   const [loading, setLoading] = useState(false)
 
   async function signInWithEmail({ email, password }: LoginValues) {
     setLoading(true)
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
 
-    if (error) {
-      Alert.alert(t("auth.login.error"))
+      if (error) {
+        Alert.alert(t("auth.login.error"))
+      }
+    } finally {
       setLoading(false)
-      return
     }
-
-    setLoading(false)
-    navigate("/(app)/diary")
   }
 
   return (
