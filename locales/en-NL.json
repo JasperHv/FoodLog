@@ -1,8 +1,37 @@
 {
+  "common": {
+    "back": "Back"
+  },
   "diary": {
     "title": "Diary",
     "description": "Here you can log your food",
     "empty": "You have not logged any food for this day"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "forgotPassword": "Forgot password?",
+    "actions": {
+      "login": "Login",
+      "register": "Register"
+    },
+    "login": {
+      "title": "Login",
+      "description": "Here you can log in to your account"
+    },
+    "register": {
+      "title": "Register",
+      "description": "Create an account to start logging your food"
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "sendLink": "Send reset link",
+      "success": "Your password has been reset successfully. You can now log in with your new password.",
+      "error": "There was an error resetting your password. Please try again.",
+      "emailSent": "If an account with that email exists, we have sent a password reset link to your email. Please check your inbox.",
+      "sendError": "There was an error sending the password reset link. Please try again."
+    }
   },
   "profile": {
     "title": "Profile",

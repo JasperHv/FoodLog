@@ -4,6 +4,32 @@
     "description": "Hier kun je je eten loggen",
     "empty": "Je hebt nog geen eten gelogd voor deze dag"
   },
+  "auth": {
+    "email": "E-mail",
+    "password": "Wachtwoord",
+    "confirmPassword": "Bevestig wachtwoord",
+    "forgotPassword": "Wachtwoord vergeten?",
+    "actions": {
+      "login": "Inloggen",
+      "register": "Registreren"
+    },
+    "login": {
+      "title": "Inloggen",
+      "description": "Hier kun je inloggen op je account"
+    },
+    "register": {
+      "title": "Registreren",
+      "description": "Maak een account aan om je eten te loggen"
+    },
+    "resetPassword": {
+      "title": "Wachtwoord resetten",
+      "sendLink": "Stuur resetlink",
+      "success": "Je wachtwoord is succesvol gereset. Je kunt nu inloggen met je nieuwe wachtwoord.",
+      "error": "Er is iets misgegaan bij het resetten van je wachtwoord. Probeer het opnieuw.",
+      "emailSent": "Als er een account met dat e-mailadres bestaat, hebben we een link om je wachtwoord te resetten naar je e-mail gestuurd. Controleer je inbox.",
+      "sendError": "Er is iets misgegaan bij het versturen van de resetlink. Probeer het opnieuw."
+    }
+  },
   "profile": {
     "title": "Profiel",
     "description": "Hier kun je je profiel bewerken",
