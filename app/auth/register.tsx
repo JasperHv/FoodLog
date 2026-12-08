@@ -4,7 +4,7 @@ import {
   type RegisterValues,
 } from "@components/_auth/RegisterForm"
 import { Button } from "@components/ui/buttons/Button"
-import { router, useRouter } from "expo-router"
+import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
   Alert,
@@ -19,7 +19,6 @@ import { supabase } from "@lib/supabase/supabase"
 
 export default function Register() {
   const { t } = useTranslation()
-  const { navigate } = useRouter()
   const [loading, setLoading] = useState(false)
 
   async function signUpWithEmail({ email, password }: RegisterValues) {
