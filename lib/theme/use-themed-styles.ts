@@ -4,7 +4,10 @@ import { useTheme } from "./use-theme"
 type StylesFactory<T> = (theme: Theme) => T
 
 // One result per (factory, scheme), shared by every instance of a component.
-const cache = new WeakMap<StylesFactory<unknown>, Map<Theme["scheme"], unknown>>()
+const cache = new WeakMap<
+  StylesFactory<unknown>,
+  Map<Theme["scheme"], unknown>
+>()
 
 /**
  * Declare `makeStyles` at module scope. An inline factory is a new function on

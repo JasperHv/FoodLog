@@ -52,7 +52,10 @@ export const resolveColors = (
   const { colors } = theme
 
   const fill: Record<ButtonVariant, { background: string; content: string }> = {
-    primary: { background: colors.surfaceInverted, content: colors.textInverted },
+    primary: {
+      background: colors.surfaceInverted,
+      content: colors.textInverted,
+    },
     secondary: { background: colors.accent, content: colors.onAccent },
     tertiary: { background: colors.accentMuted, content: colors.textPrimary },
     danger: { background: colors.danger, content: colors.textInverted },
@@ -83,5 +86,9 @@ export const resolveColors = (
     }
   }
 
-  return { background: "transparent", border: "transparent", content: ink[variant] }
+  return {
+    background: "transparent",
+    border: "transparent",
+    content: ink[variant],
+  }
 }
