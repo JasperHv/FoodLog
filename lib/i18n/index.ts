@@ -28,7 +28,7 @@ function resolveLanguage(deviceLocales: Locale[]): SupportedLanguage {
   return FALLBACK_LANGUAGE
 }
 
-i18n.use(initReactI18next).init({
+i18n["use"](initReactI18next).init({
   resources: {
     "en-NL": { translation: enNL },
     "nl-NL": { translation: nlNL },
