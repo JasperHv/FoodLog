@@ -1,5 +1,12 @@
 import { Redirect } from "expo-router"
-
+import { useSession } from "@lib/auth/SessionProvider"
 export default function Root() {
-  return <Redirect href="/diary" />
+  const { session } = useSession()
+  const isLoggedIn = session !== null
+
+  if (isLoggedIn) {
+    return <Redirect href="/(app)/diary" />
+  }
+
+  return <Redirect href="/auth/prelogin" />
 }

@@ -8,5 +8,7 @@
   "editor.formatOnSave": true,
   "json.schemaDownload.trustedDomains": {
     "https://supabase.com/schemas/": true
-  }
+  },
+  "i18n-ally.localesPaths": ["locales", "lib/i18n"],
+  "i18n-ally.keystyle": "nested"
 }
