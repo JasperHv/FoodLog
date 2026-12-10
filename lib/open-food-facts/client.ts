@@ -1,14 +1,17 @@
-const productBaseUrl = process.env.OPEN_FOOD_FACTS_URL
-const searchBaseUrl = process.env.OPEN_FOOD_FACTS_SEARCH_URL
-const contact = process.env.OPEN_FOOD_FACTS_CONTACT
+import Constants from "expo-constants"
+
+const productBaseUrl = process.env.EXPO_PUBLIC_OPEN_FOOD_FACTS_URL
+const searchBaseUrl = process.env.EXPO_PUBLIC_OPEN_FOOD_FACTS_SEARCH_URL
+const contact = process.env.EXPO_PUBLIC_OPEN_FOOD_FACTS_CONTACT
 
 if (!productBaseUrl || !searchBaseUrl || !contact) {
   throw new Error("Open Food Facts URL(s) and/or contact are missing")
 }
 
 const AppName = "FoodLog"
+const version = Constants.expoConfig?.version ?? "unknown"
 // Open Food Facts asks for "AppName/Version (ContactEmail)".
-const USER_AGENT = `${AppName}/0.1 (${contact})`
+const USER_AGENT = `${AppName}/${version} (${contact})`
 
 // fetch has no built-in timeout, and a hung request on a phone is worse than a failed one.
 const TIMEOUT_MS = 10_000
