@@ -1,16 +1,30 @@
 version: 2
 updates:
+  # Version updates: one grouped PR per month. Security fixes are separate (Dependabot security updates)
+  # and open immediately.
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      npm-monthly:
+        patterns: ["*"]
     # Expo pins SDK-compatible versions; bump those with `npx expo install --fix`, not Dependabot.
     ignore:
       - dependency-name: "expo*"
-      - dependency-name: "react-native*"
       - dependency-name: "@expo/*"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native*"
+      - dependency-name: "@react-native*"
+      - dependency-name: "@react-native-async-storage/*"
+      - dependency-name: "typescript"
+      - dependency-name: "eslint*"
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      actions-monthly:
+        patterns: ["*"]
