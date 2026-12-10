@@ -197,7 +197,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id: string
-          reference?: number
+          reference?: never
           show_macros?: boolean
         }
         Update: {
@@ -205,7 +205,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
-          reference?: number
+          reference?: never
           show_macros?: boolean
         }
         Relationships: [
