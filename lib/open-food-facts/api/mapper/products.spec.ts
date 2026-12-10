@@ -55,9 +55,9 @@ describe("productToFood", () => {
     })
 
     it("trims the name", () => {
-      expect(productToFood({ code: "1", product_name: " Nutella " })?.name).toBe(
-        "Nutella",
-      )
+      expect(
+        productToFood({ code: "1", product_name: " Nutella " })?.name,
+      ).toBe("Nutella")
     })
   })
 
@@ -138,9 +138,9 @@ describe("productToFood", () => {
       productToFood({ code: "1", product_name: "x", nutriments })?.nutrients
 
     it("strips the _100g suffix", () => {
-      expect(nutrientsOf({ sodium_100g: 0.4, "vitamin-c_100g": 0.0053 })).toEqual(
-        { sodium: 0.4, "vitamin-c": 0.0053 },
-      )
+      expect(
+        nutrientsOf({ sodium_100g: 0.4, "vitamin-c_100g": 0.0053 }),
+      ).toEqual({ sodium: 0.4, "vitamin-c": 0.0053 })
     })
 
     it("leaves out the main nutrients, which have their own columns", () => {
@@ -184,6 +184,27 @@ describe("productToFood", () => {
     })
   })
 
+  describe("column limits", () => {
+    const row = (nutriments: Product["nutriments"]) =>
+      productToFood({ code: "1", product_name: "x", nutriments })
+
+    it("nulls amounts that do not fit their column", () => {
+      expect(row({ "energy-kcal_100g": 100000 })?.kcal_per_100).toBeNull()
+      expect(row({ salt_100g: 10000 })?.salt_per_100).toBeNull()
+    })
+
+    it("keeps the largest amounts that fit", () => {
+      expect(row({ "energy-kcal_100g": 99999.99 })?.kcal_per_100).toBe(99999.99)
+      expect(row({ salt_100g: 9999.999 })?.salt_per_100).toBe(9999.999)
+    })
+
+    it("excludes pH from nutrients", () => {
+      expect(row({ ph_100g: 3, sodium_100g: 0.1 })?.nutrients).toEqual({
+        sodium: 0.1,
+      })
+    })
+  })
+
   describe("serving", () => {
     const servingOf = (serving_quantity: Product["serving_quantity"]) =>
       productToFood({ code: "1", product_name: "x", serving_quantity })
@@ -197,6 +218,15 @@ describe("productToFood", () => {
       expect(servingOf(undefined)).toBeNull()
       expect(servingOf(0)).toBeNull()
       expect(servingOf("abc")).toBeNull()
+    })
+
+    it("is null when it rounds to zero or does not fit the column", () => {
+      expect(servingOf(0.004)).toBeNull()
+      expect(servingOf(100000)).toBeNull()
+    })
+
+    it("is rounded to 2 decimals", () => {
+      expect(servingOf(12.345)).toBe(12.35)
     })
 
     it("is null for the label when there is no serving size", () => {

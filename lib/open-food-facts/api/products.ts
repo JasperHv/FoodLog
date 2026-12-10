@@ -20,6 +20,10 @@ import {
 export async function getProductByBarcode(
   code: string,
 ): Promise<Product | null> {
+  // "." and ".." are not changed by encodeURIComponent, and the URL parser
+  // would turn them into a different route.
+  if (/^\.+$/.test(code)) throw new InvalidBarcodeError(code)
+
   const response = await openFoodFactsClient(
     "product",
     `/api/v3/product/${encodeURIComponent(code)}`,

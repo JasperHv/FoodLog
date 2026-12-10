@@ -82,6 +82,13 @@ describe("getProductByBarcode", () => {
     await expect(result).rejects.toMatchObject({ code: "abc" })
   })
 
+  it("rejects dot-segment barcodes without sending a request", async () => {
+    await expect(getProductByBarcode("..")).rejects.toBeInstanceOf(
+      InvalidBarcodeError,
+    )
+    expect(client).not.toHaveBeenCalled()
+  })
+
   it("throws a plain error for other failures", async () => {
     client.mockResolvedValue(respond(503))
 
