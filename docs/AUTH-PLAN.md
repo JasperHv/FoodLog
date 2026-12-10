@@ -25,17 +25,17 @@ Branch: `feat-auth` · PR: https://github.com/JasperHv/FoodLog/pull/1
 - [x] **3. Auth UI** — `components/_auth/LoginForm`, `RegisterForm`, `app/auth/*` screens, i18n strings.
 - [x] **4. Login call** (`app/auth/login.tsx`) — `signInWithPassword`, loading state, one generic translated error (`auth.login.error`).
   Docs: https://supabase.com/docs/reference/javascript/auth-signinwithpassword
-- [ ] **5. Session provider** (`lib/auth/SessionProvider.tsx`) — context exposing `{ session, isLoading }` + `useSession()`. Subscribe to `onAuthStateChange` in a `useEffect`, `INITIAL_SESSION` ends loading, unsubscribe on cleanup. Do not call other Supabase methods inside the callback (defer with `setTimeout`).
+- [x] **5. Session provider** (`lib/auth/SessionProvider.tsx`) — context exposing `{ session, isLoading }` + `useSession()`. Subscribe to `onAuthStateChange` in a `useEffect`, `INITIAL_SESSION` ends loading, unsubscribe on cleanup. Do not call other Supabase methods inside the callback (defer with `setTimeout`).
   Docs: https://supabase.com/docs/reference/javascript/auth-onauthstatechange
-- [ ] **6. Routing guards** — wrap the app in `SessionProvider` in `app/_layout.tsx`; use `Stack.Protected` so `(app)` is only reachable with a session and `auth` only without one. Show nothing (or the splash screen) while `isLoading`, to avoid a login-screen flash. Remove the `isLoggedIn = false` placeholder in `app/index.tsx` and the manual `navigate("/(app)/diary")` after login.
+- [x] **6. Routing guards** — wrap the app in `SessionProvider` in `app/_layout.tsx`; use `Stack.Protected` so `(app)` is only reachable with a session and `auth` only without one. Show nothing (or the splash screen) while `isLoading`, to avoid a login-screen flash. Remove the `isLoggedIn = false` placeholder in `app/index.tsx` and the manual `navigate("/(app)/diary")` after login.
   Docs: https://docs.expo.dev/router/advanced/protected.md · https://docs.expo.dev/router/advanced/authentication/
-- [ ] **7. Sign out** — button on Settings (`app/(app)/settings/index.tsx`) calling `supabase.auth.signOut()`; the guard returns the user to login.
+- [x] **7. Sign out** — button on Settings (`app/(app)/settings/index.tsx`) calling `supabase.auth.signOut()`; the guard returns the user to login.
   Docs: https://supabase.com/docs/reference/javascript/auth-signout
-- [ ] **8. Verify on iOS** — login with a real account; session survives a full app restart; sign out returns to login; tabs unreachable while signed out; no login flash on startup; `npx expo lint` and `npx tsc --noEmit` pass.
+- [x] **8. Verify on iOS** — login with a real account; session survives a full app restart; sign out returns to login; tabs unreachable while signed out; no login flash on startup; `npx expo lint` and `npx tsc --noEmit` pass.
 
 ## Later
 
-- [ ] Encrypted session storage: `LargeSecureStore` (AES key in SecureStore, ciphertext in AsyncStorage). Skeleton exists at `lib/supabase/LargeSecureStore.ts`. Swapping it in is a one-line change to `storage`. Docs: https://supabase.com/docs/reference/javascript/initializing (React Native example) and https://docs.expo.dev/versions/v58.0.0/sdk/securestore/
+- [ ] Encrypted session storage: `LargeSecureStore` (AES key in SecureStore, ciphertext in AsyncStorage). Swapping it in is a one-line change to `storage`. Docs: https://supabase.com/docs/reference/javascript/initializing (React Native example) and https://docs.expo.dev/versions/v58.0.0/sdk/securestore/
 - [ ] Remove or implement `register.tsx` and `reset-password.tsx` (reset needs email links + deep links).
 
 ## Out of scope here
