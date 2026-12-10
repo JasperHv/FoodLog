@@ -15,7 +15,10 @@ export type FoodSource = Pick<
   | "product_quantity_unit"
   | "serving_quantity_unit"
   | "nutriments"
->
+> & {
+  // A product sends a string, a search hit sends an array of tags.
+  brands?: string | string[]
+}
 
 // The main nutrients have their own columns, so they must not be copied into
 // the `nutrients` JSON as well.
@@ -46,6 +49,18 @@ function toAmount(value: unknown): number | null {
 }
 
 /**
+ * Picks the first brand, from either format:
+ * "Ferrero, Nutella" (product), or ["xx:ferrero", "xx:nutella"] (search tags,
+ * whose language prefix is dropped).
+ */
+function toBrand(brands: string | string[] | undefined): string | null {
+  const first = Array.isArray(brands)
+    ? brands[0]?.replace(/^[a-z]{2,3}:/, "")
+    : brands?.split(",")[0]
+  return first?.trim() || null
+}
+
+/**
  * Builds the `nutrients` JSON: every `<name>_100g` number that is not a main
  * nutrient or a non-nutrient, keyed by `<name>` (e.g. {"sodium": 0.0428}).
  */
@@ -67,13 +82,9 @@ function toNutrients(nutriments: Nutriments): Record<string, number> {
 
 /**
  * Builds a `foods` row from the fields a product and a search hit share.
- * The brand is passed in because the two sources format it differently.
  * Returns null when there is no name, because `foods.name` is required.
  */
-export function toFoodRow(
-  source: FoodSource,
-  brand: string | null,
-): FoodRowInput | null {
+export function toFoodRow(source: FoodSource): FoodRowInput | null {
   const name = source.product_name?.trim()
   if (!name) return null
 
@@ -90,7 +101,7 @@ export function toFoodRow(
     // Use the code from the response: the API normalizes the scanned one.
     barcode: source.code,
     name,
-    brand,
+    brand: toBrand(source.brands),
 
     kcal_per_100: toAmount(nutriments["energy-kcal_100g"]),
     protein_per_100: toAmount(nutriments.proteins_100g),
