@@ -24,7 +24,7 @@ type Host = "product" | "search"
  * (null for "product not found", an error for everything else) belongs to
  * the api functions, not to the client.
  */
-export async function openFoodFactsGet(
+export async function openFoodFactsClient(
   host: Host,
   path: string,
   params: Record<string, string> = {},
