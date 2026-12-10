@@ -22,7 +22,13 @@ export function SessionProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (__DEV__) {
+        // Log the user only, never the session: it holds the access and
+        // refresh tokens. Plain logging is safe here; calling other Supabase
+        // methods inside this callback is not (it can deadlock).
+        console.log(`[auth] ${event}`, session?.user ?? "no user")
+      }
       // Every event carries the latest session (null when signed out),
       // including INITIAL_SESSION, which is what ends the loading state.
       setSession(session)
