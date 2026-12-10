@@ -12,6 +12,7 @@
     "password": "Wachtwoord",
     "confirmPassword": "Bevestig wachtwoord",
     "forgotPassword": "Wachtwoord vergeten?",
+    "logoutError": "Uitloggen mislukt. Probeer het opnieuw.",
     "actions": {
       "login": "Inloggen",
       "register": "Registreren",
