@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # Expo pins SDK-compatible versions; bump those with `npx expo install --fix`, not Dependabot.
+    ignore:
+      - dependency-name: "expo*"
+      - dependency-name: "react-native*"
+      - dependency-name: "@expo/*"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
