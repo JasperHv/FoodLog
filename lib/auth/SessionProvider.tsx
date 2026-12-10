@@ -40,6 +40,28 @@ export function SessionProvider({ children }: PropsWithChildren) {
     }
   }, [])
 
+  // Dev only: log which profile (reference number) just signed in. A separate
+  // effect on purpose: querying inside onAuthStateChange's callback can deadlock.
+  const userId = session?.user.id
+  useEffect(() => {
+    if (!__DEV__ || !userId) return
+
+    supabase
+      .from("profiles")
+      .select("reference, display_name")
+      .eq("id", userId)
+      .single()
+      .then(({ data, error }) => {
+        if (error) {
+          console.log("[auth] could not load profile:", error.message)
+        } else {
+          console.log(
+            `[auth] profile #${data.reference} (${data.display_name ?? "no display name"})`
+          )
+        }
+      })
+  }, [userId])
+
   return (
     <SessionContext.Provider value={{ session, isLoading }}>
       {children}
