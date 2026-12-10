@@ -1,5 +1,5 @@
 import type { TablesInsert } from "@lib/supabase/database.types"
-import type { Product } from "./api/types"
+import type { Product } from "../types/products"
 
 /** A `foods` row ready to insert, except for `created_by`, which the caller knows. */
 export type FoodRowInput = Omit<TablesInsert<"foods">, "created_by">
