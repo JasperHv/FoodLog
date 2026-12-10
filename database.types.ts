@@ -188,6 +188,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          reference: number
           show_macros: boolean
         }
         ComputedFields: never
@@ -196,6 +197,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id: string
+          reference?: never
           show_macros?: boolean
         }
         Update: {
@@ -203,6 +205,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          reference?: never
           show_macros?: boolean
         }
         Relationships: [
