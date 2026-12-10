@@ -6,8 +6,9 @@ if (!productBaseUrl || !searchBaseUrl || !contact) {
   throw new Error("Open Food Facts URL(s) and/or contact are missing")
 }
 
+const AppName = "FoodLog"
 // Open Food Facts asks for "AppName/Version (ContactEmail)".
-const USER_AGENT = `FoodLog/0.1 (${contact})`
+const USER_AGENT = `${AppName}/0.1 (${contact})`
 
 // fetch has no built-in timeout, and a hung request on a phone is worse than a failed one.
 const TIMEOUT_MS = 10_000
