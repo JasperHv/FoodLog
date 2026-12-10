@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
 import { openFoodFactsClient } from "@lib/open-food-facts/client"
+import { InvalidSearchQueryError } from "./errors"
 import { checkSearchHealth, searchProducts } from "./search"
 import { SEARCH_FIELDS } from "./types/search"
 
@@ -92,6 +93,35 @@ describe("searchProducts", () => {
       })
     },
   )
+
+  it.each(["InvalidLuceneQueryError", "FreeWildCardError"])(
+    "throws InvalidSearchQueryError when the server rejects the query (%s)",
+    async (title) => {
+      client.mockResolvedValue(respond(400, { errors: [{ title }] }))
+
+      const result = searchProducts("  cheese:  ")
+
+      await expect(result).rejects.toBeInstanceOf(InvalidSearchQueryError)
+      await expect(result).rejects.toMatchObject({ query: "cheese:" })
+    },
+  )
+
+  it("throws a plain error for a 400 that is not about the query", async () => {
+    client.mockResolvedValue(respond(400, { errors: [{ title: "Other" }] }))
+
+    const result = searchProducts("nutella")
+
+    await expect(result).rejects.toThrow("failed (400)")
+    await expect(result).rejects.not.toBeInstanceOf(InvalidSearchQueryError)
+  })
+
+  it("throws a plain error for invalid parameters (422)", async () => {
+    client.mockResolvedValue(respond(422, { detail: [] }))
+
+    await expect(searchProducts("nutella", { page: 0 })).rejects.toThrow(
+      "failed (422)",
+    )
+  })
 
   it("throws when the request fails", async () => {
     client.mockResolvedValue(respond(503))

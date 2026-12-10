@@ -48,6 +48,10 @@ export type SearchHealthResponse = {
   status: string
 }
 
+export type SearchErrorResponse = {
+  errors?: { title?: string }[]
+}
+
 export type SearchProductsResponse = {
   hits: SearchHit[]
   /** Total number of matches over all pages. */
