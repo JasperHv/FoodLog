@@ -43,6 +43,11 @@ export type SearchProductsOptions = {
   pageSize?: number
 }
 
+export type SearchHealthResponse = {
+  /** "success" when the server and what it depends on (Elasticsearch, Redis) are up. */
+  status: string
+}
+
 export type SearchProductsResponse = {
   hits: SearchHit[]
   /** Total number of matches over all pages. */

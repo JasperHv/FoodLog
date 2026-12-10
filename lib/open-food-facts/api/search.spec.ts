@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
 import { openFoodFactsClient } from "@lib/open-food-facts/client"
-import { searchProducts } from "./search"
+import { checkSearchHealth, searchProducts } from "./search"
 import { SEARCH_FIELDS } from "./types/search"
 
 // The real client reads env vars at import time and talks to the network.
@@ -103,5 +103,51 @@ describe("searchProducts", () => {
     client.mockRejectedValue(new Error("aborted"))
 
     await expect(searchProducts("nutella")).rejects.toThrow("aborted")
+  })
+})
+
+describe("checkSearchHealth", () => {
+  it("calls /health on the search host", async () => {
+    client.mockResolvedValue(respond(200, { status: "success" }))
+
+    await checkSearchHealth()
+
+    expect(client).toHaveBeenCalledWith("search", "/health")
+  })
+
+  it("is true when the server reports success", async () => {
+    client.mockResolvedValue(respond(200, { status: "success" }))
+
+    await expect(checkSearchHealth()).resolves.toBe(true)
+  })
+
+  it("is false when the server reports anything else", async () => {
+    client.mockResolvedValue(respond(200, { status: "failure" }))
+
+    await expect(checkSearchHealth()).resolves.toBe(false)
+  })
+
+  it("is false when the request fails", async () => {
+    client.mockResolvedValue(respond(503))
+
+    await expect(checkSearchHealth()).resolves.toBe(false)
+  })
+
+  it("is false instead of throwing on network errors and timeouts", async () => {
+    client.mockRejectedValue(new Error("aborted"))
+
+    await expect(checkSearchHealth()).resolves.toBe(false)
+  })
+
+  it("is false when the response is not valid json", async () => {
+    client.mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => {
+        throw new SyntaxError("Unexpected token")
+      },
+    } as unknown as Response)
+
+    await expect(checkSearchHealth()).resolves.toBe(false)
   })
 })

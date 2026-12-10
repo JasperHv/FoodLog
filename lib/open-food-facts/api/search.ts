@@ -1,6 +1,7 @@
 import { openFoodFactsClient } from "@lib/open-food-facts/client"
 import {
   SEARCH_FIELDS,
+  SearchHealthResponse,
   SearchProductsOptions,
   SearchProductsResponse,
 } from "./types/search"
@@ -36,4 +37,21 @@ export async function searchProducts(
   }
 
   return (await response.json()) as SearchProductsResponse
+}
+
+/**
+ * Checks whether the Search-a-licious server is up (GET /health).
+ * Never throws: a failed or timed-out request just means "not healthy".
+ * @returns True if the server reports success, false otherwise.
+ */
+export async function checkSearchHealth(): Promise<boolean> {
+  try {
+    const response = await openFoodFactsClient("search", "/health")
+    if (!response.ok) return false
+
+    const body = (await response.json()) as SearchHealthResponse
+    return body.status === "success"
+  } catch {
+    return false
+  }
 }
