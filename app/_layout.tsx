@@ -4,6 +4,7 @@ import * as SplashScreen from "expo-splash-screen"
 import { useEffect } from "react"
 import { useColorScheme } from "react-native"
 import "../lib/i18n"
+import { useTrackScreenView } from "@lib/hooks/use-track-screen-view"
 
 // Keep the native splash screen up until we know whether a session exists.
 // Must run at module level, before the first render.
@@ -23,6 +24,7 @@ export default function RootLayout() {
 // Lives inside SessionProvider, so it is allowed to call useSession().
 function RootNavigator() {
   const { session, isLoading } = useSession()
+  useTrackScreenView()
 
   useEffect(() => {
     if (!isLoading) {
