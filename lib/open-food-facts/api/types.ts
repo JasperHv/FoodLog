@@ -12,6 +12,8 @@ export type Nutriments = {
   fiber_100g?: number
   proteins_100g?: number
   salt_100g?: number
+  // Every other nutrient (and some non-nutrients) comes back under its own key too.
+  [key: string]: number | string | undefined
 }
 
 export type Product = {
