@@ -14,7 +14,8 @@
     "forgotPassword": "Forgot password?",
     "actions": {
       "login": "Login",
-      "register": "Register"
+      "register": "Register",
+      "logout": "Logout"
     },
     "login": {
       "title": "Login",

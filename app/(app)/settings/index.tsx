@@ -1,3 +1,5 @@
+import { Button } from "@components/ui/buttons/Button"
+import { supabase } from "@lib/supabase/supabase"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, Text } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -8,8 +10,18 @@ export default function Home() {
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>{t("profile.title")}</Text>
       <Text style={styles.subtitle}>{t("profile.description")}</Text>
+      <Button onPress={signOut}>{t("auth.actions.logout")}</Button>
     </SafeAreaView>
   )
+}
+
+const signOut = async () => {
+  const { error } = await supabase.auth.signOut({ scope: "local" })
+  if (error) {
+    throw new Error("[auth] Error signing out:" + error.message)
+  } else {
+    console.log("[auth] User signed out")
+  }
 }
 
 const styles = StyleSheet.create({

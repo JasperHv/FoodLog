@@ -14,7 +14,8 @@
     "forgotPassword": "Wachtwoord vergeten?",
     "actions": {
       "login": "Inloggen",
-      "register": "Registreren"
+      "register": "Registreren",
+      "logout": "Uitloggen"
     },
     "login": {
       "title": "Inloggen",
