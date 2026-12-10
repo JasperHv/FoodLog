@@ -1,4 +1,4 @@
-import { getProfile } from "@lib/supabase/api/profiles"
+import { getProfile } from "@lib/supabase/api"
 import { supabase } from "@lib/supabase/client"
 import type { Session } from "@supabase/supabase-js"
 import {
