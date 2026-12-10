@@ -40,6 +40,18 @@
           },
           {
             "context": "CodeRabbit"
+          },
+          {
+            "context": "📦 Dependency Scanning"
+          },
+          {
+            "context": "🔎 SAST Scanning"
+          },
+          {
+            "context": "🔍 Secret Scanning"
+          },
+          {
+            "context": "📊 Security Summary"
           }
         ]
       }
