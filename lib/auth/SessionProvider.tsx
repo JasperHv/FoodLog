@@ -1,4 +1,5 @@
-import { supabase } from "@lib/supabase/supabase"
+import { getProfile } from "@lib/supabase/api/profiles"
+import { supabase } from "@lib/supabase/client"
 import type { Session } from "@supabase/supabase-js"
 import {
   createContext,
@@ -46,19 +47,14 @@ export function SessionProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (!__DEV__ || !userId) return
 
-    supabase
-      .from("profiles")
-      .select("reference, display_name")
-      .eq("id", userId)
-      .single()
-      .then(({ data, error }) => {
-        if (error) {
-          console.log("[auth] could not load profile:", error.message)
-        } else {
-          console.log(
-            `[auth] profile #${data.reference} (${data.display_name ?? "no display name"})`
-          )
-        }
+    getProfile(userId)
+      .then((profile) => {
+        console.log(
+          `[auth] profile #${profile.reference} (${profile.display_name ?? "no display name"})`,
+        )
+      })
+      .catch((error: Error) => {
+        console.log("[auth] could not load profile:", error.message)
       })
   }, [userId])
 

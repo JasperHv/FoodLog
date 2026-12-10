@@ -15,7 +15,7 @@ import {
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useState } from "react"
-import { supabase } from "@lib/supabase/supabase"
+import { supabase } from "@lib/supabase/client"
 
 export default function Register() {
   const { t } = useTranslation()

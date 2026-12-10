@@ -1,7 +1,7 @@
 import { BackButton } from "@components/ui/buttons/BackButton"
 import { LoginForm, type LoginValues } from "@components/_auth/LoginForm"
 import { Button } from "@components/ui/buttons/Button"
-import { supabase } from "@lib/supabase/supabase"
+import { supabase } from "@lib/supabase/client"
 import { router } from "expo-router"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"

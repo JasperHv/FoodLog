@@ -1,5 +1,5 @@
 import { Button } from "@components/ui/buttons/Button"
-import { supabase } from "@lib/supabase/supabase"
+import { supabase } from "@lib/supabase/client"
 import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, Text } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
