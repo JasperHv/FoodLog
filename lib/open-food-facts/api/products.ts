@@ -1,6 +1,11 @@
 import { openFoodFactsClient } from "@lib/open-food-facts/client"
 import { InvalidBarcodeError } from "./errors"
-import { Product, GetProductResponse, PRODUCT_FIELDS } from "./types/products"
+import {
+  GetProductResponse,
+  PRODUCT_FIELDS,
+  Product,
+  ProductHealthResponse,
+} from "./types/products"
 
 /**
  * Looks up one product by barcode (GET /api/v3/product/{code}).
@@ -37,4 +42,21 @@ export async function getProductByBarcode(
   const body = (await response.json()) as GetProductResponse
   if (!body.product) return null
   return body.product
+}
+
+/**
+ * Checks whether the Open Food Facts product API is up (GET /api/v3/health).
+ * Never throws: a failed or timed-out request just means "not healthy".
+ * @returns True if the server reports "pass", false otherwise.
+ */
+export async function checkProductHealth(): Promise<boolean> {
+  try {
+    const response = await openFoodFactsClient("product", "/api/v3/health")
+    if (!response.ok) return false
+
+    const body = (await response.json()) as ProductHealthResponse
+    return body.status === "pass"
+  } catch {
+    return false
+  }
 }

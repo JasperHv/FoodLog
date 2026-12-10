@@ -39,3 +39,8 @@ export type GetProductResponse = {
   product?: Product
   errors?: { message?: { id?: string } }[]
 }
+
+export type ProductHealthResponse = {
+  /** "pass" when the product API and what it depends on are up. */
+  status: string
+}

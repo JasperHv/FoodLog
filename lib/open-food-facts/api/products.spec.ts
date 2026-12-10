@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
 import { openFoodFactsClient } from "@lib/open-food-facts/client"
 import { InvalidBarcodeError } from "./errors"
-import { getProductByBarcode } from "./products"
+import { checkProductHealth, getProductByBarcode } from "./products"
 import { PRODUCT_FIELDS } from "./types/products"
 
 // The real client reads env vars at import time and talks to the network.
@@ -95,5 +95,39 @@ describe("getProductByBarcode", () => {
     client.mockRejectedValue(new Error("aborted"))
 
     await expect(getProductByBarcode("123")).rejects.toThrow("aborted")
+  })
+})
+
+describe("checkProductHealth", () => {
+  it("calls the v3 health endpoint on the product host", async () => {
+    client.mockResolvedValue(respond(200, { status: "pass" }))
+
+    await checkProductHealth()
+
+    expect(client).toHaveBeenCalledWith("product", "/api/v3/health")
+  })
+
+  it("is true when the server reports pass", async () => {
+    client.mockResolvedValue(respond(200, { status: "pass" }))
+
+    await expect(checkProductHealth()).resolves.toBe(true)
+  })
+
+  it("is false when the server reports anything else", async () => {
+    client.mockResolvedValue(respond(200, { status: "fail" }))
+
+    await expect(checkProductHealth()).resolves.toBe(false)
+  })
+
+  it("is false when the request fails", async () => {
+    client.mockResolvedValue(respond(503))
+
+    await expect(checkProductHealth()).resolves.toBe(false)
+  })
+
+  it("is false instead of throwing on network errors and timeouts", async () => {
+    client.mockRejectedValue(new Error("aborted"))
+
+    await expect(checkProductHealth()).resolves.toBe(false)
   })
 })
