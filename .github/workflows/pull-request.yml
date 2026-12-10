@@ -1,0 +1,73 @@
+name: pull-request
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+# A newer push replaces the run for the old commit.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  static-checks:
+    name: static-checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test
+        run: npm test -- --ci
+
+  # The one required check on main: passes only when static-checks and test both pass,
+  # so job names can change without touching the ruleset.
+  quality:
+    name: quality
+    needs: [static-checks, test]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - name: Require static-checks and test to pass
+        env:
+          STATIC_CHECKS: ${{ needs.static-checks.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "static-checks: $STATIC_CHECKS"
+          echo "test: $TEST"
+          if [ "$STATIC_CHECKS" != "success" ] || [ "$TEST" != "success" ]; then
+            echo "::error::static-checks and test must both pass."
+            exit 1
+          fi
