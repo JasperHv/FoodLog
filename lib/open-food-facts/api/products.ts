@@ -1,0 +1,36 @@
+import { openFoodFactsClient } from "@lib/open-food-facts/client"
+import { InvalidBarcodeError } from "./errors"
+import { Product, GetProductResponse, PRODUCT_FIELDS } from "./types"
+
+/**
+ * Looks up one product by barcode (GET /api/v3/product/{code}).
+ * Returns null when the product does not exist, throws InvalidBarcodeError
+ * when the barcode is malformed, and throws a plain Error for any other failure.
+ *
+ * We don't send `product_type`: it defaults to the type of the server we call,
+ * which is "food", so non-food barcodes come back as a 404 (-> null).
+ */
+export async function getProduct(code: string): Promise<Product | null> {
+  const response = await openFoodFactsClient(
+    "product",
+    `/api/v3/product/${encodeURIComponent(code)}`,
+    { fields: PRODUCT_FIELDS.join(",") },
+  )
+
+  if (response.status === 404) {
+    // A malformed barcode and an unknown one are both 404s; only the error
+    // ids in the body tell them apart ("invalid_code" vs just "product_not_found").
+    const body = (await response.json()) as GetProductResponse
+    if (body.errors?.some((e) => e.message?.id === "invalid_code")) {
+      throw new InvalidBarcodeError(code)
+    }
+    return null
+  }
+  if (!response.ok) {
+    throw new Error(`Open Food Facts request failed (${response.status})`)
+  }
+
+  const body = (await response.json()) as GetProductResponse
+  if (!body.product) return null
+  return body.product
+}
