@@ -1,0 +1,102 @@
+name: security-scan
+
+# Mirrors frank-api's security checks (dependency, SAST, secret scanning + summary), self-contained.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-scan:
+    name: 📦 Dependency Scanning
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      # Production dependencies only: dev-tooling advisories don't ship in the app.
+      - name: npm audit
+        run: npm audit --omit=dev --audit-level=high
+      # Flags newly introduced vulnerable or disallowed-license dependencies in the PR diff.
+      - name: Dependency review
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+
+  sast:
+    name: 🔎 SAST Scanning
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:javascript-typescript
+
+  secret-scan:
+    name: 🔍 Secret Scanning
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  summary:
+    name: 📊 Security Summary
+    needs: [dependency-scan, sast, secret-scan]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - name: Require every security scan to pass
+        env:
+          DEPS: ${{ needs.dependency-scan.result }}
+          SAST: ${{ needs.sast.result }}
+          SECRETS: ${{ needs.secret-scan.result }}
+        run: |
+          {
+            echo "### Security scan"
+            echo "- 📦 Dependency Scanning: $DEPS"
+            echo "- 🔎 SAST Scanning: $SAST"
+            echo "- 🔍 Secret Scanning: $SECRETS"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DEPS" != "success" ] || [ "$SAST" != "success" ] || [ "$SECRETS" != "success" ]; then
+            echo "::error::All security scans must pass."
+            exit 1
+          fi
