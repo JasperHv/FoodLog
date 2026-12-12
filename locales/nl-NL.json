@@ -13,6 +13,7 @@
       "empty": "Geen resultaten gevonden",
       "error": "Zoekopdracht mislukt. Probeer het opnieuw.",
       "queryError": "Ongeldige zoekopdracht. Probeer andere woorden.",
+      "per100": "per 100 {{unit}}",
       "loading": "Zoeken..."
     }
   },

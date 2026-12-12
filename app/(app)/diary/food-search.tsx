@@ -1,5 +1,8 @@
 import { FoodSearchCard } from "@components/food/FoodSearchCard"
-import { InvalidSearchQueryError, searchProducts } from "@lib/open-food-facts/api"
+import {
+  InvalidSearchQueryError,
+  searchProducts,
+} from "@lib/open-food-facts/api"
 import { searchHitToFood } from "@lib/open-food-facts/api/mapper/search"
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { useTheme } from "@lib/theme"
@@ -25,19 +28,20 @@ export default function FoodSearchScreen() {
   const theme = useTheme()
   const [query, setQuery] = useState("")
   const [state, setState] = useState<State>({ status: "idle" })
-  const latestQuery = useRef("")
+  // Counts submitted searches; only the latest one may update the screen.
+  const latestRequest = useRef(0)
 
   const search = async () => {
     const q = query.trim()
     if (!q) return
 
-    latestQuery.current = q
+    const requestId = ++latestRequest.current
     setState({ status: "loading" })
 
     try {
       const { hits } = await searchProducts(q)
-      // Discard if a newer search has started.
-      if (latestQuery.current !== q) return
+      // Discard if a newer search has started (even for the same text).
+      if (requestId !== latestRequest.current) return
       setState({
         status: "done",
         results: hits.flatMap((h) => {
@@ -46,7 +50,7 @@ export default function FoodSearchScreen() {
         }),
       })
     } catch (error) {
-      if (latestQuery.current !== q) return
+      if (requestId !== latestRequest.current) return
       setState({
         status: "error",
         message:
@@ -62,7 +66,9 @@ export default function FoodSearchScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View
+      style={[styles.container, { backgroundColor: theme.colors.background }]}
+    >
       <TextInput
         autoFocus
         onChangeText={setQuery}
@@ -86,13 +92,25 @@ export default function FoodSearchScreen() {
       )}
 
       {state.status === "error" && (
-        <Text style={[styles.centered, styles.message, { color: theme.colors.danger }]}>
+        <Text
+          style={[
+            styles.centered,
+            styles.message,
+            { color: theme.colors.danger },
+          ]}
+        >
           {state.message}
         </Text>
       )}
 
       {state.status === "done" && state.results.length === 0 && (
-        <Text style={[styles.centered, styles.message, { color: theme.colors.textSecondary }]}>
+        <Text
+          style={[
+            styles.centered,
+            styles.message,
+            { color: theme.colors.textSecondary },
+          ]}
+        >
           {t("diary.search.empty")}
         </Text>
       )}
