@@ -6,6 +6,6 @@ const twoDigits = (n: number) => String(n).padStart(2, "0")
  * @param date - The moment to format.
  * @returns The local calendar date, e.g. "2026-12-12".
  */
-export function localDate(date: Date): string {
+export function toLocalDateString(date: Date): string {
   return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`
 }
