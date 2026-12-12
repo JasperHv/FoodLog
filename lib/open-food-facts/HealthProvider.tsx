@@ -38,14 +38,13 @@ export function HealthProvider({ children }: PropsWithChildren) {
 
   const refresh = useCallback(() => {
     const id = ++latest.current
-    // The checks never throw, so there is nothing to catch here.
-    void Promise.all([checkProductHealth(), checkSearchHealth()]).then(
-      ([productOk, searchOk]) => {
-        if (id !== latest.current) return
-        setProduct(toStatus(productOk))
-        setSearch(toStatus(searchOk))
-      },
-    )
+    // Each probe updates its own status as soon as it finishes, so a slow one
+    // can't hold back the other. The checks never throw.
+    const apply = (set: (status: ServiceStatus) => void) => (ok: boolean) => {
+      if (id === latest.current) set(toStatus(ok))
+    }
+    void checkProductHealth().then(apply(setProduct))
+    void checkSearchHealth().then(apply(setSearch))
   }, [])
 
   useEffect(() => {
