@@ -2,6 +2,10 @@ import { Button } from "@components/ui/buttons/Button"
 import { Stack, useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 
+// Keeps the diary under the search modal when it is opened directly (a deep
+// link), so the close button has somewhere to go back to.
+export const unstable_settings = { anchor: "index" }
+
 export default function DiaryLayout() {
   const { t } = useTranslation()
   const { back } = useRouter()
