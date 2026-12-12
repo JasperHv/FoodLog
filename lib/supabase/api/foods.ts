@@ -1,6 +1,7 @@
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { supabase } from "@lib/supabase/client"
 import type { Tables } from "@lib/supabase/database.types"
+import { FoodNotFoundAfterSaveError } from "@lib/supabase/errors"
 
 /** A row of our `foods` table. */
 export type Food = Tables<"foods">
@@ -54,6 +55,6 @@ export async function saveFood(
   if (data) return data
 
   const existing = await getFoodByCode(code)
-  if (!existing) throw new Error(`Food ${code} was not found after saving`)
+  if (!existing) throw new FoodNotFoundAfterSaveError(code)
   return existing
 }
