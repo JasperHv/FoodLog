@@ -1,12 +1,8 @@
 import { getProductByBarcode } from "@lib/open-food-facts/api"
 import { productToFood } from "@lib/open-food-facts/api/mapper/products"
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
-import {
-  addLogEntry,
-  getFoodByCode,
-  saveFood,
-  type Food,
-} from "@lib/supabase/api"
+import { addLogEntry, getFoodByCode, saveFood } from "@lib/supabase/api"
+import type { Food } from "@lib/supabase/api"
 import { toLocalDateString } from "@lib/date/local-date"
 import type { MealSlot } from "./meal-slots"
 
