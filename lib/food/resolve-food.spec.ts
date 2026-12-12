@@ -100,6 +100,7 @@ describe("addFoodToDiary", () => {
         user_id: "user-1",
         food_id: "food-1",
         entry_date: "2026-12-12",
+        eaten_at: new Date(2026, 11, 12, 13, 0).toISOString(),
         meal_slot: "lunch",
         amount: 60,
         status: "eaten",
@@ -129,6 +130,20 @@ describe("addFoodToDiary", () => {
 
     expect(mockAddLogEntry).toHaveBeenCalledWith(
       expect.objectContaining({ entry_date: "2026-12-12" }),
+      "user-1",
+    )
+  })
+
+  it("keeps the supplied moment as eaten_at, for a meal logged later", async () => {
+    const date = new Date(2026, 11, 10, 8, 30)
+
+    await addFoodToDiary({ ...base, food: saved as never, date })
+
+    expect(mockAddLogEntry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entry_date: "2026-12-10",
+        eaten_at: date.toISOString(),
+      }),
       "user-1",
     )
   })

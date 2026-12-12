@@ -18,7 +18,7 @@ export type AddFoodToDiaryInput = {
   /** In the food's own unit (g or ml), as `toStoredAmount` returns it. */
   amount: number
   mealSlot: MealSlot
-  /** The moment of eating. Its local date becomes `entry_date`. */
+  /** The moment of eating. Its local date becomes `entry_date`, the moment itself `eaten_at`. */
   date: Date
   /** The signed-in user. Both the owner and the adder of the entry. */
   userId: string
@@ -63,6 +63,7 @@ export async function addFoodToDiary({
       user_id: userId,
       food_id: foodId,
       entry_date: toLocalDateString(date),
+      eaten_at: date.toISOString(),
       meal_slot: mealSlot,
       amount,
       status: "eaten",
