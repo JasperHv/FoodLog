@@ -5,7 +5,16 @@
   "diary": {
     "title": "Diary",
     "description": "Here you can log your food",
-    "empty": "You have not logged any food for this day"
+    "empty": "You have not logged any food for this day",
+    "addFood": "Add food",
+    "search": {
+      "title": "Log food",
+      "placeholder": "Search products",
+      "empty": "No results found",
+      "error": "Search failed. Please try again.",
+      "queryError": "Invalid search query. Try different words.",
+      "loading": "Searching..."
+    }
   },
   "auth": {
     "email": "Email",
