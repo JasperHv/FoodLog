@@ -10,9 +10,9 @@ jest.mock("@lib/supabase/client", () => ({
 type Result = { data: unknown; error: unknown }
 
 const maybeSingle = jest.fn<() => Promise<Result>>()
-const eq = jest.fn(() => ({ maybeSingle }))
-const select = jest.fn(() => ({ eq, maybeSingle }))
-const upsert = jest.fn(() => ({ select }))
+const eq = jest.fn((..._args: unknown[]) => ({ maybeSingle }))
+const select = jest.fn((..._args: unknown[]) => ({ eq, maybeSingle }))
+const upsert = jest.fn((..._args: unknown[]) => ({ select }))
 const from = jest.mocked(supabase.from)
 
 const food = { id: "food-1", barcode: "123", name: "Pasta" }
