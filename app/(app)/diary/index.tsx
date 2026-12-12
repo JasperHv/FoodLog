@@ -15,7 +15,6 @@ export default function DiaryScreen() {
     <View style={[styles.container, { paddingTop: top }]}>
       <Text style={styles.title}>{t("diary.title")}</Text>
       <Text style={styles.subtitle}>{t("diary.description")}</Text>
-      {__DEV__ && <OffPlayground />}
       {/* NativeTabs draws the tab bar over the content. This SafeAreaView reads
           the insets of its own native view, which include the tab bar, so the
           button sits above it without hardcoded heights. */}
