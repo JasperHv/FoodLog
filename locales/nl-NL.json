@@ -12,6 +12,7 @@
       "placeholder": "Zoek producten",
       "empty": "Geen resultaten gevonden",
       "error": "Zoekopdracht mislukt. Probeer het opnieuw.",
+      "queryError": "Ongeldige zoekopdracht. Probeer andere woorden.",
       "loading": "Zoeken..."
     }
   },

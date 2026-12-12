@@ -12,6 +12,7 @@
       "placeholder": "Search products",
       "empty": "No results found",
       "error": "Search failed. Please try again.",
+      "queryError": "Invalid search query. Try different words.",
       "loading": "Searching..."
     }
   },

@@ -1,5 +1,5 @@
 import { FoodSearchCard } from "@components/food/FoodSearchCard"
-import { searchProducts } from "@lib/open-food-facts/api"
+import { InvalidSearchQueryError, searchProducts } from "@lib/open-food-facts/api"
 import { searchHitToFood } from "@lib/open-food-facts/api/mapper/search"
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { useTheme } from "@lib/theme"
@@ -49,7 +49,10 @@ export default function FoodSearchScreen() {
       if (latestQuery.current !== q) return
       setState({
         status: "error",
-        message: t("diary.search.error"),
+        message:
+          error instanceof InvalidSearchQueryError
+            ? t("diary.search.queryError")
+            : t("diary.search.error"),
       })
     }
   }
