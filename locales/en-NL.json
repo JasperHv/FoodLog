@@ -8,8 +8,8 @@
     "empty": "You have not logged any food for this day",
     "addFood": "Add food",
     "search": {
-      "title": "Add food",
-      "placeholder": "Search for food...",
+      "title": "Log food",
+      "placeholder": "Search products",
       "empty": "No results found",
       "error": "Search failed. Please try again.",
       "loading": "Searching..."

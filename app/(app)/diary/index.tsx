@@ -23,7 +23,6 @@ export default function DiaryScreen() {
         <Button
           accessibilityLabel={t("diary.addFood")}
           icon="plus"
-          // @ts-expect-error – route is typed once food-search.tsx exists (step 3)
           onPress={() => navigate("/(app)/diary/food-search")}
           variant="secondary"
         />

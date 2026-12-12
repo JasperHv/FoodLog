@@ -9,7 +9,7 @@
     "addFood": "Eten toevoegen",
     "search": {
       "title": "Eten toevoegen",
-      "placeholder": "Zoek naar eten...",
+      "placeholder": "Zoek producten",
       "empty": "Geen resultaten gevonden",
       "error": "Zoekopdracht mislukt. Probeer het opnieuw.",
       "loading": "Zoeken..."
