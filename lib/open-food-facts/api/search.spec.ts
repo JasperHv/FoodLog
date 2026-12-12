@@ -46,6 +46,16 @@ describe("searchProducts", () => {
     })
   })
 
+  it("escapes special characters in the query", async () => {
+    client.mockResolvedValue(respond(200, page))
+
+    await searchProducts("cheese: (milk OR")
+
+    expect(client.mock.calls[0]?.[2]).toMatchObject({
+      q: "cheese\\: \\(milk or",
+    })
+  })
+
   it("passes the page and page size on", async () => {
     client.mockResolvedValue(respond(200, page))
 

@@ -1,5 +1,6 @@
 import { openFoodFactsClient } from "@lib/open-food-facts/client"
 import { InvalidSearchQueryError } from "./errors"
+import { escapeSearchQuery } from "./query"
 import {
   SEARCH_FIELDS,
   SearchErrorResponse,
@@ -14,11 +15,13 @@ const QUERY_ERRORS = new Set(["InvalidLuceneQueryError", "FreeWildCardError"])
 /**
  * Searches for products by name in the Open Food Facts database
  * (GET /search on the Search-a-licious server).
+ * The text is searched as plain words: special characters are escaped first
+ * (see `escapeSearchQuery`), so input like "cheese:" or "a (b" just works.
  * A query without matches is not an error: it returns an empty `hits` array.
  * @param query The search query. An empty query returns no results without calling the API.
  * @param options Which page to load and how many results per page.
  * @returns One page of search results, with the total number of matches.
- * @throws InvalidSearchQueryError if the server cannot parse the query.
+ * @throws InvalidSearchQueryError if the server still rejects the query.
  * @throws Error for any other failure.
  */
 export async function searchProducts(
@@ -32,14 +35,14 @@ export async function searchProducts(
   }
 
   const response = await openFoodFactsClient("search", "/search", {
-    q,
+    q: escapeSearchQuery(q),
     fields: SEARCH_FIELDS.join(","),
     page: String(page),
     page_size: String(pageSize),
   })
 
   if (response.status === 400) {
-    // The query is Lucene syntax, so input like "cheese:" or "a (b" is rejected.
+    // Should not happen now that the query is escaped; kept as a safety net.
     const body = (await response.json()) as SearchErrorResponse
     if (body.errors?.some((e) => QUERY_ERRORS.has(e.title ?? ""))) {
       throw new InvalidSearchQueryError(q)
