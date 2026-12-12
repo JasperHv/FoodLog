@@ -1,0 +1,101 @@
+import type { Enums, TablesInsert } from "@lib/supabase/database.types"
+import { roundTo } from "./helpers/round"
+
+/** The columns of a food that the portion input needs. */
+export type FoodPortion = Pick<
+  TablesInsert<"foods">,
+  "unit" | "serving_amount" | "serving_label"
+>
+
+/** The food's own unit (g or ml). */
+export type FoodUnit = Enums<"food_unit">
+
+/** What the user can pick in the unit dropdown. */
+export type PortionUnit = FoodUnit | "serving"
+
+/** Largest amount `log_entries.amount` (numeric(7,2)) can hold. */
+export const MAX_AMOUNT = 99999.99
+
+/** Amount to start with when the food has no serving size. */
+export const DEFAULT_AMOUNT = 100
+
+/** Decimals `log_entries.amount` keeps. */
+const AMOUNT_DECIMALS = 2
+
+/**
+ * Gets the unit the amount is stored in.
+ * @param food The food's unit and serving info.
+ * @returns The food's own unit; the database defaults to g.
+ */
+export function getFoodUnit(food: FoodPortion): FoodUnit {
+  return food.unit ?? "g"
+}
+
+/**
+ * Tells whether the food has a usable serving size.
+ * @param food The food's unit and serving info.
+ * @returns True if `serving_amount` is set and above 0.
+ */
+export function hasServing(food: FoodPortion): boolean {
+  return food.serving_amount != null && food.serving_amount > 0
+}
+
+/**
+ * Lists the units the user can pick, the food's own unit first.
+ * @param food The food's unit and serving info.
+ * @returns The unit, plus "serving" only if the food has a serving size.
+ */
+export function getUnitOptions(food: FoodPortion): PortionUnit[] {
+  const unit = getFoodUnit(food)
+  return hasServing(food) ? [unit, "serving"] : [unit]
+}
+
+/**
+ * Gets the amount the field starts with, in the food's own unit.
+ * @param food The food's unit and serving info.
+ * @returns The serving size if known, otherwise 100.
+ */
+export function getDefaultAmount(food: FoodPortion): number {
+  return hasServing(food) ? (food.serving_amount as number) : DEFAULT_AMOUNT
+}
+
+/**
+ * Converts what the user typed to the amount that gets stored (in g or ml).
+ * Example: 2 servings of 30 g gives 60.
+ * @param amount The number in the field.
+ * @param unit The unit picked in the dropdown.
+ * @param food The food's unit and serving info.
+ * @returns The amount in the food's own unit, rounded to 2 decimals.
+ * @throws If "serving" is picked for a food without a serving size.
+ */
+export function toStoredAmount(
+  amount: number,
+  unit: PortionUnit,
+  food: FoodPortion,
+): number {
+  if (unit !== "serving") return roundTo(amount, AMOUNT_DECIMALS)
+
+  if (!hasServing(food)) {
+    throw new Error("This food has no serving size")
+  }
+  return roundTo(amount * (food.serving_amount as number), AMOUNT_DECIMALS)
+}
+
+/** Result of `validateAmount`. */
+export type AmountValidation =
+  | { valid: true; amount: number }
+  | { valid: false; reason: "not_positive" | "too_large" }
+
+/**
+ * Checks a stored amount against what the database accepts.
+ * @param amount The amount in the food's own unit (g or ml).
+ * @returns The amount rounded to 2 decimals if valid, otherwise the reason.
+ *   A value that rounds to 0 (like 0.004) is "not_positive".
+ */
+export function validateAmount(amount: number): AmountValidation {
+  const rounded = roundTo(amount, AMOUNT_DECIMALS)
+
+  if (!(rounded > 0)) return { valid: false, reason: "not_positive" }
+  if (rounded > MAX_AMOUNT) return { valid: false, reason: "too_large" }
+  return { valid: true, amount: rounded }
+}
