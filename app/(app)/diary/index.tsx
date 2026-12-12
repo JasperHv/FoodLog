@@ -1,3 +1,4 @@
+import { OffPlayground } from "@components/dev/OffPlayground"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, Text } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -8,6 +9,7 @@ export default function Home() {
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>{t("diary.title")}</Text>
       <Text style={styles.subtitle}>{t("diary.description")}</Text>
+      {__DEV__ && <OffPlayground />}
     </SafeAreaView>
   )
 }

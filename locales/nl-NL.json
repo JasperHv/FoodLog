@@ -5,7 +5,15 @@
   "diary": {
     "title": "Dagboek",
     "description": "Hier kun je je eten loggen",
-    "empty": "Je hebt nog geen eten gelogd voor deze dag"
+    "empty": "Je hebt nog geen eten gelogd voor deze dag",
+    "addFood": "Eten toevoegen",
+    "search": {
+      "title": "Eten toevoegen",
+      "placeholder": "Zoek naar eten...",
+      "empty": "Geen resultaten gevonden",
+      "error": "Zoekopdracht mislukt. Probeer het opnieuw.",
+      "loading": "Zoeken..."
+    }
   },
   "auth": {
     "email": "E-mail",
