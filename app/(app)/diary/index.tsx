@@ -2,31 +2,35 @@ import { OffPlayground } from "@components/dev/OffPlayground"
 import { Button } from "@components/ui/buttons/Button"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { Platform, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-
-// NativeTabs extends content behind the native tab bar (for translucency).
-// These heights are stable platform spec values (iOS since iOS 7, Android Material).
-const TAB_BAR_HEIGHT = Platform.select({ ios: 49, default: 56 })
+import { SafeAreaView } from "react-native-screens/experimental"
 
 export default function DiaryScreen() {
   const { t } = useTranslation()
   const { navigate } = useRouter()
-  const { top, bottom } = useSafeAreaInsets()
+  const { top } = useSafeAreaInsets()
 
   return (
     <View style={[styles.container, { paddingTop: top }]}>
       <Text style={styles.title}>{t("diary.title")}</Text>
       <Text style={styles.subtitle}>{t("diary.description")}</Text>
       {__DEV__ && <OffPlayground />}
-      <View style={[styles.fab, { bottom: bottom + TAB_BAR_HEIGHT + 16 }]}>
+      {/* NativeTabs draws the tab bar over the content. This SafeAreaView reads
+          the insets of its own native view, which include the tab bar, so the
+          button sits above it without hardcoded heights. */}
+      <SafeAreaView
+        edges={{ bottom: true }}
+        pointerEvents="box-none"
+        style={styles.fabLayer}
+      >
         <Button
           accessibilityLabel={t("diary.addFood")}
           icon="plus"
           onPress={() => navigate("/(app)/diary/food-search")}
           variant="secondary"
         />
-      </View>
+      </SafeAreaView>
     </View>
   )
 }
@@ -35,5 +39,10 @@ const styles = StyleSheet.create({
   container: { flex: 1, paddingHorizontal: 16 },
   title: { fontSize: 28, fontWeight: "700" },
   subtitle: { fontSize: 16, color: "#888", marginTop: 4 },
-  fab: { position: "absolute", right: 24 },
+  fabLayer: {
+    ...StyleSheet.absoluteFill,
+    alignItems: "flex-end",
+    justifyContent: "flex-end",
+    padding: 16,
+  },
 })
