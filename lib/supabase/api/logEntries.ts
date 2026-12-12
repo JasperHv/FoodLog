@@ -1,17 +1,23 @@
 import { supabase } from "@lib/supabase/client"
 import type { Tables, TablesInsert } from "@lib/supabase/database.types"
 
-type LogEntryInput = TablesInsert<"log_entries">
+type LogEntryInput = Omit<TablesInsert<"log_entries">, "created_by">
 
 type DayEntry = Tables<"log_entries_with_nutrition">
 
 /**
- * Inserts one diary entry.
- * @param logEntry The entry to insert.
+ * Inserts one diary entry on behalf of `createdBy`.
+ * @param logEntry The entry to insert, without `created_by`.
+ * @param createdBy The ID of the user adding the entry (must be the signed-in user).
  * @throws If the insert fails.
  */
-export async function addLogEntry(logEntry: LogEntryInput): Promise<void> {
-  const { error } = await supabase.from("log_entries").insert(logEntry)
+export async function addLogEntry(
+  logEntry: LogEntryInput,
+  createdBy: string,
+): Promise<void> {
+  const { error } = await supabase
+    .from("log_entries")
+    .insert({ ...logEntry, created_by: createdBy })
 
   if (error) throw error
 }
