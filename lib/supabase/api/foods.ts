@@ -1,10 +1,7 @@
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { supabase } from "@lib/supabase/client"
-import type { Tables } from "@lib/supabase/database.types"
 import { FoodNotFoundAfterSaveError } from "@lib/supabase/errors"
-
-/** A row of our `foods` table. */
-export type Food = Tables<"foods">
+import type { Food } from "./types"
 
 /**
  * Looks up a food in our own `foods` table by its product code.
