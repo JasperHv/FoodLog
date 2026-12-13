@@ -1,26 +1,76 @@
 import { BackButton } from "@components/ui/buttons/BackButton"
 import { Button } from "@components/ui/buttons/Button"
-import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
+import { findFood, type ResolvedFood } from "@lib/food/resolve-food"
 import { useLocalSearchParams } from "expo-router"
+import { useEffect, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, Text, View } from "react-native"
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+
+type State =
+  | { status: "loading" }
+  | { status: "notFound" }
+  | { status: "error" }
+  | { status: "ready"; food: ResolvedFood }
 
 export default function FoodDetailScreen() {
   const { t } = useTranslation()
-  const { food: raw } = useLocalSearchParams<{ food: string }>()
-  const food: FoodRowInput | null = raw ? JSON.parse(raw) : null
+  const { code } = useLocalSearchParams<{ code: string }>()
+  const [state, setState] = useState<State>({ status: "loading" })
+  // Bumped by the retry button to run the effect (and so findFood) again.
+  const [reloadKey, setReloadKey] = useState(0)
 
-  if (!food) {
+  useEffect(() => {
+    if (!code) return
+
+    let cancelled = false
+
+    findFood(code)
+      .then((food) => {
+        if (cancelled) return
+        setState(food ? { status: "ready", food } : { status: "notFound" })
+      })
+      .catch(() => {
+        if (cancelled) return
+        setState({ status: "error" })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [code, reloadKey])
+
+  const retry = () => {
+    setState({ status: "loading" })
+    setReloadKey((key) => key + 1)
+  }
+
+  if (!code || state.status === "notFound") {
     return (
-      <SafeAreaView style={styles.container}>
-        <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
-        <View style={styles.centered}>
-          <Text>{t("diary.details.empty")}</Text>
-        </View>
-      </SafeAreaView>
+      <StatusScreen>
+        <Text>{t("diary.details.notFound")}</Text>
+      </StatusScreen>
     )
   }
+
+  if (state.status === "loading") {
+    return (
+      <StatusScreen>
+        <ActivityIndicator />
+      </StatusScreen>
+    )
+  }
+
+  if (state.status === "error") {
+    return (
+      <StatusScreen>
+        <Text>{t("diary.details.error")}</Text>
+        <Button onPress={retry}>{t("common.retry")}</Button>
+      </StatusScreen>
+    )
+  }
+
+  const { food } = state
 
   return (
     <SafeAreaView style={styles.container}>
@@ -62,8 +112,23 @@ export default function FoodDetailScreen() {
   )
 }
 
+/** Back button plus centred content: the shell of the loading, not found and error screens. */
+function StatusScreen({ children }: { children: ReactNode }) {
+  return (
+    <SafeAreaView style={styles.container}>
+      <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
+      <View style={styles.centered}>{children}</View>
+    </SafeAreaView>
+  )
+}
+
 const styles = StyleSheet.create({
-  centered: { flex: 1, alignItems: "center", justifyContent: "center" },
+  centered: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 16,
+  },
   container: { flex: 1, padding: 16 },
   info: { flex: 1 },
   name: { fontSize: 24, fontWeight: "bold" },

@@ -30,7 +30,8 @@
     }
   },
   "common": {
-    "back": "Terug"
+    "back": "Terug",
+    "retry": "Opnieuw proberen"
   },
   "diary": {
     "addFood": "Eten toevoegen",
@@ -40,8 +41,9 @@
       "calories": "Calorieën: {{value}} kcal",
       "carbs": "Koolhydraten: {{value}}g",
       "description": "Hier zie je de details van een product en kun je het toevoegen aan je dagboek",
-      "empty": "Geen voedingsdetails beschikbaar.",
+      "error": "Kon product niet laden. Probeer het opnieuw.",
       "fat": "Vet: {{value}}g",
+      "notFound": "Product niet gevonden.",
       "protein": "Eiwit: {{value}}g",
       "title": "Voedingsdetails"
     },
