@@ -7,11 +7,14 @@ import {
   MEAL_SLOTS,
   type MealSlot,
 } from "@lib/food/meal-slots"
+import { scaleNutrition, type PortionNutrition } from "@lib/food/nutrition"
 import {
   DEFAULT_AMOUNT,
   getDefaultAmount,
   getFoodUnit,
   getUnitOptions,
+  toStoredAmount,
+  validateAmount,
   type PortionUnit,
 } from "@lib/food/portion"
 import { type ResolvedFood } from "@lib/food/resolve-food"
@@ -19,6 +22,18 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { MacroSummary } from "./MacroSummary"
+
+const NO_NUTRITION: PortionNutrition = {
+  kcal: null,
+  protein_g: null,
+  carbs_g: null,
+  sugars_g: null,
+  fat_g: null,
+  saturated_fat_g: null,
+  fiber_g: null,
+  salt_g: null,
+}
 
 /**
  * The ready layout of the food details screen: the food, plus the amount, unit
@@ -45,40 +60,22 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
     label: t(`diary.details.amountUnit.${value}`),
   }))
 
+  const parsed = Number(amount.replace(",", "."))
+  const stored = toStoredAmount(parsed, unit, food) // 2 servings of 30 g gives 60
+  const validation = validateAmount(stored) // { valid: true, amount } or { valid: false, reason }
+  const nutrition = validation.valid
+    ? scaleNutrition(food, validation.amount)
+    : NO_NUTRITION // every field null
+
   return (
     <SafeAreaView style={styles.container}>
       <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
       <View style={styles.info}>
         <Text style={styles.name}>{food.name}</Text>
         {food.brand ? <Text style={styles.brand}>{food.brand}</Text> : null}
-        {food.kcal_per_100 != null && (
-          <Text>
-            {t("diary.details.calories", {
-              value: Math.round(food.kcal_per_100),
-            })}
-          </Text>
-        )}
-        {food.protein_per_100 != null && (
-          <Text>
-            {t("diary.details.protein", {
-              value: Math.round(food.protein_per_100),
-            })}
-          </Text>
-        )}
-        {food.carbs_per_100 != null && (
-          <Text>
-            {t("diary.details.carbs", {
-              value: Math.round(food.carbs_per_100),
-            })}
-          </Text>
-        )}
-        {food.fat_per_100 != null && (
-          <Text>
-            {t("diary.details.fat", { value: Math.round(food.fat_per_100) })}
-          </Text>
-        )}
+        <MacroSummary nutrition={nutrition} />
       </View>
-      {/* TODO: not finished. Extract into components/food/PortionInput.tsx (amount, unit + onChange props). Still to do: parse the amount (comma decimals), validate with toStoredAmount + validateAmount, and feed the stored amount into scaleNutrition for the live macros. */}
+      {/* TODO: extract into components/food/PortionInput.tsx (amount, unit + onChange props). */}
       <View>
         <TextInput
           keyboardType="numeric"
