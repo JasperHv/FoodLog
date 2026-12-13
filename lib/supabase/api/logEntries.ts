@@ -1,9 +1,8 @@
 import { supabase } from "@lib/supabase/client"
-import type { Tables, TablesInsert } from "@lib/supabase/database.types"
+import type { TablesInsert } from "@lib/supabase/database.types"
+import type { DayEntry } from "./types"
 
 type LogEntryInput = Omit<TablesInsert<"log_entries">, "created_by">
-
-type DayEntry = Tables<"log_entries_with_nutrition">
 
 /**
  * Inserts one diary entry on behalf of `createdBy`.
