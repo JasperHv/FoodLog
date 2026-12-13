@@ -16,6 +16,7 @@ import {
   TextInput,
   View,
 } from "react-native"
+import { useRouter } from "expo-router"
 
 type State =
   | { status: "idle" }
@@ -25,6 +26,7 @@ type State =
 
 export default function FoodSearchScreen() {
   const { t } = useTranslation()
+  const { navigate } = useRouter()
   const theme = useTheme()
   const [query, setQuery] = useState("")
   const [state, setState] = useState<State>({ status: "idle" })
@@ -63,6 +65,10 @@ export default function FoodSearchScreen() {
 
   const handlePress = (food: FoodRowInput) => {
     console.log("Selected food:", food.name)
+    navigate({
+      pathname: "./food-details",
+      params: { food: JSON.stringify(food) },
+    })
   }
 
   return (
