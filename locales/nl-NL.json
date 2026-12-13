@@ -8,8 +8,9 @@
     "empty": "Je hebt nog geen eten gelogd voor deze dag",
     "addFood": "Eten toevoegen",
     "details": {
-      "title": "Voedingsdetails",
-      "description": "Hier zie je de details van een product en kun je het toevoegen aan je dagboek"
+      "addButton": "Toevoegen aan dagboek",
+      "description": "Hier zie je de details van een product en kun je het toevoegen aan je dagboek",
+      "title": "Voedingsdetails"
     },
     "search": {
       "title": "Eten toevoegen",
