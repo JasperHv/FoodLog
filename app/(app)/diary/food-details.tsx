@@ -1,5 +1,6 @@
 import { BackButton } from "@components/ui/buttons/BackButton"
 import { Button } from "@components/ui/buttons/Button"
+import { TextInput } from "@components/ui/text-input/TextInput"
 import { Host, Picker } from "@expo/ui"
 import {
   getDefaultMealSlot,
@@ -7,6 +8,7 @@ import {
   type MealSlot,
 } from "@lib/food/meal-slots"
 import {
+  DEFAULT_AMOUNT,
   getDefaultAmount,
   getFoodUnit,
   getUnitOptions,
@@ -16,7 +18,6 @@ import { findFood, type ResolvedFood } from "@lib/food/resolve-food"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { TextInput } from "@components/ui/text-input/TextInput"
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
@@ -82,8 +83,6 @@ export default function FoodDetailScreen() {
       </StatusScreen>
     )
   }
-
-  const { food } = state
 
   return <FoodDetailContent food={state.food} />
 }
@@ -156,7 +155,7 @@ function FoodDetailContent({ food }: { food: ResolvedFood }) {
         <TextInput
           keyboardType="numeric"
           label={t("diary.details.amount")}
-          placeholder="100"
+          placeholder={String(DEFAULT_AMOUNT)}
           value={amount}
           onChangeText={setAmount}
         />
