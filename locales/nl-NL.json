@@ -42,7 +42,7 @@
       "amountUnit": {
         "g": "g",
         "ml": "ml",
-        "serving": "portie"
+        "serving": "portie ({{amount}} {{unit}})"
       },
       "eatenFor": "Gegeten bij",
       "error": "Kon product niet laden. Probeer het opnieuw.",

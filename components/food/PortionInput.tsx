@@ -2,6 +2,7 @@ import { TextInput } from "@components/ui/text-input/TextInput"
 import { Host, Picker } from "@expo/ui"
 import {
   DEFAULT_AMOUNT,
+  getFoodUnit,
   getUnitOptions,
   type FoodPortion,
   type PortionUnit,
@@ -39,9 +40,14 @@ export function PortionInput({
   const { t } = useTranslation()
   const theme = useTheme()
 
+  const foodUnit = t(`diary.details.amountUnit.${getFoodUnit(food)}`) // "g" or "ml"
+
   const unitOptions = getUnitOptions(food).map((value) => ({
     value,
-    label: t(`diary.details.amountUnit.${value}`),
+    label: t(`diary.details.amountUnit.${value}`, {
+      amount: food.serving_amount,
+      unit: foodUnit,
+    }),
   }))
 
   return (

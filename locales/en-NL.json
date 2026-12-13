@@ -42,7 +42,7 @@
       "amountUnit": {
         "g": "g",
         "ml": "ml",
-        "serving": "serving"
+        "serving": "serving ({{amount}} {{unit}})"
       },
       "eatenFor": "Eaten for",
       "error": "Could not load product. Please try again.",
