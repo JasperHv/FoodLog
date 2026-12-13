@@ -7,6 +7,10 @@
     "description": "Hier kun je je eten loggen",
     "empty": "Je hebt nog geen eten gelogd voor deze dag",
     "addFood": "Eten toevoegen",
+    "details": {
+      "title": "Voedingsdetails",
+      "description": "Hier zie je de details van een product en kun je het toevoegen aan je dagboek"
+    },
     "search": {
       "title": "Eten toevoegen",
       "placeholder": "Zoek producten",

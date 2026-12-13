@@ -28,6 +28,22 @@ export default function DiaryLayout() {
           ),
         }}
       />
+      <Stack.Screen
+        name="food-details"
+        options={{
+          headerShown: true,
+          presentation: "fullScreenModal",
+          title: t("diary.details.title"),
+          headerLeft: () => (
+            <Button
+              accessibilityLabel={t("common.back")}
+              icon="xmark"
+              onPress={back}
+              type="ghost"
+            />
+          ),
+        }}
+      />
     </Stack>
   )
 }

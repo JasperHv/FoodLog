@@ -5,6 +5,10 @@
   "diary": {
     "title": "Diary",
     "description": "Here you can log your food",
+    "details": {
+      "title": "Food details",
+      "description": "Here you can see the details of a food item and log it to your diary"
+    },
     "empty": "You have not logged any food for this day",
     "addFood": "Add food",
     "search": {
