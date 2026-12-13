@@ -39,6 +39,11 @@
     "details": {
       "addButton": "Add to Diary",
       "amount": "Amount",
+      "amountUnit": {
+        "g": "g",
+        "ml": "ml",
+        "serving": "serving"
+      },
       "calories": "Calories: {{value}} kcal",
       "carbs": "Carbs: {{value}}g",
       "description": "Here you can see the details of a food item and log it to your diary",

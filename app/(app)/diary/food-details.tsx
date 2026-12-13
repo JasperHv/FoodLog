@@ -6,6 +6,12 @@ import {
   MEAL_SLOTS,
   type MealSlot,
 } from "@lib/food/meal-slots"
+import {
+  getDefaultAmount,
+  getFoodUnit,
+  getUnitOptions,
+  type PortionUnit,
+} from "@lib/food/portion"
 import { findFood, type ResolvedFood } from "@lib/food/resolve-food"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState, type ReactNode } from "react"
@@ -26,22 +32,6 @@ export default function FoodDetailScreen() {
   const [state, setState] = useState<State>({ status: "loading" })
   // Bumped by the retry button to run the effect (and so findFood) again.
   const [reloadKey, setReloadKey] = useState(0)
-
-  const [mealSlot, setMealSlot] = useState<MealSlot>(() =>
-    getDefaultMealSlot(new Date()),
-  )
-  const [amount, setAmount] = useState<string>("100")
-  const [unit, setUnit] = useState<string>("g")
-
-  const options = MEAL_SLOTS.map((slot) => ({
-    label: t(`diary.mealSlots.${slot}`),
-    value: slot,
-  }))
-
-  const unitOptions = [
-    { label: t("diary.details.amountUnit.grams"), value: "g" },
-    { label: t("diary.details.amountUnit.milliliters"), value: "ml" },
-  ]
 
   useEffect(() => {
     if (!code) return
@@ -95,6 +85,39 @@ export default function FoodDetailScreen() {
 
   const { food } = state
 
+  return <FoodDetailContent food={state.food} />
+}
+
+/** Back button plus centred content: the shell of the loading, not found and error screens. */
+function StatusScreen({ children }: { children: ReactNode }) {
+  return (
+    <SafeAreaView style={styles.container}>
+      <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
+      <View style={styles.centered}>{children}</View>
+    </SafeAreaView>
+  )
+}
+
+/** The ready layout: the food, plus the amount, unit and meal the user picks. */
+function FoodDetailContent({ food }: { food: ResolvedFood }) {
+  const { t } = useTranslation()
+
+  const [mealSlot, setMealSlot] = useState<MealSlot>(() =>
+    getDefaultMealSlot(new Date()),
+  )
+  const [amount, setAmount] = useState(() => String(getDefaultAmount(food)))
+  const [unit, setUnit] = useState<PortionUnit>(() => getFoodUnit(food))
+
+  const options = MEAL_SLOTS.map((slot) => ({
+    label: t(`diary.mealSlots.${slot}`),
+    value: slot,
+  }))
+
+  const unitOptions = getUnitOptions(food).map((value) => ({
+    value,
+    label: t(`diary.details.amountUnit.${value}`),
+  }))
+
   return (
     <SafeAreaView style={styles.container}>
       <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
@@ -128,6 +151,7 @@ export default function FoodDetailScreen() {
           </Text>
         )}
       </View>
+      {/* TODO: not finished. Extract into components/food/PortionInput.tsx (amount, unit + onChange props). Still to do: parse the amount (comma decimals), validate with toStoredAmount + validateAmount, and feed the stored amount into scaleNutrition for the live macros. */}
       <View>
         <TextInput
           keyboardType="numeric"
@@ -159,16 +183,6 @@ export default function FoodDetailScreen() {
       <Button onPress={() => console.log("Adding food to diary:", food.name)}>
         {t("diary.details.addButton")}
       </Button>
-    </SafeAreaView>
-  )
-}
-
-/** Back button plus centred content: the shell of the loading, not found and error screens. */
-function StatusScreen({ children }: { children: ReactNode }) {
-  return (
-    <SafeAreaView style={styles.container}>
-      <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
-      <View style={styles.centered}>{children}</View>
     </SafeAreaView>
   )
 }
