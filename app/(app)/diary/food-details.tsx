@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next"
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { Host, Picker } from "@expo/ui"
+import { getDefaultMealSlot, MEAL_SLOTS, type MealSlot } from "@lib/food/meal-slots"
 
 type State =
   | { status: "loading" }
@@ -20,24 +21,12 @@ export default function FoodDetailScreen() {
   const [state, setState] = useState<State>({ status: "loading" })
   // Bumped by the retry button to run the effect (and so findFood) again.
   const [reloadKey, setReloadKey] = useState(0)
-  const [value, setValue] = useState("breakfast")
-  const options = [
-    { label: t("diary.mealSlots.breakfast"), value: "breakfast" },
-    { label: t("diary.mealSlots.lunch"), value: "lunch" },
-    { label: t("diary.mealSlots.dinner"), value: "dinner" },
-    {
-      label: t("diary.mealSlots.snack_after_breakfast"),
-      value: "snack_after_breakfast",
-    },
-    {
-      label: t("diary.mealSlots.snack_after_lunch"),
-      value: "snack_after_lunch",
-    },
-    {
-      label: t("diary.mealSlots.snack_after_dinner"),
-      value: "snack_after_dinner",
-    },
-  ]
+
+  const [mealSlot, setMealSlot] = useState<MealSlot>(getDefaultMealSlot(new Date()))
+  const options = MEAL_SLOTS.map((slot) => ({
+    label: t(`diary.mealSlots.${slot}`),
+    value: slot,
+  }))
 
   useEffect(() => {
     if (!code) return
@@ -126,7 +115,7 @@ export default function FoodDetailScreen() {
       </View>
       <View>
         <Host matchContents={{ vertical: true }} style={{ width: "100%" }}>
-          <Picker selectedValue={value} onValueChange={setValue}>
+          <Picker selectedValue={mealSlot} onValueChange={setMealSlot}>
             {options.map((o) => (
               <Picker.Item key={o.value} label={o.label} value={o.value} />
             ))}
