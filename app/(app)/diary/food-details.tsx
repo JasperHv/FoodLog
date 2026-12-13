@@ -23,16 +23,30 @@ export default function FoodDetailScreen() {
         <Text style={styles.name}>{food.name}</Text>
         {food.brand ? <Text style={styles.brand}>{food.brand}</Text> : null}
         {food.kcal_per_100 != null && (
-          <Text>{t("diary.details.calories", { value: Math.round(food.kcal_per_100) })}</Text>
+          <Text>
+            {t("diary.details.calories", {
+              value: Math.round(food.kcal_per_100),
+            })}
+          </Text>
         )}
         {food.protein_per_100 != null && (
-          <Text>{t("diary.details.protein", { value: Math.round(food.protein_per_100) })}</Text>
+          <Text>
+            {t("diary.details.protein", {
+              value: Math.round(food.protein_per_100),
+            })}
+          </Text>
         )}
         {food.carbs_per_100 != null && (
-          <Text>{t("diary.details.carbs", { value: Math.round(food.carbs_per_100) })}</Text>
+          <Text>
+            {t("diary.details.carbs", {
+              value: Math.round(food.carbs_per_100),
+            })}
+          </Text>
         )}
         {food.fat_per_100 != null && (
-          <Text>{t("diary.details.fat", { value: Math.round(food.fat_per_100) })}</Text>
+          <Text>
+            {t("diary.details.fat", { value: Math.round(food.fat_per_100) })}
+          </Text>
         )}
       </View>
       <Button onPress={() => console.log("Adding food to diary:", food.name)}>

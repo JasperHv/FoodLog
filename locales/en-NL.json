@@ -3,7 +3,7 @@
     "back": "Back"
   },
   "diary": {
-    "title": "Diary",
+    "addFood": "Add food",
     "description": "Here you can log your food",
     "details": {
       "addButton": "Add to Diary",
@@ -16,7 +16,14 @@
       "title": "Food details"
     },
     "empty": "You have not logged any food for this day",
-    "addFood": "Add food",
+    "mealSlots": {
+      "breakfast": "Breakfast",
+      "snack_after_breakfast": "Snack after breakfast",
+      "lunch": "Lunch",
+      "snack_after_lunch": "Snack after lunch",
+      "dinner": "Dinner",
+      "snack_after_dinner": "Snack after dinner"
+    },
     "search": {
       "title": "Log food",
       "placeholder": "Search products",
@@ -25,7 +32,8 @@
       "queryError": "Invalid search query. Try different words.",
       "per100": "per 100 {{unit}}",
       "loading": "Searching..."
-    }
+    },
+    "title": "Diary"
   },
   "auth": {
     "email": "Email",

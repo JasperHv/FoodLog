@@ -3,10 +3,8 @@
     "back": "Terug"
   },
   "diary": {
-    "title": "Dagboek",
-    "description": "Hier kun je je eten loggen",
-    "empty": "Je hebt nog geen eten gelogd voor deze dag",
     "addFood": "Eten toevoegen",
+    "description": "Hier kun je je eten loggen",
     "details": {
       "addButton": "Toevoegen aan dagboek",
       "calories": "Calorieën: {{value}} kcal",
@@ -17,15 +15,25 @@
       "protein": "Eiwit: {{value}}g",
       "title": "Voedingsdetails"
     },
+    "empty": "Je hebt nog geen eten gelogd voor deze dag",
+    "mealSlots": {
+      "breakfast": "Ontbijt",
+      "dinner": "Avondeten",
+      "lunch": "Lunch",
+      "snack_after_breakfast": "Tussendoortje na ontbijt",
+      "snack_after_dinner": "Tussendoortje na avondeten",
+      "snack_after_lunch": "Tussendoortje na lunch"
+    },
     "search": {
-      "title": "Eten toevoegen",
-      "placeholder": "Zoek producten",
       "empty": "Geen resultaten gevonden",
       "error": "Zoekopdracht mislukt. Probeer het opnieuw.",
-      "queryError": "Ongeldige zoekopdracht. Probeer andere woorden.",
+      "loading": "Zoeken...",
       "per100": "per 100 {{unit}}",
-      "loading": "Zoeken..."
-    }
+      "placeholder": "Zoek producten",
+      "queryError": "Ongeldige zoekopdracht. Probeer andere woorden.",
+      "title": "Eten toevoegen"
+    },
+    "title": "Dagboek"
   },
   "auth": {
     "email": "E-mail",

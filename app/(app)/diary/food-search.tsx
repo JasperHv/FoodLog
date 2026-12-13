@@ -66,7 +66,7 @@ export default function FoodSearchScreen() {
   const handlePress = (food: FoodRowInput) => {
     console.log("Selected food:", food.name)
     navigate({
-      pathname: "./food-details",
+      pathname: "/(app)/diary/food-details",
       params: { food: JSON.stringify(food) },
     })
   }
