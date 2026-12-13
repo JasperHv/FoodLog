@@ -30,10 +30,18 @@ export default function FoodDetailScreen() {
   const [mealSlot, setMealSlot] = useState<MealSlot>(() =>
     getDefaultMealSlot(new Date()),
   )
+  const [amount, setAmount] = useState<string>("100")
+  const [unit, setUnit] = useState<string>("g")
+
   const options = MEAL_SLOTS.map((slot) => ({
     label: t(`diary.mealSlots.${slot}`),
     value: slot,
   }))
+
+  const unitOptions = [
+    { label: t("diary.details.amountUnit.grams"), value: "g" },
+    { label: t("diary.details.amountUnit.milliliters"), value: "ml" },
+  ]
 
   useEffect(() => {
     if (!code) return
@@ -125,7 +133,16 @@ export default function FoodDetailScreen() {
           keyboardType="numeric"
           label={t("diary.details.amount")}
           placeholder="100"
+          value={amount}
+          onChangeText={setAmount}
         />
+        <Host matchContents={{ vertical: true }} style={{ width: "100%" }}>
+          <Picker selectedValue={unit} onValueChange={setUnit}>
+            {unitOptions.map((o) => (
+              <Picker.Item key={o.value} label={o.label} value={o.value} />
+            ))}
+          </Picker>
+        </Host>
       </View>
 
       {/* TODO: extract into components/food/MealInput.tsx (value + onChange props), with the options mapping. */}
