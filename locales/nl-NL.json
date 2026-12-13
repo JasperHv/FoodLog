@@ -38,6 +38,7 @@
     "description": "Hier kun je je eten loggen",
     "details": {
       "addButton": "Toevoegen aan dagboek",
+      "amount": "Hoeveelheid",
       "calories": "Calorieën: {{value}} kcal",
       "carbs": "Koolhydraten: {{value}}g",
       "description": "Hier zie je de details van een product en kun je het toevoegen aan je dagboek",

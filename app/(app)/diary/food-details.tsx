@@ -10,6 +10,7 @@ import { findFood, type ResolvedFood } from "@lib/food/resolve-food"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import { TextInput } from "@components/ui/text-input/TextInput"
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
@@ -119,6 +120,14 @@ export default function FoodDetailScreen() {
           </Text>
         )}
       </View>
+      <View>
+        <TextInput
+          keyboardType="numeric"
+          label={t("diary.details.amount")}
+          placeholder="100"
+        />
+      </View>
+
       {/* TODO: extract into components/food/MealInput.tsx (value + onChange props), with the options mapping. */}
       <View>
         <Text>{t("diary.details.eatenFor")}</Text>
