@@ -50,6 +50,12 @@
       "eatenFor": "Eaten for",
       "error": "Could not load product. Please try again.",
       "fat": "Fat: {{value}}g",
+      "macros": {
+        "calories": "Calories",
+        "carbs": "Carbs",
+        "fat": "Fat",
+        "protein": "Protein"
+      },
       "notFound": "Product not found.",
       "protein": "Protein: {{value}}g",
       "title": "Food details"
