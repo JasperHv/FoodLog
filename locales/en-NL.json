@@ -7,7 +7,12 @@
     "description": "Here you can log your food",
     "details": {
       "addButton": "Add to Diary",
+      "calories": "Calories: {{value}} kcal",
+      "carbs": "Carbs: {{value}}g",
       "description": "Here you can see the details of a food item and log it to your diary",
+      "empty": "No food details available.",
+      "fat": "Fat: {{value}}g",
+      "protein": "Protein: {{value}}g",
       "title": "Food details"
     },
     "empty": "You have not logged any food for this day",

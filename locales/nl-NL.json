@@ -9,7 +9,12 @@
     "addFood": "Eten toevoegen",
     "details": {
       "addButton": "Toevoegen aan dagboek",
+      "calories": "Calorieën: {{value}} kcal",
+      "carbs": "Koolhydraten: {{value}}g",
       "description": "Hier zie je de details van een product en kun je het toevoegen aan je dagboek",
+      "empty": "Geen voedingsdetails beschikbaar.",
+      "fat": "Vet: {{value}}g",
+      "protein": "Eiwit: {{value}}g",
       "title": "Voedingsdetails"
     },
     "search": {
