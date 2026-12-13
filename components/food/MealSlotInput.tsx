@@ -14,7 +14,7 @@ type Props = {
  * @param props.value The picked meal slot.
  * @param props.onChange Called with the newly picked slot.
  */
-export function MealInput({ value, onChange }: Props) {
+export function MealSlotInput({ value, onChange }: Props) {
   const { t } = useTranslation()
   const theme = useTheme()
 

@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { MacroSummary } from "./MacroSummary"
-import { MealInput } from "./MealInput"
+import { MealSlotInput } from "./MealSlotInput"
 import { PortionInput } from "./PortionInput"
 
 const NO_NUTRITION: PortionNutrition = {
@@ -78,7 +78,7 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
           onUnitChange={setUnit}
           unit={unit}
         />
-        <MealInput onChange={setMealSlot} value={mealSlot} />
+        <MealSlotInput onChange={setMealSlot} value={mealSlot} />
       </ScrollView>
       <Button
         onPress={() => console.log("Adding food to diary:", food.name)}
