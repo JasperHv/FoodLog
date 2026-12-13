@@ -1,28 +1,23 @@
 import { BackButton } from "@components/ui/buttons/BackButton"
 import { Button } from "@components/ui/buttons/Button"
-import { TextInput } from "@components/ui/text-input/TextInput"
-import { Host, Picker } from "@expo/ui"
-import {
-  getDefaultMealSlot,
-  MEAL_SLOTS,
-  type MealSlot,
-} from "@lib/food/meal-slots"
+import { getDefaultMealSlot, type MealSlot } from "@lib/food/meal-slots"
 import { scaleNutrition, type PortionNutrition } from "@lib/food/nutrition"
 import {
-  DEFAULT_AMOUNT,
   getDefaultAmount,
   getFoodUnit,
-  getUnitOptions,
   toStoredAmount,
   validateAmount,
   type PortionUnit,
 } from "@lib/food/portion"
 import { type ResolvedFood } from "@lib/food/resolve-food"
+import { useTheme } from "@lib/theme"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { MacroSummary } from "./MacroSummary"
+import { MealInput } from "./MealInput"
+import { PortionInput } from "./PortionInput"
 
 const NO_NUTRITION: PortionNutrition = {
   kcal: null,
@@ -43,22 +38,13 @@ const NO_NUTRITION: PortionNutrition = {
  */
 export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
   const { t } = useTranslation()
+  const theme = useTheme()
 
   const [mealSlot, setMealSlot] = useState<MealSlot>(() =>
     getDefaultMealSlot(new Date()),
   )
   const [amount, setAmount] = useState(() => String(getDefaultAmount(food)))
   const [unit, setUnit] = useState<PortionUnit>(() => getFoodUnit(food))
-
-  const options = MEAL_SLOTS.map((slot) => ({
-    label: t(`diary.mealSlots.${slot}`),
-    value: slot,
-  }))
-
-  const unitOptions = getUnitOptions(food).map((value) => ({
-    value,
-    label: t(`diary.details.amountUnit.${value}`),
-  }))
 
   const parsed = Number(amount.replace(",", "."))
   const stored = toStoredAmount(parsed, unit, food) // 2 servings of 30 g gives 60
@@ -70,41 +56,35 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
   return (
     <SafeAreaView style={styles.container}>
       <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
-      <View style={styles.info}>
-        <Text style={styles.name}>{food.name}</Text>
-        {food.brand ? <Text style={styles.brand}>{food.brand}</Text> : null}
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.header}>
+          <Text style={[styles.name, { color: theme.colors.textPrimary }]}>
+            {food.name}
+          </Text>
+          {food.brand ? (
+            <Text style={[styles.brand, { color: theme.colors.textSecondary }]}>
+              {food.brand}
+            </Text>
+          ) : null}
+        </View>
         <MacroSummary nutrition={nutrition} />
-      </View>
-      {/* TODO: extract into components/food/PortionInput.tsx (amount, unit + onChange props). */}
-      <View>
-        <TextInput
-          keyboardType="numeric"
-          label={t("diary.details.amount")}
-          placeholder={String(DEFAULT_AMOUNT)}
-          value={amount}
-          onChangeText={setAmount}
+        <PortionInput
+          amount={amount}
+          food={food}
+          onAmountChange={setAmount}
+          onUnitChange={setUnit}
+          unit={unit}
         />
-        <Host matchContents={{ vertical: true }} style={{ width: "100%" }}>
-          <Picker selectedValue={unit} onValueChange={setUnit}>
-            {unitOptions.map((o) => (
-              <Picker.Item key={o.value} label={o.label} value={o.value} />
-            ))}
-          </Picker>
-        </Host>
-      </View>
-
-      {/* TODO: extract into components/food/MealInput.tsx (value + onChange props), with the options mapping. */}
-      <View>
-        <Text>{t("diary.details.eatenFor")}</Text>
-        <Host matchContents={{ vertical: true }} style={{ width: "100%" }}>
-          <Picker selectedValue={mealSlot} onValueChange={setMealSlot}>
-            {options.map((o) => (
-              <Picker.Item key={o.value} label={o.label} value={o.value} />
-            ))}
-          </Picker>
-        </Host>
-      </View>
-      <Button onPress={() => console.log("Adding food to diary:", food.name)}>
+        <MealInput onChange={setMealSlot} value={mealSlot} />
+      </ScrollView>
+      <Button
+        onPress={() => console.log("Adding food to diary:", food.name)}
+        style={styles.button}
+        variant="secondary"
+      >
         {t("diary.details.addButton")}
       </Button>
     </SafeAreaView>
@@ -112,8 +92,10 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  info: { flex: 1 },
-  name: { fontSize: 24, fontWeight: "bold" },
-  brand: { color: "#888", fontSize: 16, marginBottom: 8 },
+  container: { flex: 1, paddingHorizontal: 16 },
+  content: { gap: 16, paddingBottom: 16, paddingTop: 8 },
+  header: { alignItems: "center", gap: 2, paddingVertical: 8 },
+  name: { fontSize: 26, fontWeight: "800", textAlign: "center" },
+  brand: { fontSize: 16, textAlign: "center" },
+  button: { marginBottom: 8, marginTop: 8 },
 })

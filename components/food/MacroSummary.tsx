@@ -31,7 +31,11 @@ function Box({ label, value, unit }: BoxProps) {
         },
       ]}
     >
-      <Text style={[styles.label, { color: theme.colors.textSecondary }]}>
+      <Text
+        adjustsFontSizeToFit
+        numberOfLines={1}
+        style={[styles.label, { color: theme.colors.textSecondary }]}
+      >
         {label}
       </Text>
       <Text style={[styles.value, { color: theme.colors.textPrimary }]}>
