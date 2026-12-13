@@ -1,13 +1,17 @@
 import { BackButton } from "@components/ui/buttons/BackButton"
 import { Button } from "@components/ui/buttons/Button"
+import { Host, Picker } from "@expo/ui"
+import {
+  getDefaultMealSlot,
+  MEAL_SLOTS,
+  type MealSlot,
+} from "@lib/food/meal-slots"
 import { findFood, type ResolvedFood } from "@lib/food/resolve-food"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { Host, Picker } from "@expo/ui"
-import { getDefaultMealSlot, MEAL_SLOTS, type MealSlot } from "@lib/food/meal-slots"
 
 type State =
   | { status: "loading" }
@@ -22,7 +26,9 @@ export default function FoodDetailScreen() {
   // Bumped by the retry button to run the effect (and so findFood) again.
   const [reloadKey, setReloadKey] = useState(0)
 
-  const [mealSlot, setMealSlot] = useState<MealSlot>(() => getDefaultMealSlot(new Date()))
+  const [mealSlot, setMealSlot] = useState<MealSlot>(() =>
+    getDefaultMealSlot(new Date()),
+  )
   const options = MEAL_SLOTS.map((slot) => ({
     label: t(`diary.mealSlots.${slot}`),
     value: slot,
@@ -113,7 +119,9 @@ export default function FoodDetailScreen() {
           </Text>
         )}
       </View>
+      {/* TODO: extract into components/food/MealInput.tsx (value + onChange props), with the options mapping. */}
       <View>
+        <Text>{t("diary.details.eatenFor")}</Text>
         <Host matchContents={{ vertical: true }} style={{ width: "100%" }}>
           <Picker selectedValue={mealSlot} onValueChange={setMealSlot}>
             {options.map((o) => (
