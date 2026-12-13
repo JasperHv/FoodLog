@@ -22,7 +22,7 @@ export default function FoodDetailScreen() {
   // Bumped by the retry button to run the effect (and so findFood) again.
   const [reloadKey, setReloadKey] = useState(0)
 
-  const [mealSlot, setMealSlot] = useState<MealSlot>(getDefaultMealSlot(new Date()))
+  const [mealSlot, setMealSlot] = useState<MealSlot>(() => getDefaultMealSlot(new Date()))
   const options = MEAL_SLOTS.map((slot) => ({
     label: t(`diary.mealSlots.${slot}`),
     value: slot,
