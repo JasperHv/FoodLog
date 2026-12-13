@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { Host, Picker } from "@expo/ui"
 
 type State =
   | { status: "loading" }
@@ -19,6 +20,24 @@ export default function FoodDetailScreen() {
   const [state, setState] = useState<State>({ status: "loading" })
   // Bumped by the retry button to run the effect (and so findFood) again.
   const [reloadKey, setReloadKey] = useState(0)
+  const [value, setValue] = useState("breakfast")
+  const options = [
+    { label: t("diary.mealSlots.breakfast"), value: "breakfast" },
+    { label: t("diary.mealSlots.lunch"), value: "lunch" },
+    { label: t("diary.mealSlots.dinner"), value: "dinner" },
+    {
+      label: t("diary.mealSlots.snack_after_breakfast"),
+      value: "snack_after_breakfast",
+    },
+    {
+      label: t("diary.mealSlots.snack_after_lunch"),
+      value: "snack_after_lunch",
+    },
+    {
+      label: t("diary.mealSlots.snack_after_dinner"),
+      value: "snack_after_dinner",
+    },
+  ]
 
   useEffect(() => {
     if (!code) return
@@ -104,6 +123,15 @@ export default function FoodDetailScreen() {
             {t("diary.details.fat", { value: Math.round(food.fat_per_100) })}
           </Text>
         )}
+      </View>
+      <View>
+        <Host matchContents={{ vertical: true }} style={{ width: "100%" }}>
+          <Picker selectedValue={value} onValueChange={setValue}>
+            {options.map((o) => (
+              <Picker.Item key={o.value} label={o.label} value={o.value} />
+            ))}
+          </Picker>
+        </Host>
       </View>
       <Button onPress={() => console.log("Adding food to diary:", food.name)}>
         {t("diary.details.addButton")}
