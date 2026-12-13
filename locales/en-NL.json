@@ -1,4 +1,34 @@
 {
+  "auth": {
+    "actions": {
+      "login": "Login",
+      "logout": "Logout",
+      "register": "Register"
+    },
+    "confirmPassword": "Confirm password",
+    "email": "Email",
+    "forgotPassword": "Forgot password?",
+    "login": {
+      "description": "Here you can log in to your account",
+      "error": "Login failed. Check your email and password and try again.",
+      "title": "Login"
+    },
+    "logoutError": "Could not log out. Please try again.",
+    "password": "Password",
+    "register": {
+      "checkInbox": "Please check your inbox to verify your email address.",
+      "description": "Create an account to start logging your food",
+      "title": "Register"
+    },
+    "resetPassword": {
+      "emailSent": "If an account with that email exists, we have sent a password reset link to your email. Please check your inbox.",
+      "error": "There was an error resetting your password. Please try again.",
+      "sendError": "There was an error sending the password reset link. Please try again.",
+      "sendLink": "Send reset link",
+      "success": "Your password has been reset successfully. You can now log in with your new password.",
+      "title": "Reset password"
+    }
+  },
   "common": {
     "back": "Back"
   },
@@ -18,57 +48,27 @@
     "empty": "You have not logged any food for this day",
     "mealSlots": {
       "breakfast": "Breakfast",
-      "snack_after_breakfast": "Snack after breakfast",
-      "lunch": "Lunch",
-      "snack_after_lunch": "Snack after lunch",
       "dinner": "Dinner",
-      "snack_after_dinner": "Snack after dinner"
+      "lunch": "Lunch",
+      "snack_after_breakfast": "Snack after breakfast",
+      "snack_after_dinner": "Snack after dinner",
+      "snack_after_lunch": "Snack after lunch"
     },
     "search": {
-      "title": "Log food",
-      "placeholder": "Search products",
       "empty": "No results found",
       "error": "Search failed. Please try again.",
-      "queryError": "Invalid search query. Try different words.",
+      "loading": "Searching...",
       "per100": "per 100 {{unit}}",
-      "loading": "Searching..."
+      "placeholder": "Search products",
+      "queryError": "Invalid search query. Try different words.",
+      "title": "Log food"
     },
     "title": "Diary"
   },
-  "auth": {
-    "email": "Email",
-    "password": "Password",
-    "confirmPassword": "Confirm password",
-    "forgotPassword": "Forgot password?",
-    "logoutError": "Could not log out. Please try again.",
-    "actions": {
-      "login": "Login",
-      "register": "Register",
-      "logout": "Logout"
-    },
-    "login": {
-      "title": "Login",
-      "description": "Here you can log in to your account",
-      "error": "Login failed. Check your email and password and try again."
-    },
-    "register": {
-      "title": "Register",
-      "description": "Create an account to start logging your food",
-      "checkInbox": "Please check your inbox to verify your email address."
-    },
-    "resetPassword": {
-      "title": "Reset password",
-      "sendLink": "Send reset link",
-      "success": "Your password has been reset successfully. You can now log in with your new password.",
-      "error": "There was an error resetting your password. Please try again.",
-      "emailSent": "If an account with that email exists, we have sent a password reset link to your email. Please check your inbox.",
-      "sendError": "There was an error sending the password reset link. Please try again."
-    }
-  },
   "profile": {
-    "title": "Profile",
     "description": "Here you can edit your profile",
-    "name": "{{name}}"
+    "name": "{{name}}",
+    "title": "Profile"
   },
   "title": "FoodLog"
 }

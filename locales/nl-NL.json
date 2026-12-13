@@ -1,4 +1,34 @@
 {
+  "auth": {
+    "actions": {
+      "login": "Inloggen",
+      "logout": "Uitloggen",
+      "register": "Registreren"
+    },
+    "confirmPassword": "Bevestig wachtwoord",
+    "email": "E-mail",
+    "forgotPassword": "Wachtwoord vergeten?",
+    "login": {
+      "description": "Hier kun je inloggen op je account",
+      "error": "Inloggen mislukt. Controleer je e-mailadres en wachtwoord en probeer het opnieuw.",
+      "title": "Inloggen"
+    },
+    "logoutError": "Uitloggen mislukt. Probeer het opnieuw.",
+    "password": "Wachtwoord",
+    "register": {
+      "checkInbox": "Controleer je inbox om je e-mailadres te bevestigen.",
+      "description": "Maak een account aan om je eten te loggen",
+      "title": "Registreren"
+    },
+    "resetPassword": {
+      "emailSent": "Als er een account met dat e-mailadres bestaat, hebben we een link om je wachtwoord te resetten naar je e-mail gestuurd. Controleer je inbox.",
+      "error": "Er is iets misgegaan bij het resetten van je wachtwoord. Probeer het opnieuw.",
+      "sendError": "Er is iets misgegaan bij het versturen van de resetlink. Probeer het opnieuw.",
+      "sendLink": "Stuur resetlink",
+      "success": "Je wachtwoord is succesvol gereset. Je kunt nu inloggen met je nieuwe wachtwoord.",
+      "title": "Wachtwoord resetten"
+    }
+  },
   "common": {
     "back": "Terug"
   },
@@ -35,40 +65,10 @@
     },
     "title": "Dagboek"
   },
-  "auth": {
-    "email": "E-mail",
-    "password": "Wachtwoord",
-    "confirmPassword": "Bevestig wachtwoord",
-    "forgotPassword": "Wachtwoord vergeten?",
-    "logoutError": "Uitloggen mislukt. Probeer het opnieuw.",
-    "actions": {
-      "login": "Inloggen",
-      "register": "Registreren",
-      "logout": "Uitloggen"
-    },
-    "login": {
-      "title": "Inloggen",
-      "description": "Hier kun je inloggen op je account",
-      "error": "Inloggen mislukt. Controleer je e-mailadres en wachtwoord en probeer het opnieuw."
-    },
-    "register": {
-      "title": "Registreren",
-      "description": "Maak een account aan om je eten te loggen",
-      "checkInbox": "Controleer je inbox om je e-mailadres te bevestigen."
-    },
-    "resetPassword": {
-      "title": "Wachtwoord resetten",
-      "sendLink": "Stuur resetlink",
-      "success": "Je wachtwoord is succesvol gereset. Je kunt nu inloggen met je nieuwe wachtwoord.",
-      "error": "Er is iets misgegaan bij het resetten van je wachtwoord. Probeer het opnieuw.",
-      "emailSent": "Als er een account met dat e-mailadres bestaat, hebben we een link om je wachtwoord te resetten naar je e-mail gestuurd. Controleer je inbox.",
-      "sendError": "Er is iets misgegaan bij het versturen van de resetlink. Probeer het opnieuw."
-    }
-  },
   "profile": {
-    "title": "Profiel",
     "description": "Hier kun je je profiel bewerken",
-    "name": "{{name}}"
+    "name": "{{name}}",
+    "title": "Profiel"
   },
   "title": "FoodLog"
 }
