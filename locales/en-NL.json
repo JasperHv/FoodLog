@@ -44,21 +44,15 @@
         "ml": "ml",
         "serving": "serving"
       },
-      "calories": "Calories: {{value}} kcal",
-      "carbs": "Carbs: {{value}}g",
-      "description": "Here you can see the details of a food item and log it to your diary",
       "eatenFor": "Eaten for",
       "error": "Could not load product. Please try again.",
-      "fat": "Fat: {{value}}g",
       "macros": {
         "calories": "Calories",
         "carbs": "Carbs",
         "fat": "Fat",
         "protein": "Protein"
       },
-      "notFound": "Product not found.",
-      "protein": "Protein: {{value}}g",
-      "title": "Food details"
+      "notFound": "Product not found."
     },
     "empty": "You have not logged any food for this day",
     "mealSlots": {
