@@ -64,10 +64,10 @@ export default function FoodSearchScreen() {
   }
 
   const handlePress = (food: FoodRowInput) => {
-    console.log("Selected food:", food.name)
+    if (!food.barcode) return
     navigate({
       pathname: "/(app)/diary/food-details",
-      params: { food: JSON.stringify(food) },
+      params: { code: food.barcode },
     })
   }
 
