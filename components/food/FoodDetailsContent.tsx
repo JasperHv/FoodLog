@@ -18,6 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { MacroSummary } from "./MacroSummary"
 import { MealSlotInput } from "./MealSlotInput"
 import { PortionInput } from "./PortionInput"
+import { NutritionInfo } from "./NutritionInfo"
 
 const NO_NUTRITION: PortionNutrition = {
   kcal: null,
@@ -79,6 +80,10 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
           unit={unit}
         />
         <MealSlotInput onChange={setMealSlot} value={mealSlot} />
+        <NutritionInfo
+          amount={validation.valid ? validation.amount : null}
+          food={food}
+        />
       </ScrollView>
       <Button
         onPress={() => console.log("Adding food to diary:", food.name)}

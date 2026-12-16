@@ -52,7 +52,33 @@
         "fat": "Fat",
         "protein": "Protein"
       },
-      "notFound": "Product not found."
+      "notFound": "Product not found.",
+      "nutrients": {
+        "calcium": "Calcium",
+        "cholesterol": "Cholesterol",
+        "copper": "Copper",
+        "fiber": "Fiber",
+        "folate": "Folate",
+        "iron": "Iron",
+        "magnesium": "Magnesium",
+        "phosphorus": "Phosphorus",
+        "potassium": "Potassium",
+        "salt": "Salt",
+        "saturatedFat": "Saturated fat",
+        "selenium": "Selenium",
+        "sodium": "Sodium",
+        "sugars": "Sugars",
+        "vitaminA": "Vitamin A",
+        "vitaminB1": "Vitamin B1",
+        "vitaminB12": "Vitamin B12",
+        "vitaminB2": "Vitamin B2",
+        "vitaminB6": "Vitamin B6",
+        "vitaminC": "Vitamin C",
+        "vitaminD": "Vitamin D",
+        "vitaminE": "Vitamin E",
+        "zinc": "Zinc"
+      },
+      "nutrientsTitle": "Nutrition facts"
     },
     "empty": "You have not logged any food for this day",
     "mealSlots": {

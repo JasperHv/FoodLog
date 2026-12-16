@@ -52,7 +52,33 @@
         "fat": "Vet",
         "protein": "Eiwit"
       },
-      "notFound": "Product niet gevonden."
+      "notFound": "Product niet gevonden.",
+      "nutrients": {
+        "calcium": "Calcium",
+        "cholesterol": "Cholesterol",
+        "copper": "Koper",
+        "fiber": "Vezels",
+        "folate": "Foliaat",
+        "iron": "IJzer",
+        "magnesium": "Magnesium",
+        "phosphorus": "Fosfor",
+        "potassium": "Kalium",
+        "salt": "Zout",
+        "saturatedFat": "Verzadigd vet",
+        "selenium": "Seleen",
+        "sodium": "Natrium",
+        "sugars": "Suikers",
+        "vitaminA": "Vitamine A",
+        "vitaminB1": "Vitamine B1",
+        "vitaminB12": "Vitamine B12",
+        "vitaminB2": "Vitamine B2",
+        "vitaminB6": "Vitamine B6",
+        "vitaminC": "Vitamine C",
+        "vitaminD": "Vitamine D",
+        "vitaminE": "Vitamine E",
+        "zinc": "Zink"
+      },
+      "nutrientsTitle": "Voedingswaarden"
     },
     "empty": "Je hebt nog geen eten gelogd voor deze dag",
     "mealSlots": {
