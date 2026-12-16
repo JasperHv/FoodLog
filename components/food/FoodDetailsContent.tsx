@@ -3,6 +3,7 @@ import { Button } from "@components/ui/buttons/Button"
 import { getDefaultMealSlot, type MealSlot } from "@lib/food/meal-slots"
 import { scaleNutrition, type PortionNutrition } from "@lib/food/nutrition"
 import {
+  convertAmountForUnit,
   getDefaultAmount,
   getFoodUnit,
   toStoredAmount,
@@ -50,6 +51,18 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
   const parsed = Number(amount.replace(",", "."))
   const stored = toStoredAmount(parsed, unit, food) // 2 servings of 30 g gives 60
   const validation = validateAmount(stored) // { valid: true, amount } or { valid: false, reason }
+
+  // Keep the same quantity on screen when the unit changes (30 g -> 1 serving).
+  // An empty or unconvertible field is left as the user typed it.
+  const handleUnitChange = (nextUnit: PortionUnit) => {
+    const converted =
+      amount.trim() === ""
+        ? null
+        : convertAmountForUnit(parsed, unit, nextUnit, food)
+    if (converted != null) setAmount(String(converted))
+    setUnit(nextUnit)
+  }
+
   const nutrition = validation.valid
     ? scaleNutrition(food, validation.amount)
     : NO_NUTRITION // every field null
@@ -76,7 +89,7 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
           amount={amount}
           food={food}
           onAmountChange={setAmount}
-          onUnitChange={setUnit}
+          onUnitChange={handleUnitChange}
           unit={unit}
         />
         <MealSlotInput onChange={setMealSlot} value={mealSlot} />

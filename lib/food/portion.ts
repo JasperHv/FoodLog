@@ -81,6 +81,40 @@ export function toStoredAmount(
   return roundTo(amount * (food.serving_amount as number), AMOUNT_DECIMALS)
 }
 
+/** Decimals an amount in servings keeps (1.5 servings), like `AMOUNT_DECIMALS` for g/ml. */
+const SERVING_DECIMALS = 2
+
+/**
+ * Converts the number in the amount field when the user switches unit, so the
+ * same quantity stays on screen: 30 g becomes 1 serving of 30 g, and back.
+ * Example: 2 servings of 30 g gives 60 g; 45 g gives 1.5 servings.
+ * @param amount The number in the field, in the unit that was picked before.
+ * @param from The unit that was picked before.
+ * @param to The unit that is picked now.
+ * @param food The food's unit and serving info.
+ * @returns The amount in the new unit, rounded to 2 decimals; unchanged if the
+ *   unit did not change. Null if there is nothing to convert: `amount` is not a
+ *   finite number, the food has no serving size, or the switch is between g and
+ *   ml (that needs the food's density, which we do not have).
+ */
+export function convertAmountForUnit(
+  amount: number,
+  from: PortionUnit,
+  to: PortionUnit,
+  food: FoodPortion,
+): number | null {
+  if (!Number.isFinite(amount)) return null
+  if (from === to) return amount
+
+  const involvesServing = from === "serving" || to === "serving"
+  if (!involvesServing || !hasServing(food)) return null
+
+  const servingSize = food.serving_amount as number
+  return to === "serving"
+    ? roundTo(amount / servingSize, SERVING_DECIMALS)
+    : roundTo(amount * servingSize, AMOUNT_DECIMALS)
+}
+
 /** Result of `validateAmount`. */
 export type AmountValidation =
   | { valid: true; amount: number }
