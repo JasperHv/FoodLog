@@ -84,11 +84,14 @@ describe("findFood", () => {
 })
 
 describe("addFoodToDiary", () => {
+  // Thursday 17 December 2026, early afternoon (local time).
+  const now = new Date(2026, 11, 17, 13, 0)
   const base = {
     amount: 60,
     mealSlot: "lunch",
-    date: new Date(2026, 11, 12, 13, 0),
+    date: "2026-12-17",
     userId: "user-1",
+    now,
   } as const
 
   it("logs a food we already have, without saving it again", async () => {
@@ -99,8 +102,8 @@ describe("addFoodToDiary", () => {
       {
         user_id: "user-1",
         food_id: "food-1",
-        entry_date: "2026-12-12",
-        eaten_at: new Date(2026, 11, 12, 13, 0).toISOString(),
+        entry_date: "2026-12-17",
+        eaten_at: now.toISOString(),
         meal_slot: "lunch",
         amount: 60,
         status: "eaten",
@@ -121,28 +124,47 @@ describe("addFoodToDiary", () => {
     )
   })
 
-  it("uses the local date, not the UTC date", async () => {
-    await addFoodToDiary({
-      ...base,
-      food: saved as never,
-      date: new Date(2026, 11, 12, 23, 59),
-    })
-
-    expect(mockAddLogEntry).toHaveBeenCalledWith(
-      expect.objectContaining({ entry_date: "2026-12-12" }),
-      "user-1",
-    )
-  })
-
-  it("keeps the supplied moment as eaten_at, for a meal logged later", async () => {
-    const date = new Date(2026, 11, 10, 8, 30)
-
-    await addFoodToDiary({ ...base, food: saved as never, date })
+  it("logs a past day as eaten and leaves eaten_at to the database", async () => {
+    await addFoodToDiary({ ...base, food: saved as never, date: "2026-12-10" })
 
     expect(mockAddLogEntry).toHaveBeenCalledWith(
       expect.objectContaining({
         entry_date: "2026-12-10",
-        eaten_at: date.toISOString(),
+        status: "eaten",
+        eaten_at: null,
+      }),
+      "user-1",
+    )
+  })
+
+  it("logs a future day as planned, without eaten_at", async () => {
+    await addFoodToDiary({ ...base, food: saved as never, date: "2026-12-18" })
+
+    expect(mockAddLogEntry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entry_date: "2026-12-18",
+        status: "planned",
+        eaten_at: null,
+      }),
+      "user-1",
+    )
+  })
+
+  it("compares the day with the local date, not the UTC date", async () => {
+    // 00:30 local on the 18th is still the 17th in UTC (Europe/Amsterdam).
+    const justAfterMidnight = new Date(2026, 11, 18, 0, 30)
+
+    await addFoodToDiary({
+      ...base,
+      food: saved as never,
+      date: "2026-12-18",
+      now: justAfterMidnight,
+    })
+
+    expect(mockAddLogEntry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "eaten",
+        eaten_at: justAfterMidnight.toISOString(),
       }),
       "user-1",
     )

@@ -19,7 +19,11 @@ import {
   TextInput,
   View,
 } from "react-native"
-import { useRouter } from "expo-router"
+import {
+  parseDateParam,
+  parseMealSlotParam,
+} from "@lib/diary/route-params/route-params"
+import { useLocalSearchParams, useRouter } from "expo-router"
 
 type State =
   | { status: "idle" }
@@ -30,6 +34,10 @@ type State =
 export default function FoodSearchScreen() {
   const { t } = useTranslation()
   const { navigate } = useRouter()
+  const params = useLocalSearchParams<{ date?: string; mealSlot?: string }>()
+  // The day and meal the diary asked for; passed on to the details screen.
+  const date = parseDateParam(params.date)
+  const mealSlot = parseMealSlotParam(params.mealSlot)
   const theme = useTheme()
   const [query, setQuery] = useState("")
   const [state, setState] = useState<State>({ status: "idle" })
@@ -93,7 +101,11 @@ export default function FoodSearchScreen() {
     if (!food.barcode) return
     navigate({
       pathname: "/(app)/diary/food-details",
-      params: { code: food.barcode },
+      params: {
+        code: food.barcode,
+        ...(date && { date }),
+        ...(mealSlot && { mealSlot }),
+      },
     })
   }
 

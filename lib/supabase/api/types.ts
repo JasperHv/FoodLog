@@ -1,4 +1,8 @@
-import type { Tables } from "@lib/supabase/database.types"
+import type { Enums, Tables } from "@lib/supabase/database.types"
+
+/** Whether a diary entry is `planned` or already `eaten`. */
+export type EntryStatus = Enums<"entry_status">
+
 
 /** A row of our `foods` table. */
 export type Food = Tables<"foods">

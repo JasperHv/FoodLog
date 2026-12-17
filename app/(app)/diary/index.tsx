@@ -1,19 +1,106 @@
+import { DateStrip } from "@components/diary/DateStrip"
+import { DiaryDayHeader } from "@components/diary/DiaryDayHeader"
+import { MealSection } from "@components/diary/MealSection"
 import { Button } from "@components/ui/buttons/Button"
+import { toLocalDateString } from "@lib/date/local-date"
+import { sumEaten } from "@lib/diary/day-totals/day-totals"
+import { canToggleStatus } from "@lib/diary/entry-status/entry-status"
+import { groupByMeal } from "@lib/diary/meal-groups/meal-groups"
+import { useLogEntriesForDay } from "@lib/hooks/use-log-entries-for-day"
+import { useTheme } from "@lib/theme"
+import type { MealSlot } from "@lib/food/meal-slots/meal-slots"
 import { useRouter } from "expo-router"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, Text, View } from "react-native"
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { SafeAreaView } from "react-native-screens/experimental"
 
 export default function DiaryScreen() {
   const { t } = useTranslation()
+  const theme = useTheme()
   const { navigate } = useRouter()
   const { top } = useSafeAreaInsets()
 
+  const today = toLocalDateString(new Date())
+  const [selectedDate, setSelectedDate] = useState(today)
+  const {
+    entries,
+    isLoading,
+    error,
+    refetch,
+    toggleEntry,
+    pendingIds,
+    toggleError,
+  } = useLogEntriesForDay(selectedDate)
+
+  const groups = groupByMeal(entries)
+  const totals = sumEaten(entries)
+
+  // Opens the search for the shown day, and for one meal when "+" of a meal is tapped.
+  const addFood = (mealSlot?: MealSlot) =>
+    navigate({
+      pathname: "/(app)/diary/food-search",
+      params: { date: selectedDate, ...(mealSlot && { mealSlot }) },
+    })
+
   return (
-    <View style={[styles.container, { paddingTop: top }]}>
-      <Text style={styles.title}>{t("diary.title")}</Text>
-      <Text style={styles.subtitle}>{t("diary.description")}</Text>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.colors.background, paddingTop: top },
+      ]}
+    >
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <DateStrip
+          onSelectDate={setSelectedDate}
+          selectedDate={selectedDate}
+          today={today}
+        />
+        <DiaryDayHeader totals={totals} />
+        {error ? (
+          <View style={styles.message}>
+            <Text style={{ color: theme.colors.danger }}>
+              {t("diary.loadError")}
+            </Text>
+            <Button onPress={refetch} variant="secondary">
+              {t("common.retry")}
+            </Button>
+          </View>
+        ) : null}
+        {toggleError ? (
+          <Text style={{ color: theme.colors.danger }}>
+            {t("diary.toggleError")}
+          </Text>
+        ) : null}
+        {isLoading ? (
+          <ActivityIndicator style={styles.loading} />
+        ) : groups.length > 0 ? (
+          groups.map((group) => (
+            <MealSection
+              canToggle={canToggleStatus(selectedDate, today)}
+              group={group}
+              key={group.slot}
+              onAdd={addFood}
+              onToggle={toggleEntry}
+              pendingIds={pendingIds}
+            />
+          ))
+        ) : error ? null : (
+          <Text style={[styles.empty, { color: theme.colors.textSecondary }]}>
+            {t("diary.empty")}
+          </Text>
+        )}
+      </ScrollView>
       {/* NativeTabs draws the tab bar over the content. This SafeAreaView reads
           the insets of its own native view, which include the tab bar, so the
           button sits above it without hardcoded heights. */}
@@ -25,7 +112,7 @@ export default function DiaryScreen() {
         <Button
           accessibilityLabel={t("diary.addFood")}
           icon="plus"
-          onPress={() => navigate("/(app)/diary/food-search")}
+          onPress={() => addFood()}
           variant="secondary"
         />
       </SafeAreaView>
@@ -34,9 +121,17 @@ export default function DiaryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: 16 },
-  title: { fontSize: 28, fontWeight: "700" },
-  subtitle: { fontSize: 16, color: "#888", marginTop: 4 },
+  container: { flex: 1 },
+  // The bottom padding keeps the last entry clear of the "+" and the tab bar.
+  content: {
+    gap: 20,
+    paddingBottom: 160,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+  },
+  loading: { marginTop: 32 },
+  message: { alignItems: "flex-start", gap: 8 },
+  empty: { fontSize: 15, marginTop: 32, textAlign: "center" },
   fabLayer: {
     ...StyleSheet.absoluteFill,
     alignItems: "flex-end",

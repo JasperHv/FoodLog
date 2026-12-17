@@ -1,0 +1,116 @@
+import { useSession } from "@lib/auth/SessionProvider"
+import {
+  initialLogEntriesState,
+  logEntriesReducer,
+} from "@lib/diary/log-entries-state/log-entries-state"
+import {
+  getEntriesForDay,
+  updateEntryStatus,
+  type DayEntry,
+  type EntryStatus,
+} from "@lib/supabase/api"
+import { useFocusEffect } from "expo-router"
+import { useCallback, useEffect, useReducer, useRef } from "react"
+
+const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)))
+
+/**
+ * The signed-in user's entries for one day (`YYYY-MM-DD`), and the eaten/planned
+ * toggle. What changes when is decided by `logEntriesReducer`; this hook loads
+ * and saves.
+ *
+ * - Loads when the screen is focused and when `date` changes. A refetch keeps
+ *   the entries on screen: `isLoading` is true only until the first load of a day.
+ * - Only the latest request may update state, so a quick day switch never shows
+ *   another day's entries.
+ * - `toggleEntry` changes the entry at once and saves in the background. A failed
+ *   save puts back that entry's old status and sets `toggleError`. A saving entry
+ *   ignores more taps (`pendingIds`), and when the last save ends the day is
+ *   refetched once, quietly.
+ */
+export function useLogEntriesForDay(date: string) {
+  const { session, isLoading: isSessionLoading } = useSession()
+  const userId = session?.user.id
+
+  const [state, dispatch] = useReducer(
+    logEntriesReducer,
+    initialLogEntriesState,
+  )
+
+  // Counts fetches; only the latest may update state. Also bumped on blur,
+  // unmount and when a status change starts, so a response that was already on
+  // its way is dropped.
+  const latestRequest = useRef(0)
+  // A ref next to the reducer's `pendingIds`: a double tap lands before the next
+  // render, so state alone cannot tell that a save already started.
+  const saving = useRef(new Set<string>())
+
+  const fetchDay = useCallback(() => {
+    if (!userId) return
+    const requestId = ++latestRequest.current
+    dispatch({ type: "fetchStarted" })
+
+    getEntriesForDay(userId, date)
+      .then((entries) => {
+        if (requestId !== latestRequest.current) return
+        dispatch({ type: "fetchSucceeded", date, entries })
+      })
+      .catch((e: unknown) => {
+        if (requestId !== latestRequest.current) return
+        dispatch({ type: "fetchFailed", error: toError(e) })
+      })
+  }, [userId, date])
+
+  // The latest fetchDay, for a save that ends after the day has changed.
+  const fetchDayRef = useRef(fetchDay)
+  useEffect(() => {
+    fetchDayRef.current = fetchDay
+  }, [fetchDay])
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchDay()
+      return () => {
+        latestRequest.current++
+      }
+    }, [fetchDay]),
+  )
+
+  const toggleEntry = async (entry: DayEntry) => {
+    const id = entry.id
+    if (!id || !entry.status || saving.current.has(id)) return
+
+    const previous = entry.status
+    const status: EntryStatus = previous === "eaten" ? "planned" : "eaten"
+
+    saving.current.add(id)
+    latestRequest.current++ // drop any fetch that is on its way
+    dispatch({ type: "toggleStarted", date, id, status })
+
+    try {
+      await updateEntryStatus(id, status)
+    } catch (e) {
+      dispatch({ type: "toggleFailed", date, id, previous, error: toError(e) })
+    } finally {
+      saving.current.delete(id)
+      dispatch({ type: "toggleEnded", id })
+      if (saving.current.size === 0) fetchDayRef.current()
+    }
+  }
+
+  const { loaded } = state
+  const hasLoadedThisDay = loaded?.date === date
+
+  return {
+    entries: loaded && hasLoadedThisDay ? loaded.entries : [],
+    // Waiting for the session counts as loading: there is no user to fetch for yet.
+    isLoading:
+      isSessionLoading ||
+      (userId !== undefined && !hasLoadedThisDay && state.error === null),
+    error: state.error,
+    refetch: fetchDay,
+    toggleEntry,
+    pendingIds: state.pendingIds,
+    toggleError: state.toggleError,
+  }
+}

@@ -35,10 +35,18 @@
   },
   "diary": {
     "addFood": "Eten toevoegen",
+    "dateStrip": {
+      "nextWeek": "Volgende week",
+      "previousWeek": "Vorige week",
+      "today": "Vandaag"
+    },
+    "dayHeader": {
+      "missingData": "Van sommige items is geen voedingsinfo bekend, dus deze totalen kunnen te laag zijn."
+    },
     "description": "Hier kun je je eten loggen",
     "details": {
-      "addButton": "Toevoegen aan dagboek",
-      "addError": "Toevoegen aan je dagboek is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
+      "addButton": "Toevoegen aan logboek",
+      "addError": "Toevoegen aan je logboek is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
       "amount": "Hoeveelheid",
       "amountUnit": {
         "g": "g",
@@ -83,6 +91,15 @@
       "unit": "Eenheid"
     },
     "empty": "Je hebt nog geen eten gelogd voor deze dag",
+    "entry": {
+      "kcal": "{{kcal}} kcal"
+    },
+    "loadError": "Je logboek kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
+    "meal": {
+      "add": "Toevoegen aan {{meal}}",
+      "kcal": "{{kcal}} kcal",
+      "kcalShare": "{{kcal}} kcal ({{share}}%)"
+    },
     "mealSlots": {
       "breakfast": "Ontbijt",
       "dinner": "Avondeten",
@@ -101,7 +118,8 @@
       "queryError": "Ongeldige zoekopdracht. Probeer andere woorden.",
       "title": "Eten toevoegen"
     },
-    "title": "Dagboek"
+    "title": "Logboek",
+    "toggleError": "Dit item kon niet worden bijgewerkt. Probeer het opnieuw."
   },
   "profile": {
     "description": "Hier kun je je profiel bewerken",

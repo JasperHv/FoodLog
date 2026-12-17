@@ -4,6 +4,7 @@ import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { addLogEntry, getFoodByCode, saveFood } from "@lib/supabase/api"
 import type { Food } from "@lib/supabase/api"
 import { toLocalDateString } from "@lib/date/local-date"
+import { statusForDate } from "@lib/diary/entry-status/entry-status"
 import type { MealSlot } from "@lib/food/meal-slots/meal-slots"
 
 /**
@@ -18,10 +19,12 @@ export type AddFoodToDiaryInput = {
   /** In the food's own unit (g or ml), as `toStoredAmount` returns it. */
   amount: number
   mealSlot: MealSlot
-  /** The moment of eating. Its local date becomes `entry_date`, the moment itself `eaten_at`. */
-  date: Date
+  /** The diary day, `YYYY-MM-DD`. Today and the past are logged as eaten, the future as planned. */
+  date: string
   /** The signed-in user. Both the owner and the adder of the entry. */
   userId: string
+  /** The current moment; only a test passes it. */
+  now?: Date
 }
 
 /**
@@ -43,10 +46,15 @@ export async function findFood(code: string): Promise<ResolvedFood | null> {
 }
 
 /**
- * Logs a food as eaten: saves it in our `foods` table if it has no `id` yet, then
- * inserts the diary entry. The two requests are not atomic: if the entry fails,
- * the saved food stays, which is harmless.
- * @param input The food, the amount, the meal slot, the date and the user.
+ * Logs a food on a diary day: saves it in our `foods` table if it has no `id` yet,
+ * then inserts the diary entry. The two requests are not atomic: if the entry
+ * fails, the saved food stays, which is harmless.
+ *
+ * The status follows the day (`statusForDate`): today and the past are `eaten`,
+ * the future is `planned`. `eaten_at` is the current moment for today. For other
+ * days it is left empty and the database decides (the `sync_eaten_at` trigger
+ * stamps back-filled entries and clears it for planned ones).
+ * @param input The food, the amount, the meal slot, the day and the user.
  * @throws The Supabase error if saving the food or inserting the entry fails.
  */
 export async function addFoodToDiary({
@@ -55,18 +63,20 @@ export async function addFoodToDiary({
   mealSlot,
   date,
   userId,
+  now = new Date(),
 }: AddFoodToDiaryInput): Promise<void> {
   const foodId = food.id ?? (await saveFood(food, userId)).id
+  const today = toLocalDateString(now)
 
   await addLogEntry(
     {
       user_id: userId,
       food_id: foodId,
-      entry_date: toLocalDateString(date),
-      eaten_at: date.toISOString(),
+      entry_date: date,
+      eaten_at: date === today ? now.toISOString() : null,
       meal_slot: mealSlot,
       amount,
-      status: "eaten",
+      status: statusForDate(date, today),
     },
     userId,
   )
