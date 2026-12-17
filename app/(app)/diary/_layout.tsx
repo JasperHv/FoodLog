@@ -31,6 +31,12 @@ export default function DiaryLayout() {
           ),
         }}
       />
+      <Stack.Screen
+        name="food-details"
+        options={{
+          headerShown: false,
+        }}
+      />
     </Stack>
   )
 }

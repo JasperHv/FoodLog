@@ -2,8 +2,10 @@ import { describe, expect, it } from "@jest/globals"
 import {
   DEFAULT_AMOUNT,
   MAX_AMOUNT,
+  convertAmountForUnit,
   getDefaultAmount,
   getUnitOptions,
+  parseAmount,
   toStoredAmount,
   validateAmount,
 } from "./portion"
@@ -118,5 +120,81 @@ describe("validateAmount", () => {
       valid: false,
       reason: "too_large",
     })
+  })
+})
+
+describe("convertAmountForUnit", () => {
+  it("converts g to servings", () => {
+    expect(convertAmountForUnit(60, "g", "serving", withServing)).toBe(2)
+    expect(convertAmountForUnit(45, "g", "serving", withServing)).toBe(1.5)
+  })
+
+  it("converts servings to g", () => {
+    expect(convertAmountForUnit(2, "serving", "g", withServing)).toBe(60)
+    expect(convertAmountForUnit(1.5, "serving", "g", withServing)).toBe(45)
+  })
+
+  it("converts ml to servings and back for a drink", () => {
+    expect(convertAmountForUnit(500, "ml", "serving", drink)).toBe(2)
+    expect(convertAmountForUnit(2, "serving", "ml", drink)).toBe(500)
+  })
+
+  it("rounds to 2 decimals", () => {
+    expect(convertAmountForUnit(100, "g", "serving", withServing)).toBe(3.33)
+    expect(convertAmountForUnit(0.333, "serving", "g", withServing)).toBe(9.99)
+  })
+
+  it("returns the amount unchanged when the unit does not change", () => {
+    expect(convertAmountForUnit(30.123, "g", "g", withServing)).toBe(30.123)
+    expect(convertAmountForUnit(3, "serving", "serving", withServing)).toBe(3)
+  })
+
+  it("returns null when the food has no serving size", () => {
+    expect(convertAmountForUnit(30, "g", "serving", noServing)).toBeNull()
+    expect(convertAmountForUnit(1, "serving", "g", noServing)).toBeNull()
+    expect(
+      convertAmountForUnit(1, "serving", "g", { unit: "g", serving_amount: 0 }),
+    ).toBeNull()
+  })
+
+  it("returns null for g to ml, which needs a density", () => {
+    expect(convertAmountForUnit(30, "g", "ml", withServing)).toBeNull()
+  })
+
+  it("returns null for an amount that is not a finite number", () => {
+    expect(convertAmountForUnit(NaN, "g", "serving", withServing)).toBeNull()
+    expect(
+      convertAmountForUnit(Infinity, "g", "serving", withServing),
+    ).toBeNull()
+  })
+
+  it("keeps 0 as 0", () => {
+    expect(convertAmountForUnit(0, "g", "serving", withServing)).toBe(0)
+  })
+})
+
+describe("parseAmount", () => {
+  it("parses a whole number", () => {
+    expect(parseAmount("60")).toBe(60)
+  })
+
+  it("accepts a dot as the decimal separator", () => {
+    expect(parseAmount("1.5")).toBe(1.5)
+  })
+
+  it("accepts a comma as the decimal separator", () => {
+    expect(parseAmount("1,5")).toBe(1.5)
+  })
+
+  it("ignores surrounding spaces", () => {
+    expect(parseAmount(" 2 ")).toBe(2)
+  })
+
+  it("gives 0 for an empty field", () => {
+    expect(parseAmount("")).toBe(0)
+  })
+
+  it("gives NaN for text that is not a number", () => {
+    expect(parseAmount("abc")).toBeNaN()
   })
 })
