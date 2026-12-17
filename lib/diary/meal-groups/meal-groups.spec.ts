@@ -48,17 +48,17 @@ describe("groupByMeal", () => {
     expect(input.map((e) => e.id)).toEqual(["b", "a"])
   })
 
-  it("sums a meal's kcal over eaten entries only", () => {
+  it("sums a meal's kcal over eaten and planned entries", () => {
     const [group] = groupByMeal([
       entry("a", { kcal: 200 }),
       entry("b", { kcal: 150 }),
       entry("planned", { status: "planned", kcal: 500 }),
     ])
-    expect(group.kcal).toBe(350)
+    expect(group.kcal).toBe(850)
     expect(group.entries).toHaveLength(3)
   })
 
-  it("gives each meal its whole-percent share of the day's eaten kcal", () => {
+  it("gives each meal its whole-percent share of the day's kcal", () => {
     const groups = groupByMeal([
       entry("b", { meal_slot: "breakfast", kcal: 250 }),
       entry("l", { meal_slot: "lunch", kcal: 750 }),
@@ -66,13 +66,23 @@ describe("groupByMeal", () => {
     expect(groups.map((g) => g.share)).toEqual([25, 75])
   })
 
-  it("does not count planned entries in the day total", () => {
+  it("counts planned entries in the day total, so shares add up to 100", () => {
     const groups = groupByMeal([
       entry("b", { meal_slot: "breakfast", kcal: 300 }),
       entry("l", { meal_slot: "lunch", status: "planned", kcal: 700 }),
     ])
-    expect(groups.map((g) => g.share)).toEqual([100, 0])
-    expect(groups[1].kcal).toBe(0)
+    expect(groups.map((g) => g.share)).toEqual([30, 70])
+    expect(groups[1].kcal).toBe(700)
+  })
+
+  it("marks a meal as planned only when none of its entries is eaten", () => {
+    const groups = groupByMeal([
+      entry("b", { meal_slot: "breakfast", status: "eaten" }),
+      entry("l1", { meal_slot: "lunch", status: "planned" }),
+      entry("l2", { meal_slot: "lunch", status: "eaten" }),
+      entry("d", { meal_slot: "dinner", status: "planned" }),
+    ])
+    expect(groups.map((g) => g.plannedOnly)).toEqual([false, false, true])
   })
 
   it("treats null kcal as nothing", () => {
@@ -84,9 +94,9 @@ describe("groupByMeal", () => {
     expect(groups[0].share).toBe(100)
   })
 
-  it("has no share when nothing was eaten that day", () => {
+  it("has no share when the day has no calories at all", () => {
     const groups = groupByMeal([
-      entry("a", { status: "planned" }),
+      entry("a", { status: "planned", kcal: null }),
       entry("b", { kcal: null }),
     ])
     expect(groups[0].share).toBeNull()

@@ -14,8 +14,8 @@ exists, so no migration), `show_macros` gating, idempotent insert, planned-day t
 
 ## Decisions
 
-1. **Data layer.** One query per day (`getEntriesForDay`). Day totals, meal kcal,
-   meal shares and the "no data" marker are pure helpers in `lib/diary/` over the
+1. **Data layer.** One query per day (`getEntriesForDay`). Day totals, meal kcal
+   and shares (planned included) and the "no data" marker are pure helpers in `lib/diary/` over the
    *eaten* entries. `daily_totals` is only for the week overview and coach views;
    coach edits use the same day screen (RLS `is_self_or_coach` already allows it).
    The helper follows the `daily_totals` rule (eaten only, nulls skipped), except
@@ -56,8 +56,10 @@ exists, so no migration), `show_macros` gating, idempotent insert, planned-day t
 ## Display rules
 
 - Show only meals that have entries; order inside a meal by `created_at`.
-- Meal header: "Breakfast  412 kcal (21%)" = meal eaten kcal and its share of the
-  day's eaten kcal. Per visible meal a "+" button, plus the global "+".
+- Meal header: "Breakfast  412 kcal (21%)" = the meal's kcal and its share of the
+  day's kcal, planned entries included (the day as planned, so you see what a
+  planned meal adds). A meal with no eaten entry is faded. The day header stays
+  eaten-only. Per visible meal a "+" button, plus the global "+".
 - Day header: eaten kcal plus protein/carbs/fat (reusing `MacroSummary`), no rings
   or progress bar. `entriesMissingData > 0` shows a small "some entries have no
   data" marker (the total is a lower bound).

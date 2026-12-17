@@ -45,7 +45,13 @@ export function MealSection({
             {meal}
           </Text>
           {showMacros ? (
-            <Text style={[styles.kcal, { color: theme.colors.textSecondary }]}>
+            <Text
+              style={[
+                styles.kcal,
+                { color: theme.colors.textSecondary },
+                group.plannedOnly && styles.projected,
+              ]}
+            >
               {group.share == null
                 ? t("diary.meal.kcal", { kcal: group.kcal })
                 : t("diary.meal.kcalShare", {
@@ -91,4 +97,6 @@ const styles = StyleSheet.create({
   },
   name: { fontSize: 18, fontWeight: "700" },
   kcal: { fontSize: 14 },
+  // A meal that is only planned shows a projection, so its numbers are faded.
+  projected: { opacity: 0.5 },
 })

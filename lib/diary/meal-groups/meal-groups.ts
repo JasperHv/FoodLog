@@ -14,18 +14,21 @@ export type MealGroup<T extends GroupableEntry> = {
   slot: MealSlot
   /** Planned and eaten entries, oldest first. */
   entries: T[]
-  /** Calories of the eaten entries only, rounded (the day total counts eaten only too). */
+  /** Calories of all the meal's entries, planned and eaten, rounded. */
   kcal: number
-  /** Whole percent of the day's eaten calories; null when nothing was eaten that day. */
+  /** Whole percent of the day's calories (planned and eaten); null when the day has no calories. */
   share: number | null
+  /** True when no entry of the meal is eaten yet, so its numbers are a projection. */
+  plannedOnly: boolean
 }
 
 /**
  * Groups a day's entries per meal, for display.
  * - Only meals that have entries are returned, in day order (breakfast first).
  * - Inside a meal, entries are ordered by `created_at`, oldest first.
- * - A meal's kcal and share count eaten entries only, the same set as the day
- *   total, so the shares of a day add up to about 100%.
+ * - A meal's kcal and share count planned entries too: the day as planned, so
+ *   the shares of a day add up to about 100% and show what a planned meal adds.
+ *   (The day header, `sumEaten`, still counts eaten entries only.)
  * @param entries One day's entries, in any order.
  * @returns One group per non-empty meal. Entries without a meal slot are left out.
  */
@@ -40,7 +43,7 @@ export function groupByMeal<T extends GroupableEntry>(
     const list = bySlot.get(entry.meal_slot) ?? []
     list.push(entry)
     bySlot.set(entry.meal_slot, list)
-    if (entry.status === "eaten") dayKcal += entry.kcal ?? 0
+    dayKcal += entry.kcal ?? 0
   }
 
   return MEAL_SLOTS.flatMap((slot) => {
@@ -48,10 +51,7 @@ export function groupByMeal<T extends GroupableEntry>(
     if (!list) return []
 
     const sorted = [...list].sort(sortByCreatedAt)
-    const mealKcal = sorted.reduce(
-      (sum, e) => (e.status === "eaten" ? sum + (e.kcal ?? 0) : sum),
-      0,
-    )
+    const mealKcal = sorted.reduce((sum, e) => sum + (e.kcal ?? 0), 0)
 
     return [
       {
@@ -59,6 +59,7 @@ export function groupByMeal<T extends GroupableEntry>(
         entries: sorted,
         kcal: Math.round(mealKcal),
         share: dayKcal > 0 ? Math.round((mealKcal / dayKcal) * 100) : null,
+        plannedOnly: sorted.every((e) => e.status !== "eaten"),
       },
     ]
   })
