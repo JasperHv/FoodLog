@@ -35,6 +35,14 @@
   },
   "diary": {
     "addFood": "Add food",
+    "dateStrip": {
+      "nextWeek": "Next week",
+      "previousWeek": "Previous week",
+      "today": "Today"
+    },
+    "dayHeader": {
+      "missingData": "Some entries have no nutrition data, so these totals may be too low."
+    },
     "description": "Here you can log your food",
     "details": {
       "addButton": "Add to Diary",
@@ -83,6 +91,14 @@
       "unit": "Unit"
     },
     "empty": "You have not logged any food for this day",
+    "entry": {
+      "kcal": "{{kcal}} kcal"
+    },
+    "meal": {
+      "add": "Add to {{meal}}",
+      "kcal": "{{kcal}} kcal",
+      "kcalShare": "{{kcal}} kcal ({{share}}%)"
+    },
     "mealSlots": {
       "breakfast": "Breakfast",
       "dinner": "Dinner",
