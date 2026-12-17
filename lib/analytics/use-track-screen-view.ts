@@ -1,4 +1,4 @@
-import { pickTrackedParams } from "@lib/analytics/tracked-params"
+import { pickTrackedParams } from "./tracked-params"
 import { useGlobalSearchParams, useSegments } from "expo-router"
 import { useEffect } from "react"
 
