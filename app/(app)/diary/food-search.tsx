@@ -4,6 +4,7 @@ import {
   searchProducts,
 } from "@lib/open-food-facts/api"
 import { searchHitToFood } from "@lib/open-food-facts/api/mapper/search"
+import { useRecentFoods } from "@lib/hooks/use-recent-foods"
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { useTheme } from "@lib/theme"
 import { useRef, useState } from "react"
@@ -28,6 +29,7 @@ export default function FoodSearchScreen() {
   const theme = useTheme()
   const [query, setQuery] = useState("")
   const [state, setState] = useState<State>({ status: "idle" })
+  const { foods: recentFoods, isLoading: isLoadingRecents } = useRecentFoods()
   // Counts submitted searches; only the latest one may update the screen.
   const latestRequest = useRef(0)
 
@@ -86,6 +88,22 @@ export default function FoodSearchScreen() {
         ]}
         value={query}
       />
+
+      {state.status === "idle" && isLoadingRecents && (
+        <ActivityIndicator style={styles.centered} />
+      )}
+
+      {state.status === "idle" && recentFoods.length > 0 && (
+        <FlatList
+          contentContainerStyle={styles.list}
+          data={recentFoods}
+          keyExtractor={(food) => food.id}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item }) => (
+            <FoodSearchCard food={item} onPress={handlePress} />
+          )}
+        />
+      )}
 
       {state.status === "loading" && (
         <ActivityIndicator style={styles.centered} />
