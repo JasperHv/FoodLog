@@ -1,31 +1,51 @@
-import { describe, expect, it } from "@jest/globals"
-import type { Food } from "@lib/supabase/api/types"
-import { dedupeRecentFoods, type RecentEntry } from "./recent-foods"
+import { beforeEach, describe, expect, it, jest } from "@jest/globals"
+import { getRecentEntries } from "@lib/supabase/api"
+import type { Food, RecentEntry } from "@lib/supabase/api"
+import { getRecentFoods } from "./recent-foods"
+
+// The real module pulls in the Supabase client and reads env vars at import time.
+jest.mock("@lib/supabase/api", () => ({ getRecentEntries: jest.fn() }))
+
+const mockGetEntries = jest.mocked(getRecentEntries)
 
 const entry = (id: string): RecentEntry => ({
   food: { id, name: `Food ${id}` } as Food,
 })
 
-describe("dedupeRecentFoods", () => {
-  it("shows a food once, at its newest position", () => {
-    const foods = dedupeRecentFoods([entry("a"), entry("b"), entry("a")])
+beforeEach(() => {
+  jest.resetAllMocks()
+})
+
+describe("getRecentFoods", () => {
+  it("reads the entries of the given user", async () => {
+    mockGetEntries.mockResolvedValue([])
+
+    await getRecentFoods("user-1")
+
+    expect(mockGetEntries).toHaveBeenCalledWith("user-1")
+  })
+
+  it("returns each food once", async () => {
+    mockGetEntries.mockResolvedValue([entry("a"), entry("b"), entry("a")])
+
+    const foods = await getRecentFoods("user-1")
 
     expect(foods.map((f) => f.id)).toEqual(["a", "b"])
   })
 
-  it("stops at the limit", () => {
-    const entries = ["a", "b", "c", "d"].map(entry)
+  it("keeps 10 foods at most", async () => {
+    const ids = Array.from({ length: 15 }, (_, i) => `f${i}`)
+    mockGetEntries.mockResolvedValue(ids.map(entry))
 
-    expect(dedupeRecentFoods(entries, 2).map((f) => f.id)).toEqual(["a", "b"])
+    const foods = await getRecentFoods("user-1")
+
+    expect(foods.map((f) => f.id)).toEqual(ids.slice(0, 10))
   })
 
-  it("counts distinct foods towards the limit, not entries", () => {
-    const entries = ["a", "a", "a", "b"].map(entry)
+  it("passes on the error from the api", async () => {
+    const failure = { code: "42501", message: "denied" }
+    mockGetEntries.mockRejectedValue(failure)
 
-    expect(dedupeRecentFoods(entries, 2).map((f) => f.id)).toEqual(["a", "b"])
-  })
-
-  it("returns an empty list when there are no entries", () => {
-    expect(dedupeRecentFoods([])).toEqual([])
+    await expect(getRecentFoods("user-1")).rejects.toBe(failure)
   })
 })

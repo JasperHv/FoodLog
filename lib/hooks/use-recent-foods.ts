@@ -1,5 +1,6 @@
 import { useSession } from "@lib/auth/SessionProvider"
-import { type Food, getRecentFoods } from "@lib/supabase/api"
+import { getRecentFoods } from "@lib/food/recent-foods"
+import type { Food } from "@lib/supabase/api"
 import { useFocusEffect } from "expo-router"
 import { useCallback, useRef, useState } from "react"
 
