@@ -49,8 +49,8 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
   const [unit, setUnit] = useState<PortionUnit>(() => getFoodUnit(food))
 
   const parsed = Number(amount.replace(",", "."))
-  const stored = toStoredAmount(parsed, unit, food) // 2 servings of 30 g gives 60
-  const validation = validateAmount(stored) // { valid: true, amount } or { valid: false, reason }
+  const baseAmount = toStoredAmount(parsed, unit, food) // 2 servings of 30 g gives 60
+  const amountResult = validateAmount(baseAmount) // { valid: true, amount } or { valid: false, reason }
 
   // Keep the same quantity on screen when the unit changes (30 g -> 1 serving).
   // An empty or unconvertible field is left as the user typed it.
@@ -63,8 +63,8 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
     setUnit(nextUnit)
   }
 
-  const nutrition = validation.valid
-    ? scaleNutrition(food, validation.amount)
+  const nutrition = amountResult.valid
+    ? scaleNutrition(food, amountResult.amount)
     : NO_NUTRITION // every field null
 
   return (
@@ -94,7 +94,7 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
         />
         <MealSlotInput onChange={setMealSlot} value={mealSlot} />
         <NutritionInfo
-          amount={validation.valid ? validation.amount : null}
+          amount={amountResult.valid ? amountResult.amount : null}
           food={food}
         />
       </ScrollView>
