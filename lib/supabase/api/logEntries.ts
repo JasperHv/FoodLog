@@ -1,6 +1,6 @@
 import { supabase } from "@lib/supabase/client"
 import type { TablesInsert } from "@lib/supabase/database.types"
-import type { DayEntry } from "./types"
+import type { DayEntry, EntryStatus } from "./types"
 
 type LogEntryInput = Omit<TablesInsert<"log_entries">, "created_by">
 
@@ -42,4 +42,31 @@ export async function getEntriesForDay(
 
   if (error) throw error
   return data
+}
+
+/**
+ * Marks one entry as `planned` or `eaten`. The database sets or clears
+ * `eaten_at` itself (the `sync_eaten_at` trigger).
+ *
+ * Row level security hides rows you may not edit, and an update that matches no
+ * row is not an error, so the updated rows are read back: no row means the
+ * entry is gone or not yours to edit, and that is thrown.
+ * @param id The ID of the entry.
+ * @param status The new status.
+ * @throws The Supabase error if the update fails, or an Error if no entry was updated.
+ */
+export async function updateEntryStatus(
+  id: string,
+  status: EntryStatus,
+): Promise<void> {
+  const { data, error } = await supabase
+    .from("log_entries")
+    .update({ status })
+    .eq("id", id)
+    .select("id")
+
+  if (error) throw error
+  if (data.length === 0) {
+    throw new Error(`Entry ${id} was not updated: not found or not editable`)
+  }
 }
