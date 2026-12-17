@@ -1,4 +1,5 @@
 import { FoodSearchCard } from "@components/food/FoodSearchCard"
+import { filterFoodsByText } from "@lib/food/helpers/filter-foods-by-text"
 import {
   InvalidSearchQueryError,
   searchProducts,
@@ -30,6 +31,9 @@ export default function FoodSearchScreen() {
   const [query, setQuery] = useState("")
   const [state, setState] = useState<State>({ status: "idle" })
   const { foods: recentFoods, isLoading: isLoadingRecents } = useRecentFoods()
+  // The recents narrowed down by what is typed. Local only: Open Food Facts is
+  // searched on submit, never while typing.
+  const matchingRecents = filterFoodsByText(recentFoods, query)
   // Counts submitted searches; only the latest one may update the screen.
   const latestRequest = useRef(0)
 
@@ -106,10 +110,10 @@ export default function FoodSearchScreen() {
         <ActivityIndicator style={styles.centered} />
       )}
 
-      {state.status === "idle" && recentFoods.length > 0 && (
+      {state.status === "idle" && matchingRecents.length > 0 && (
         <FlatList
           contentContainerStyle={styles.list}
-          data={recentFoods}
+          data={matchingRecents}
           keyExtractor={(food) => food.id}
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
@@ -117,6 +121,21 @@ export default function FoodSearchScreen() {
           )}
         />
       )}
+
+      {state.status === "idle" &&
+        !isLoadingRecents &&
+        query.trim() !== "" &&
+        matchingRecents.length === 0 && (
+          <Text
+            style={[
+              styles.centered,
+              styles.message,
+              { color: theme.colors.textSecondary },
+            ]}
+          >
+            {t("diary.search.noRecentMatch")}
+          </Text>
+        )}
 
       {state.status === "loading" && (
         <ActivityIndicator style={styles.centered} />

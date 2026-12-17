@@ -11,6 +11,7 @@
       "title": "Eten toevoegen",
       "placeholder": "Zoek producten",
       "empty": "Geen resultaten gevonden",
+      "noRecentMatch": "Geen recent product gevonden. Druk op zoeken om in Open Food Facts te zoeken.",
       "error": "Zoekopdracht mislukt. Probeer het opnieuw.",
       "queryError": "Ongeldige zoekopdracht. Probeer andere woorden.",
       "per100": "per 100 {{unit}}",

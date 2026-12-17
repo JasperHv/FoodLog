@@ -11,6 +11,7 @@
       "title": "Log food",
       "placeholder": "Search products",
       "empty": "No results found",
+      "noRecentMatch": "No recent food matches. Press search to look in Open Food Facts.",
       "error": "Search failed. Please try again.",
       "queryError": "Invalid search query. Try different words.",
       "per100": "per 100 {{unit}}",
