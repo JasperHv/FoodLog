@@ -53,18 +53,32 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
   const [amount, setAmount] = useState(() => String(getDefaultAmount(food)))
   const [unit, setUnit] = useState<PortionUnit>(() => getFoodUnit(food))
 
+  // The exact amount (in g or ml) while the field shows a rounded conversion of
+  // it. Set by a unit change, cleared as soon as the user types.
+  const [exactBase, setExactBase] = useState<number | null>(null)
+
   const parsed = parseAmount(amount)
-  const baseAmount = toStoredAmount(parsed, unit, food) // 2 servings of 30 g gives 60
+  const baseAmount = exactBase ?? toStoredAmount(parsed, unit, food) // 2 servings of 30 g gives 60
   const amountResult = validateAmount(baseAmount) // { valid: true, amount } or { valid: false, reason }
 
-  // Keep the same quantity on screen when the unit changes (30 g -> 1 serving).
-  // An empty or unconvertible field is left as the user typed it.
+  const handleAmountChange = (text: string) => {
+    setExactBase(null)
+    setAmount(text)
+  }
+
+  // Keep the same quantity when the unit changes (30 g -> 1 serving): convert
+  // the exact base amount, not the rounded number in the field, so 33 g shown as
+  // 0.17 servings is still 33 g (and back). An empty or unconvertible field is
+  // left as the user typed it.
   const handleUnitChange = (nextUnit: PortionUnit) => {
     const converted =
       amount.trim() === ""
         ? null
-        : convertAmountForUnit(parsed, unit, nextUnit, food)
-    if (converted != null) setAmount(String(converted))
+        : convertAmountForUnit(baseAmount, getFoodUnit(food), nextUnit, food)
+    if (converted != null) {
+      setAmount(String(converted))
+      setExactBase(baseAmount)
+    }
     setUnit(nextUnit)
   }
 
@@ -103,7 +117,7 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
         <PortionInput
           amount={amount}
           food={food}
-          onAmountChange={setAmount}
+          onAmountChange={handleAmountChange}
           onUnitChange={handleUnitChange}
           unit={unit}
         />
