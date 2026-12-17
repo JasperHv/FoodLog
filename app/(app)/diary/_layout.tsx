@@ -16,6 +16,9 @@ export default function DiaryLayout() {
         name="food-search"
         options={{
           headerShown: true,
+          // iOS 26 defaults to a translucent Liquid Glass header and lays the
+          // content under it. Opaque makes both iOS versions inset the same.
+          headerTransparent: false,
           presentation: "fullScreenModal",
           title: t("diary.search.title"),
           headerLeft: () => (
