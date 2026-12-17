@@ -1,5 +1,6 @@
 import { DateStrip } from "@components/diary/DateStrip"
 import { DiaryDayHeader } from "@components/diary/DiaryDayHeader"
+import { MealSection } from "@components/diary/MealSection"
 import { Button } from "@components/ui/buttons/Button"
 import { toLocalDateString } from "@lib/date/local-date"
 import { sumEaten } from "@lib/diary/day-totals/day-totals"
@@ -57,6 +58,24 @@ export default function DiaryScreen() {
           today={today}
         />
         <DiaryDayHeader totals={totals} />
+        {groups.length > 0 ? (
+          <>
+            {groups.map((group) => (
+              <MealSection
+                canToggle={canToggleStatus(selectedDate, today)}
+                group={group}
+                key={group.slot}
+                onAdd={addFood}
+                onToggle={toggleEntry}
+                pendingIds={new Set()}
+              />
+            ))}
+          </>
+        ) : (
+          <Text style={[styles.empty, { color: theme.colors.textSecondary }]}>
+            {t("diary.empty")}
+          </Text>
+        )}
       </ScrollView>
       {/* NativeTabs draws the tab bar over the content. This SafeAreaView reads
           the insets of its own native view, which include the tab bar, so the
