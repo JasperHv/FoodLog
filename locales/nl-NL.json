@@ -1,57 +1,112 @@
 {
-  "common": {
-    "back": "Terug"
-  },
-  "diary": {
-    "title": "Dagboek",
-    "description": "Hier kun je je eten loggen",
-    "empty": "Je hebt nog geen eten gelogd voor deze dag",
-    "addFood": "Eten toevoegen",
-    "search": {
-      "title": "Eten toevoegen",
-      "placeholder": "Zoek producten",
-      "empty": "Geen resultaten gevonden",
-      "noRecentMatch": "Geen recent product gevonden. Druk op zoeken om in Open Food Facts te zoeken.",
-      "error": "Zoekopdracht mislukt. Probeer het opnieuw.",
-      "queryError": "Ongeldige zoekopdracht. Probeer andere woorden.",
-      "per100": "per 100 {{unit}}",
-      "loading": "Zoeken..."
-    }
-  },
   "auth": {
-    "email": "E-mail",
-    "password": "Wachtwoord",
-    "confirmPassword": "Bevestig wachtwoord",
-    "forgotPassword": "Wachtwoord vergeten?",
-    "logoutError": "Uitloggen mislukt. Probeer het opnieuw.",
     "actions": {
       "login": "Inloggen",
-      "register": "Registreren",
-      "logout": "Uitloggen"
+      "logout": "Uitloggen",
+      "register": "Registreren"
     },
+    "confirmPassword": "Bevestig wachtwoord",
+    "email": "E-mail",
+    "forgotPassword": "Wachtwoord vergeten?",
     "login": {
-      "title": "Inloggen",
       "description": "Hier kun je inloggen op je account",
-      "error": "Inloggen mislukt. Controleer je e-mailadres en wachtwoord en probeer het opnieuw."
+      "error": "Inloggen mislukt. Controleer je e-mailadres en wachtwoord en probeer het opnieuw.",
+      "title": "Inloggen"
     },
+    "logoutError": "Uitloggen mislukt. Probeer het opnieuw.",
+    "password": "Wachtwoord",
     "register": {
-      "title": "Registreren",
+      "checkInbox": "Controleer je inbox om je e-mailadres te bevestigen.",
       "description": "Maak een account aan om je eten te loggen",
-      "checkInbox": "Controleer je inbox om je e-mailadres te bevestigen."
+      "title": "Registreren"
     },
     "resetPassword": {
-      "title": "Wachtwoord resetten",
+      "emailSent": "Als er een account met dat e-mailadres bestaat, hebben we een link om je wachtwoord te resetten naar je e-mail gestuurd. Controleer je inbox.",
+      "error": "Er is iets misgegaan bij het resetten van je wachtwoord. Probeer het opnieuw.",
+      "sendError": "Er is iets misgegaan bij het versturen van de resetlink. Probeer het opnieuw.",
       "sendLink": "Stuur resetlink",
       "success": "Je wachtwoord is succesvol gereset. Je kunt nu inloggen met je nieuwe wachtwoord.",
-      "error": "Er is iets misgegaan bij het resetten van je wachtwoord. Probeer het opnieuw.",
-      "emailSent": "Als er een account met dat e-mailadres bestaat, hebben we een link om je wachtwoord te resetten naar je e-mail gestuurd. Controleer je inbox.",
-      "sendError": "Er is iets misgegaan bij het versturen van de resetlink. Probeer het opnieuw."
+      "title": "Wachtwoord resetten"
     }
   },
+  "common": {
+    "back": "Terug",
+    "retry": "Opnieuw proberen"
+  },
+  "diary": {
+    "addFood": "Eten toevoegen",
+    "description": "Hier kun je je eten loggen",
+    "details": {
+      "addButton": "Toevoegen aan dagboek",
+      "addError": "Toevoegen aan je dagboek is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
+      "amount": "Hoeveelheid",
+      "amountUnit": {
+        "g": "g",
+        "ml": "ml",
+        "serving": "portie ({{amount}} {{unit}})"
+      },
+      "eatenFor": "Gegeten bij",
+      "error": "Kon product niet laden. Probeer het opnieuw.",
+      "macros": {
+        "calories": "Calorieën",
+        "carbs": "Koolhydraten",
+        "fat": "Vet",
+        "protein": "Eiwit"
+      },
+      "notFound": "Product niet gevonden.",
+      "nutrients": {
+        "calcium": "Calcium",
+        "cholesterol": "Cholesterol",
+        "copper": "Koper",
+        "fiber": "Vezels",
+        "folate": "Foliaat",
+        "iron": "IJzer",
+        "magnesium": "Magnesium",
+        "phosphorus": "Fosfor",
+        "potassium": "Kalium",
+        "salt": "Zout",
+        "saturatedFat": "Verzadigd vet",
+        "selenium": "Seleen",
+        "sodium": "Natrium",
+        "sugars": "Suikers",
+        "vitaminA": "Vitamine A",
+        "vitaminB1": "Vitamine B1",
+        "vitaminB12": "Vitamine B12",
+        "vitaminB2": "Vitamine B2",
+        "vitaminB6": "Vitamine B6",
+        "vitaminC": "Vitamine C",
+        "vitaminD": "Vitamine D",
+        "vitaminE": "Vitamine E",
+        "zinc": "Zink"
+      },
+      "nutrientsTitle": "Voedingswaarden",
+      "unit": "Eenheid"
+    },
+    "empty": "Je hebt nog geen eten gelogd voor deze dag",
+    "mealSlots": {
+      "breakfast": "Ontbijt",
+      "dinner": "Avondeten",
+      "lunch": "Lunch",
+      "snack_after_breakfast": "Tussendoortje na ontbijt",
+      "snack_after_dinner": "Tussendoortje na avondeten",
+      "snack_after_lunch": "Tussendoortje na lunch"
+    },
+    "search": {
+      "empty": "Geen resultaten gevonden",
+      "error": "Zoekopdracht mislukt. Probeer het opnieuw.",
+      "loading": "Zoeken...",
+      "noRecentMatch": "Geen recent product gevonden. Druk op zoeken om in Open Food Facts te zoeken.",
+      "per100": "per 100 {{unit}}",
+      "placeholder": "Zoek producten",
+      "queryError": "Ongeldige zoekopdracht. Probeer andere woorden.",
+      "title": "Eten toevoegen"
+    },
+    "title": "Dagboek"
+  },
   "profile": {
-    "title": "Profiel",
     "description": "Hier kun je je profiel bewerken",
-    "name": "{{name}}"
+    "name": "{{name}}",
+    "title": "Profiel"
   },
   "title": "FoodLog"
 }

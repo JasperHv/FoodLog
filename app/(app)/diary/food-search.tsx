@@ -19,6 +19,7 @@ import {
   TextInput,
   View,
 } from "react-native"
+import { useRouter } from "expo-router"
 
 type State =
   | { status: "idle" }
@@ -28,6 +29,7 @@ type State =
 
 export default function FoodSearchScreen() {
   const { t } = useTranslation()
+  const { navigate } = useRouter()
   const theme = useTheme()
   const [query, setQuery] = useState("")
   const [state, setState] = useState<State>({ status: "idle" })
@@ -88,7 +90,11 @@ export default function FoodSearchScreen() {
   }
 
   const handlePress = (food: FoodRowInput) => {
-    console.log("Selected food:", food.name)
+    if (!food.barcode) return
+    navigate({
+      pathname: "/(app)/diary/food-details",
+      params: { code: food.barcode },
+    })
   }
 
   // Below the list: a spinner, the error, or a message when the list is empty.

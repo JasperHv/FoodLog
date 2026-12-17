@@ -1,57 +1,112 @@
 {
-  "common": {
-    "back": "Back"
-  },
-  "diary": {
-    "title": "Diary",
-    "description": "Here you can log your food",
-    "empty": "You have not logged any food for this day",
-    "addFood": "Add food",
-    "search": {
-      "title": "Log food",
-      "placeholder": "Search products",
-      "empty": "No results found",
-      "noRecentMatch": "No recent food matches. Press search to look in Open Food Facts.",
-      "error": "Search failed. Please try again.",
-      "queryError": "Invalid search query. Try different words.",
-      "per100": "per 100 {{unit}}",
-      "loading": "Searching..."
-    }
-  },
   "auth": {
-    "email": "Email",
-    "password": "Password",
-    "confirmPassword": "Confirm password",
-    "forgotPassword": "Forgot password?",
-    "logoutError": "Could not log out. Please try again.",
     "actions": {
       "login": "Login",
-      "register": "Register",
-      "logout": "Logout"
+      "logout": "Logout",
+      "register": "Register"
     },
+    "confirmPassword": "Confirm password",
+    "email": "Email",
+    "forgotPassword": "Forgot password?",
     "login": {
-      "title": "Login",
       "description": "Here you can log in to your account",
-      "error": "Login failed. Check your email and password and try again."
+      "error": "Login failed. Check your email and password and try again.",
+      "title": "Login"
     },
+    "logoutError": "Could not log out. Please try again.",
+    "password": "Password",
     "register": {
-      "title": "Register",
+      "checkInbox": "Please check your inbox to verify your email address.",
       "description": "Create an account to start logging your food",
-      "checkInbox": "Please check your inbox to verify your email address."
+      "title": "Register"
     },
     "resetPassword": {
-      "title": "Reset password",
+      "emailSent": "If an account with that email exists, we have sent a password reset link to your email. Please check your inbox.",
+      "error": "There was an error resetting your password. Please try again.",
+      "sendError": "There was an error sending the password reset link. Please try again.",
       "sendLink": "Send reset link",
       "success": "Your password has been reset successfully. You can now log in with your new password.",
-      "error": "There was an error resetting your password. Please try again.",
-      "emailSent": "If an account with that email exists, we have sent a password reset link to your email. Please check your inbox.",
-      "sendError": "There was an error sending the password reset link. Please try again."
+      "title": "Reset password"
     }
   },
+  "common": {
+    "back": "Back",
+    "retry": "Try again"
+  },
+  "diary": {
+    "addFood": "Add food",
+    "description": "Here you can log your food",
+    "details": {
+      "addButton": "Add to Diary",
+      "addError": "Couldn't add this to your diary. Check your connection and try again.",
+      "amount": "Amount",
+      "amountUnit": {
+        "g": "g",
+        "ml": "ml",
+        "serving": "serving ({{amount}} {{unit}})"
+      },
+      "eatenFor": "Eaten for",
+      "error": "Could not load product. Please try again.",
+      "macros": {
+        "calories": "Calories",
+        "carbs": "Carbs",
+        "fat": "Fat",
+        "protein": "Protein"
+      },
+      "notFound": "Product not found.",
+      "nutrients": {
+        "calcium": "Calcium",
+        "cholesterol": "Cholesterol",
+        "copper": "Copper",
+        "fiber": "Fiber",
+        "folate": "Folate",
+        "iron": "Iron",
+        "magnesium": "Magnesium",
+        "phosphorus": "Phosphorus",
+        "potassium": "Potassium",
+        "salt": "Salt",
+        "saturatedFat": "Saturated fat",
+        "selenium": "Selenium",
+        "sodium": "Sodium",
+        "sugars": "Sugars",
+        "vitaminA": "Vitamin A",
+        "vitaminB1": "Vitamin B1",
+        "vitaminB12": "Vitamin B12",
+        "vitaminB2": "Vitamin B2",
+        "vitaminB6": "Vitamin B6",
+        "vitaminC": "Vitamin C",
+        "vitaminD": "Vitamin D",
+        "vitaminE": "Vitamin E",
+        "zinc": "Zinc"
+      },
+      "nutrientsTitle": "Nutrition facts",
+      "unit": "Unit"
+    },
+    "empty": "You have not logged any food for this day",
+    "mealSlots": {
+      "breakfast": "Breakfast",
+      "dinner": "Dinner",
+      "lunch": "Lunch",
+      "snack_after_breakfast": "Snack after breakfast",
+      "snack_after_dinner": "Snack after dinner",
+      "snack_after_lunch": "Snack after lunch"
+    },
+    "search": {
+      "empty": "No results found",
+      "error": "Search failed. Please try again.",
+      "loading": "Searching...",
+      "noRecentMatch": "No recent food matches. Press search to look in Open Food Facts.",
+      "per100": "per 100 {{unit}}",
+      "placeholder": "Search products",
+      "queryError": "Invalid search query. Try different words.",
+      "title": "Log food"
+    },
+    "title": "Diary"
+  },
   "profile": {
-    "title": "Profile",
     "description": "Here you can edit your profile",
-    "name": "{{name}}"
+    "name": "{{name}}",
+    "title": "Profile"
   },
   "title": "FoodLog"
 }
