@@ -94,6 +94,7 @@
     "entry": {
       "kcal": "{{kcal}} kcal"
     },
+    "loadError": "Je logboek kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
     "meal": {
       "add": "Toevoegen aan {{meal}}",
       "kcal": "{{kcal}} kcal",
@@ -117,7 +118,8 @@
       "queryError": "Ongeldige zoekopdracht. Probeer andere woorden.",
       "title": "Eten toevoegen"
     },
-    "title": "Logboek"
+    "title": "Logboek",
+    "toggleError": "Dit item kon niet worden bijgewerkt. Probeer het opnieuw."
   },
   "profile": {
     "description": "Hier kun je je profiel bewerken",

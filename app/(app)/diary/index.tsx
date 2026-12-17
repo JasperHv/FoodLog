@@ -6,12 +6,18 @@ import { toLocalDateString } from "@lib/date/local-date"
 import { sumEaten } from "@lib/diary/day-totals/day-totals"
 import { canToggleStatus } from "@lib/diary/entry-status/entry-status"
 import { groupByMeal } from "@lib/diary/meal-groups/meal-groups"
-import type { DayEntry } from "@lib/supabase/api"
+import { useLogEntriesForDay } from "@lib/hooks/use-log-entries-for-day"
 import { useTheme } from "@lib/theme"
 import { useRouter } from "expo-router"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { ScrollView, StyleSheet, Text, View } from "react-native"
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { SafeAreaView } from "react-native-screens/experimental"
 
@@ -23,21 +29,18 @@ export default function DiaryScreen() {
 
   const today = toLocalDateString(new Date())
   const [selectedDate, setSelectedDate] = useState(today)
-  // TODO: replaced by `useDiaryDay(selectedDate)`. Empty until then.
-  const [entries, setEntries] = useState<DayEntry[]>([])
+  const {
+    entries,
+    isLoading,
+    error,
+    refetch,
+    toggleEntry,
+    pendingIds,
+    toggleError,
+  } = useLogEntriesForDay(selectedDate)
 
   const groups = groupByMeal(entries)
   const totals = sumEaten(entries)
-
-  // Local only for now; the real toggle saves through the hook.
-  const toggleEntry = (entry: DayEntry) =>
-    setEntries((current) =>
-      current.map((e) =>
-        e.id === entry.id
-          ? { ...e, status: e.status === "eaten" ? "planned" : "eaten" }
-          : e,
-      ),
-    )
 
   const addFood = () => navigate("/(app)/diary/food-search")
 
@@ -58,20 +61,35 @@ export default function DiaryScreen() {
           today={today}
         />
         <DiaryDayHeader totals={totals} />
-        {groups.length > 0 ? (
-          <>
-            {groups.map((group) => (
-              <MealSection
-                canToggle={canToggleStatus(selectedDate, today)}
-                group={group}
-                key={group.slot}
-                onAdd={addFood}
-                onToggle={toggleEntry}
-                pendingIds={new Set()}
-              />
-            ))}
-          </>
-        ) : (
+        {error ? (
+          <View style={styles.message}>
+            <Text style={{ color: theme.colors.danger }}>
+              {t("diary.loadError")}
+            </Text>
+            <Button onPress={refetch} variant="secondary">
+              {t("common.retry")}
+            </Button>
+          </View>
+        ) : null}
+        {toggleError ? (
+          <Text style={{ color: theme.colors.danger }}>
+            {t("diary.toggleError")}
+          </Text>
+        ) : null}
+        {isLoading ? (
+          <ActivityIndicator style={styles.loading} />
+        ) : groups.length > 0 ? (
+          groups.map((group) => (
+            <MealSection
+              canToggle={canToggleStatus(selectedDate, today)}
+              group={group}
+              key={group.slot}
+              onAdd={addFood}
+              onToggle={toggleEntry}
+              pendingIds={pendingIds}
+            />
+          ))
+        ) : error ? null : (
           <Text style={[styles.empty, { color: theme.colors.textSecondary }]}>
             {t("diary.empty")}
           </Text>
@@ -105,6 +123,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
   },
+  loading: { marginTop: 32 },
+  message: { alignItems: "flex-start", gap: 8 },
   empty: { fontSize: 15, marginTop: 32, textAlign: "center" },
   fabLayer: {
     ...StyleSheet.absoluteFill,

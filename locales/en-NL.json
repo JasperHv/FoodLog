@@ -94,6 +94,7 @@
     "entry": {
       "kcal": "{{kcal}} kcal"
     },
+    "loadError": "Couldn't load your diary. Check your connection and try again.",
     "meal": {
       "add": "Add to {{meal}}",
       "kcal": "{{kcal}} kcal",
@@ -117,7 +118,8 @@
       "queryError": "Invalid search query. Try different words.",
       "title": "Log food"
     },
-    "title": "Diary"
+    "title": "Diary",
+    "toggleError": "Couldn't update this entry. Please try again."
   },
   "profile": {
     "description": "Here you can edit your profile",

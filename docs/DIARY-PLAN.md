@@ -21,11 +21,11 @@ exists, so no migration), `show_macros` gating, idempotent insert, planned-day t
    The helper follows the `daily_totals` rule (eaten only, nulls skipped), except
    that "missing data" is broader: an eaten entry missing kcal or any macro counts
    (the view flags only missing kcal), because a null macro makes that total too low.
-2. **Hook `useDiaryDay(date)`.** Returns `{ entries, status, error, refetch, setEntryStatus }`.
+2. **Hook `useLogEntriesForDay(date)`.** One hook for the data and the toggle: returns `{ entries, isLoading, error, refetch, toggleEntry, pendingIds, toggleError }`. What changes when is decided by the pure `logEntriesReducer` (`lib/diary/log-entries-state`).
    Silent refetch on focus (spinner only on the first load of a day). A request
    counter drops stale responses (same pattern as `food-search.tsx`).
-3. **Checkbox toggle.** Per-entry pending ids in a ref (double taps ignored, a
-   state flag drives the pending look). Optimistic update, rollback of that entry
+3. **Checkbox toggle** (`toggleEntry` of the same hook). Per-entry pending ids (a ref
+   ignores double taps, the reducer's `pendingIds` drives the pending look). Optimistic update, rollback of that entry
    only on error, a small `toggleError` for the screen. While any toggle is
    pending, fetch responses are ignored; when it drains, one silent refetch.
    Rules: today and past days toggle both ways; future days hide the checkbox.
@@ -77,7 +77,7 @@ subfolders, like `lib/food/*`).
 3. **API** (`lib/supabase/api/logEntries.ts`): `updateEntryStatus(id, status)`; `getEntriesForDay` is reused as is.
 4. **Add flow, data side:** `addFoodToDiary` takes the date, derives status with `statusForDate`, sets `eaten_at` only for today; `useAddFoodToDiary` takes the date.
 5. **Add flow, params:** optional `date` and `mealSlot` from diary to `food-search` to `food-details` to `FoodDetailsContent` (meal slot defaults to `getDefaultMealSlot` when absent).
-6. **Hook** `useDiaryDay(date)` (`lib/hooks/`): fetch, request counter, silent refetch on focus, `setEntryStatus` with pending ids, per-entry rollback.
+6. **Reducer and hook:** the pure `logEntriesReducer` (`lib/diary/log-entries-state`, with `setEntryStatusInList`), then `useLogEntriesForDay` (`lib/hooks/`): fetch, request counter, silent refetch on focus, `toggleEntry` with per-entry pending ids and rollback.
 7. **Components** (`components/diary/`): `DateStrip`, `DiaryDayHeader`, `MealSection`, `DiaryEntryRow`, each with `showMacros`.
 8. **Screen** (`app/(app)/diary/index.tsx`): selected date state, "today" recomputed on focus and foreground, global "+" and per-meal "+", loading / error / empty states.
 9. **Strings:** add the new texts to the existing i18n files.
@@ -89,7 +89,8 @@ subfolders, like `lib/food/*`).
 - `statusForDate` for past, today and future.
 - Week helpers: Sunday as last day, year boundary (2026-12-28 to 2027-01-03), leap day.
 - Add hook: date and mealSlot passed through, status derived from the date.
-- `useDiaryDay`: stale response dropped on day switch, double tap ignored, rollback on error, fetch ignored while a toggle is pending.
+- `logEntriesReducer`: fetched entries ignored while a save runs, rollback of one entry, other day untouched.
+- `useLogEntriesForDay`: stale response dropped on day switch, double tap ignored, rollback on error, fetch ignored while a toggle is pending.
 
 ## Verification
 
