@@ -1,5 +1,5 @@
 import type { Enums, TablesInsert } from "@lib/supabase/database.types"
-import { roundTo } from "./helpers/round"
+import { roundTo } from "@lib/food/helpers/round"
 
 /** The columns of a food that the portion input needs. */
 export type FoodPortion = Pick<

@@ -1,5 +1,5 @@
 import type { TablesInsert } from "@lib/supabase/database.types"
-import { scale } from "./helpers/scale"
+import { scale } from "@lib/food/helpers/scale"
 
 /** The per-100 g/ml columns of a food that get scaled to a portion. */
 export type FoodPer100 = Pick<

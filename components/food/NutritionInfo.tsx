@@ -1,5 +1,5 @@
-import type { FoodNutrients, NutrientRow } from "@lib/food/nutrient-defs"
-import { buildNutrientRows } from "@lib/food/nutrient-rows"
+import type { FoodNutrients, NutrientRow } from "@lib/food/nutrition/nutrient-defs"
+import { buildNutrientRows } from "@lib/food/nutrition/nutrient-rows"
 import { useTheme } from "@lib/theme"
 import { SymbolView } from "expo-symbols"
 import { useState } from "react"

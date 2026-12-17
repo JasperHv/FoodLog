@@ -2,7 +2,7 @@ import { useSession } from "@lib/auth/SessionProvider"
 import {
   addFoodToDiary,
   type AddFoodToDiaryInput,
-} from "@lib/food/resolve-food"
+} from "@lib/food/resolve-food/resolve-food"
 import { useRef, useState } from "react"
 
 /** What the caller supplies; the user and the moment come from the hook itself. */

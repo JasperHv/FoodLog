@@ -1,7 +1,7 @@
 import { FoodDetailsContent } from "@components/food/FoodDetailsContent"
 import { StatusScreen } from "@components/food/StatusScreen"
 import { Button } from "@components/ui/buttons/Button"
-import { findFood, type ResolvedFood } from "@lib/food/resolve-food"
+import { findFood, type ResolvedFood } from "@lib/food/resolve-food/resolve-food"
 import { useTheme } from "@lib/theme"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState } from "react"

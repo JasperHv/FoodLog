@@ -4,7 +4,7 @@ import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { addLogEntry, getFoodByCode, saveFood } from "@lib/supabase/api"
 import type { Food } from "@lib/supabase/api"
 import { toLocalDateString } from "@lib/date/local-date"
-import type { MealSlot } from "./meal-slots"
+import type { MealSlot } from "@lib/food/meal-slots/meal-slots"
 
 /**
  * A food the detail screen can show: a row from our `foods` table (has an `id`),
