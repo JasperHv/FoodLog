@@ -95,6 +95,7 @@
       "empty": "No results found",
       "error": "Search failed. Please try again.",
       "loading": "Searching...",
+      "noRecentMatch": "No recent food matches. Press search to look in Open Food Facts.",
       "per100": "per 100 {{unit}}",
       "placeholder": "Search products",
       "queryError": "Invalid search query. Try different words.",
