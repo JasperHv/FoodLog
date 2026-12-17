@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
 import { useSession } from "@lib/auth/SessionProvider"
-import { getRecentFoods } from "@lib/food/recent-foods"
+import { getRecentFoods } from "@lib/food/recent-foods/recent-foods"
 import type { Food } from "@lib/supabase/api"
 import { act, renderHook, waitFor } from "@testing-library/react-native"
 import { useRecentFoods } from "./use-recent-foods"
 
 // The real modules pull in the Supabase client and read env vars at import time.
 jest.mock("@lib/auth/SessionProvider", () => ({ useSession: jest.fn() }))
-jest.mock("@lib/food/recent-foods", () => ({ getRecentFoods: jest.fn() }))
+jest.mock("@lib/food/recent-foods/recent-foods", () => ({
+  getRecentFoods: jest.fn(),
+}))
 
 // useFocusEffect needs a navigator. This stand-in runs the effect on mount and
 // again whenever `mockFocus.count` changes, which a test does to "refocus".

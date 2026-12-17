@@ -1,6 +1,6 @@
 import { FoodSearchCard } from "@components/food/FoodSearchCard"
-import { filterFoodsByText } from "@lib/food/helpers/filter-foods-by-text"
-import { mergeRecentsWithResults } from "@lib/food/helpers/merge-recents-with-results"
+import { filterFoodsByText } from "@lib/food/recent-foods/helpers/filter-foods-by-text"
+import { mergeRecentsWithResults } from "@lib/food/recent-foods/helpers/merge-recents-with-results"
 import {
   InvalidSearchQueryError,
   searchProducts,
