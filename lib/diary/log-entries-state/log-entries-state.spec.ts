@@ -1,0 +1,166 @@
+import { describe, expect, it } from "@jest/globals"
+import type { DayEntry } from "@lib/supabase/api/types"
+import {
+  initialLogEntriesState,
+  logEntriesReducer,
+  type LogEntriesState,
+} from "./log-entries-state"
+
+const DAY = "2026-12-17"
+const entry = (id: string, status: "eaten" | "planned" = "eaten") =>
+  ({ id, status }) as DayEntry
+
+const loadedWith = (...entries: DayEntry[]): LogEntriesState => ({
+  ...initialLogEntriesState,
+  loaded: { date: DAY, entries },
+})
+
+const statuses = (state: LogEntriesState) =>
+  state.loaded?.entries.map((e) => e.status)
+
+describe("logEntriesReducer: fetching", () => {
+  it("stores fetched entries with their day", () => {
+    const state = logEntriesReducer(initialLogEntriesState, {
+      type: "fetchSucceeded",
+      date: DAY,
+      entries: [entry("a")],
+    })
+    expect(state.loaded).toEqual({ date: DAY, entries: [entry("a")] })
+  })
+
+  it("ignores fetched entries while a status change is saving", () => {
+    const saving = logEntriesReducer(loadedWith(entry("a", "planned")), {
+      type: "toggleStarted",
+      date: DAY,
+      id: "a",
+      status: "eaten",
+    })
+
+    const state = logEntriesReducer(saving, {
+      type: "fetchSucceeded",
+      date: DAY,
+      entries: [entry("a", "planned")], // older than the tap
+    })
+
+    expect(statuses(state)).toEqual(["eaten"])
+  })
+
+  it("accepts fetched entries again once the change has ended", () => {
+    let state = logEntriesReducer(loadedWith(entry("a", "planned")), {
+      type: "toggleStarted",
+      date: DAY,
+      id: "a",
+      status: "eaten",
+    })
+    state = logEntriesReducer(state, { type: "toggleEnded", id: "a" })
+
+    state = logEntriesReducer(state, {
+      type: "fetchSucceeded",
+      date: DAY,
+      entries: [entry("a", "eaten"), entry("b")],
+    })
+
+    expect(state.loaded?.entries).toHaveLength(2)
+  })
+
+  it("clears the error when a fetch starts, and sets it when one fails", () => {
+    const failure = new Error("offline")
+    const failed = logEntriesReducer(loadedWith(entry("a")), {
+      type: "fetchFailed",
+      error: failure,
+    })
+    expect(failed.error).toBe(failure)
+    expect(failed.loaded?.entries).toHaveLength(1) // entries stay on screen
+
+    expect(logEntriesReducer(failed, { type: "fetchStarted" }).error).toBeNull()
+  })
+})
+
+describe("logEntriesReducer: status changes", () => {
+  it("shows the new status at once and marks the entry as saving", () => {
+    const state = logEntriesReducer(
+      loadedWith(entry("a", "planned"), entry("b", "eaten")),
+      { type: "toggleStarted", date: DAY, id: "a", status: "eaten" },
+    )
+    expect(statuses(state)).toEqual(["eaten", "eaten"])
+    expect(state.pendingIds.has("a")).toBe(true)
+  })
+
+  it("clears the previous status-change error when a new change starts", () => {
+    const failed = logEntriesReducer(loadedWith(entry("a", "planned")), {
+      type: "toggleFailed",
+      date: DAY,
+      id: "a",
+      previous: "planned",
+      error: new Error("denied"),
+    })
+    const state = logEntriesReducer(failed, {
+      type: "toggleStarted",
+      date: DAY,
+      id: "a",
+      status: "eaten",
+    })
+    expect(state.toggleError).toBeNull()
+  })
+
+  it("puts the old status back on that entry only and sets the error", () => {
+    const failure = new Error("denied")
+    let state = loadedWith(entry("a", "planned"), entry("b", "planned"))
+    state = logEntriesReducer(state, {
+      type: "toggleStarted",
+      date: DAY,
+      id: "a",
+      status: "eaten",
+    })
+    state = logEntriesReducer(state, {
+      type: "toggleStarted",
+      date: DAY,
+      id: "b",
+      status: "eaten",
+    })
+
+    state = logEntriesReducer(state, {
+      type: "toggleFailed",
+      date: DAY,
+      id: "a",
+      previous: "planned",
+      error: failure,
+    })
+
+    expect(statuses(state)).toEqual(["planned", "eaten"])
+    expect(state.toggleError).toBe(failure)
+  })
+
+  it("stops marking the entry as saving when the change ends", () => {
+    let state = logEntriesReducer(loadedWith(entry("a", "planned")), {
+      type: "toggleStarted",
+      date: DAY,
+      id: "a",
+      status: "eaten",
+    })
+    state = logEntriesReducer(state, { type: "toggleEnded", id: "a" })
+    expect(state.pendingIds.size).toBe(0)
+  })
+
+  it("does not change entries of another day", () => {
+    const state = logEntriesReducer(loadedWith(entry("a", "planned")), {
+      type: "toggleStarted",
+      date: "2026-12-01",
+      id: "a",
+      status: "eaten",
+    })
+    expect(statuses(state)).toEqual(["planned"])
+  })
+
+  it("does not change the state it was given", () => {
+    const before = loadedWith(entry("a", "planned"))
+    logEntriesReducer(before, {
+      type: "toggleStarted",
+      date: DAY,
+      id: "a",
+      status: "eaten",
+    })
+    expect(statuses(before)).toEqual(["planned"])
+    expect(before.pendingIds.size).toBe(0)
+  })
+})
