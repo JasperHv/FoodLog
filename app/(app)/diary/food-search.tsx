@@ -36,6 +36,8 @@ export default function FoodSearchScreen() {
   const search = async () => {
     const q = query.trim()
     if (!q) return
+    // OFF allows 10 searches a minute: a double tap on return must not spend two.
+    if (state.status === "loading") return
 
     const requestId = ++latestRequest.current
     setState({ status: "loading" })
@@ -63,6 +65,17 @@ export default function FoodSearchScreen() {
     }
   }
 
+  // Any edit drops the search results and goes back to the recents. Bumping the
+  // counter also discards a response that is still on its way, so it cannot
+  // land on top of the recents afterwards.
+  const handleChangeText = (text: string) => {
+    setQuery(text)
+    latestRequest.current++
+    setState((current) =>
+      current.status === "idle" ? current : { status: "idle" },
+    )
+  }
+
   const handlePress = (food: FoodRowInput) => {
     console.log("Selected food:", food.name)
   }
@@ -73,7 +86,7 @@ export default function FoodSearchScreen() {
     >
       <TextInput
         autoFocus
-        onChangeText={setQuery}
+        onChangeText={handleChangeText}
         onSubmitEditing={search}
         placeholder={t("diary.search.placeholder")}
         placeholderTextColor={theme.colors.textSecondary}
