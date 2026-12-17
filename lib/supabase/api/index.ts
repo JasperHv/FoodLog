@@ -1,4 +1,5 @@
 export * from "./foods"
 export * from "./logEntries"
 export * from "./profiles"
+export * from "./recentFoods"
 export * from "./types"
