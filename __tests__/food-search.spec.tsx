@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
 import { useRecentFoods } from "@lib/hooks/use-recent-foods"
-import { searchProducts } from "@lib/open-food-facts/api"
+import {
+  InvalidSearchQueryError,
+  searchProducts,
+} from "@lib/open-food-facts/api"
 import type { Food } from "@lib/supabase/api"
 import {
   act,
@@ -41,7 +44,8 @@ jest.mock(
 const mockUseRecent = jest.mocked(useRecentFoods)
 const mockSearch = jest.mocked(searchProducts)
 
-const food = (name: string) => ({ id: name, name, brand: null }) as Food
+const food = (name: string, barcode: string | null = null) =>
+  ({ id: name, name, brand: null, barcode }) as Food
 
 /** A promise the test resolves itself, to hold a search request open. */
 function deferred<T>() {
@@ -53,7 +57,8 @@ function deferred<T>() {
 }
 
 const placeholder = "diary.search.placeholder"
-const hits = (...names: string[]) => ({ hits: names.map(food) }) as never
+const hits = (...names: string[]) =>
+  ({ hits: names.map((name) => food(name)) }) as never
 
 const type = (text: string) =>
   fireEvent.changeText(screen.getByPlaceholderText(placeholder), text)
@@ -68,78 +73,111 @@ const submitWithoutWaiting = () =>
     void submit()
   })
 
+/** The food names on screen, in order. */
+const listed = () =>
+  screen.queryAllByText(/^(Recent|Found)/).map((node) => node.props.children)
+
 beforeEach(() => {
   jest.resetAllMocks()
   mockUseRecent.mockReturnValue({
-    foods: [food("Recent Nutella"), food("Recent Pasteli")],
+    foods: [food("Recent Nutella", "111"), food("Recent Pasteli", "222")],
     isLoading: false,
     error: null,
   })
 })
 
-describe("FoodSearchScreen reset-on-edit", () => {
+describe("FoodSearchScreen recents", () => {
   it("shows the recents first", async () => {
     await render(<FoodSearchScreen />)
 
-    expect(screen.getByText("Recent Nutella")).toBeTruthy()
-    expect(screen.getByText("Recent Pasteli")).toBeTruthy()
+    expect(listed()).toEqual(["Recent Nutella", "Recent Pasteli"])
   })
 
-  it("replaces the recents with the search results on submit", async () => {
-    mockSearch.mockResolvedValue(hits("Found Pasta"))
+  it("narrows the recents down while typing, without searching", async () => {
     await render(<FoodSearchScreen />)
-
-    await type("pasta")
-    await submit()
-
-    await waitFor(() => expect(screen.getByText("Found Pasta")).toBeTruthy())
-    expect(screen.queryByText("Recent Nutella")).toBeNull()
-  })
-
-  it("goes back to the recents when the text is edited after a search", async () => {
-    mockSearch.mockResolvedValue(hits("Found Pasta"))
-    await render(<FoodSearchScreen />)
-    await type("pasta")
-    await submit()
-    await waitFor(() => expect(screen.getByText("Found Pasta")).toBeTruthy())
 
     await type("pastel")
 
-    expect(screen.queryByText("Found Pasta")).toBeNull()
-    expect(screen.getByText("Recent Pasteli")).toBeTruthy()
-    expect(screen.queryByText("Recent Nutella")).toBeNull() // filtered by "pastel"
+    expect(listed()).toEqual(["Recent Pasteli"])
+    expect(mockSearch).not.toHaveBeenCalled()
+  })
+
+  it("shows the no-match hint when no recent matches the text", async () => {
+    await render(<FoodSearchScreen />)
+
+    await type("zzz")
+
+    expect(screen.getByText("diary.search.noRecentMatch")).toBeTruthy()
+    expect(mockSearch).not.toHaveBeenCalled()
+  })
+})
+
+describe("FoodSearchScreen search results", () => {
+  it("adds the search results below the matching recents", async () => {
+    mockSearch.mockResolvedValue(hits("Found Pastel"))
+    await render(<FoodSearchScreen />)
+
+    await type("pastel")
+    await submit()
+
+    await waitFor(() =>
+      expect(listed()).toEqual(["Recent Pasteli", "Found Pastel"]),
+    )
+  })
+
+  it("does not list a result twice when its barcode is already a recent", async () => {
+    mockSearch.mockResolvedValue({
+      hits: [food("Found Pasteli again", "222"), food("Found Other", "999")],
+    } as never)
+    await render(<FoodSearchScreen />)
+
+    await type("pastel")
+    await submit()
+
+    await waitFor(() =>
+      expect(listed()).toEqual(["Recent Pasteli", "Found Other"]),
+    )
+  })
+
+  it("keeps the recents when the text is edited after a search", async () => {
+    mockSearch.mockResolvedValue(hits("Found Pastel"))
+    await render(<FoodSearchScreen />)
+    await type("pastel")
+    await submit()
+    await waitFor(() => expect(listed()).toHaveLength(2))
+
+    await type("paste")
+
+    expect(listed()).toEqual(["Recent Pasteli"])
   })
 
   it("shows all the recents again when the text is cleared", async () => {
-    mockSearch.mockResolvedValue(hits("Found Pasta"))
+    mockSearch.mockResolvedValue(hits("Found Pastel"))
     await render(<FoodSearchScreen />)
-    await type("pasta")
+    await type("pastel")
     await submit()
-    await waitFor(() => expect(screen.getByText("Found Pasta")).toBeTruthy())
+    await waitFor(() => expect(listed()).toHaveLength(2))
 
     await type("")
 
-    expect(screen.queryByText("Found Pasta")).toBeNull()
-    expect(screen.getByText("Recent Nutella")).toBeTruthy()
-    expect(screen.getByText("Recent Pasteli")).toBeTruthy()
+    expect(listed()).toEqual(["Recent Nutella", "Recent Pasteli"])
   })
 
-  it("does not let a response that was in flight land on the recents", async () => {
+  it("does not let a response that was in flight land after an edit", async () => {
     const request = deferred<unknown>()
     mockSearch.mockReturnValue(request.promise as never)
     await render(<FoodSearchScreen />)
-    await type("pasta")
+    await type("pastel")
     await submitWithoutWaiting()
 
-    await type("pastel") // edit while the request is still running
-    expect(screen.getByText("Recent Pasteli")).toBeTruthy()
+    await type("paste") // edit while the request is still running
+    expect(listed()).toEqual(["Recent Pasteli"])
 
     await act(async () => {
-      request.resolve(hits("Found Pasta"))
+      request.resolve(hits("Found Pastel"))
     })
 
-    expect(screen.queryByText("Found Pasta")).toBeNull()
-    expect(screen.getByText("Recent Pasteli")).toBeTruthy()
+    expect(listed()).toEqual(["Recent Pasteli"])
   })
 
   it("does not search again while a search is running", async () => {
@@ -154,24 +192,78 @@ describe("FoodSearchScreen reset-on-edit", () => {
   })
 
   it("can search the same text again after an edit", async () => {
-    mockSearch.mockResolvedValue(hits("Found Pasta"))
+    mockSearch.mockResolvedValue(hits("Found Pastel"))
     await render(<FoodSearchScreen />)
-    await type("pasta")
+    await type("pastel")
     await submit()
-    await waitFor(() => expect(screen.getByText("Found Pasta")).toBeTruthy())
+    await waitFor(() => expect(listed()).toHaveLength(2))
 
-    await type("pasta ")
+    await type("pastel ")
     await submit()
 
     await waitFor(() => expect(mockSearch).toHaveBeenCalledTimes(2))
   })
+})
 
-  it("shows the no-match hint when no recent matches the text", async () => {
+describe("FoodSearchScreen messages", () => {
+  it("says nothing was found only when the whole list is empty", async () => {
+    mockSearch.mockResolvedValue(hits())
     await render(<FoodSearchScreen />)
 
-    await type("zzz")
+    await type("pastel")
+    await submit()
+    await waitFor(() => expect(mockSearch).toHaveBeenCalled())
+    // A recent matches, so a "no results" message would be misleading.
+    expect(screen.queryByText("diary.search.empty")).toBeNull()
 
-    expect(screen.getByText("diary.search.noRecentMatch")).toBeTruthy()
-    expect(mockSearch).not.toHaveBeenCalled()
+    await type("zzz")
+    await submit()
+    await waitFor(() =>
+      expect(screen.getByText("diary.search.empty")).toBeTruthy(),
+    )
+  })
+
+  it("shows a failed search below the recents", async () => {
+    mockSearch.mockRejectedValue(new Error("offline"))
+    await render(<FoodSearchScreen />)
+
+    await type("pastel")
+    await submit()
+
+    await waitFor(() =>
+      expect(screen.getByText("diary.search.error")).toBeTruthy(),
+    )
+    expect(listed()).toEqual(["Recent Pasteli"])
+  })
+
+  it("shows the invalid query message for a rejected query", async () => {
+    mockSearch.mockRejectedValue(new InvalidSearchQueryError("pastel"))
+    await render(<FoodSearchScreen />)
+
+    await type("pastel")
+    await submit()
+
+    await waitFor(() =>
+      expect(screen.getByText("diary.search.queryError")).toBeTruthy(),
+    )
+  })
+
+  it("allows another try after an error", async () => {
+    mockSearch
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce(hits("Found Pastel"))
+    await render(<FoodSearchScreen />)
+    await type("pastel")
+    await submit()
+    await waitFor(() =>
+      expect(screen.getByText("diary.search.error")).toBeTruthy(),
+    )
+
+    await submit()
+
+    await waitFor(() =>
+      expect(listed()).toEqual(["Recent Pasteli", "Found Pastel"]),
+    )
+    expect(screen.queryByText("diary.search.error")).toBeNull()
   })
 })

@@ -1,5 +1,6 @@
 import { FoodSearchCard } from "@components/food/FoodSearchCard"
 import { filterFoodsByText } from "@lib/food/helpers/filter-foods-by-text"
+import { mergeRecentsWithResults } from "@lib/food/helpers/merge-recents-with-results"
 import {
   InvalidSearchQueryError,
   searchProducts,
@@ -8,7 +9,7 @@ import { searchHitToFood } from "@lib/open-food-facts/api/mapper/search"
 import { useRecentFoods } from "@lib/hooks/use-recent-foods"
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { useTheme } from "@lib/theme"
-import { useRef, useState } from "react"
+import { type ReactElement, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ActivityIndicator,
@@ -34,6 +35,12 @@ export default function FoodSearchScreen() {
   // The recents narrowed down by what is typed. Local only: Open Food Facts is
   // searched on submit, never while typing.
   const matchingRecents = filterFoodsByText(recentFoods, query)
+  // One list: the matching recents first, then the Open Food Facts results once
+  // a search has been submitted (without the foods that are already a recent).
+  const items = mergeRecentsWithResults(
+    matchingRecents,
+    state.status === "done" ? state.results : [],
+  )
   // Counts submitted searches; only the latest one may update the screen.
   const latestRequest = useRef(0)
 
@@ -84,6 +91,28 @@ export default function FoodSearchScreen() {
     console.log("Selected food:", food.name)
   }
 
+  // Below the list: a spinner, the error, or a message when the list is empty.
+  // An error shows even above recents, so a failed search is never silent.
+  const message = (text: string, color: string) => (
+    <Text style={[styles.centered, styles.message, { color }]}>{text}</Text>
+  )
+  let footer: ReactElement | undefined
+  if (
+    state.status === "loading" ||
+    (state.status === "idle" && isLoadingRecents)
+  ) {
+    footer = <ActivityIndicator style={styles.centered} />
+  } else if (state.status === "error") {
+    footer = message(state.message, theme.colors.danger)
+  } else if (items.length === 0 && state.status === "done") {
+    footer = message(t("diary.search.empty"), theme.colors.textSecondary)
+  } else if (items.length === 0 && query.trim() !== "") {
+    footer = message(
+      t("diary.search.noRecentMatch"),
+      theme.colors.textSecondary,
+    )
+  }
+
   return (
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -106,76 +135,16 @@ export default function FoodSearchScreen() {
         value={query}
       />
 
-      {state.status === "idle" && isLoadingRecents && (
-        <ActivityIndicator style={styles.centered} />
-      )}
-
-      {state.status === "idle" && matchingRecents.length > 0 && (
-        <FlatList
-          contentContainerStyle={styles.list}
-          data={matchingRecents}
-          keyExtractor={(food) => food.id}
-          keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => (
-            <FoodSearchCard food={item} onPress={handlePress} />
-          )}
-        />
-      )}
-
-      {state.status === "idle" &&
-        !isLoadingRecents &&
-        query.trim() !== "" &&
-        matchingRecents.length === 0 && (
-          <Text
-            style={[
-              styles.centered,
-              styles.message,
-              { color: theme.colors.textSecondary },
-            ]}
-          >
-            {t("diary.search.noRecentMatch")}
-          </Text>
+      <FlatList
+        contentContainerStyle={styles.list}
+        data={items}
+        keyExtractor={(item) => item.key}
+        keyboardShouldPersistTaps="handled"
+        ListFooterComponent={footer}
+        renderItem={({ item }) => (
+          <FoodSearchCard food={item.food} onPress={handlePress} />
         )}
-
-      {state.status === "loading" && (
-        <ActivityIndicator style={styles.centered} />
-      )}
-
-      {state.status === "error" && (
-        <Text
-          style={[
-            styles.centered,
-            styles.message,
-            { color: theme.colors.danger },
-          ]}
-        >
-          {state.message}
-        </Text>
-      )}
-
-      {state.status === "done" && state.results.length === 0 && (
-        <Text
-          style={[
-            styles.centered,
-            styles.message,
-            { color: theme.colors.textSecondary },
-          ]}
-        >
-          {t("diary.search.empty")}
-        </Text>
-      )}
-
-      {state.status === "done" && state.results.length > 0 && (
-        <FlatList
-          contentContainerStyle={styles.list}
-          data={state.results}
-          keyExtractor={(_, i) => String(i)}
-          keyboardShouldPersistTaps="handled"
-          renderItem={({ item }: { item: FoodRowInput }) => (
-            <FoodSearchCard food={item} onPress={handlePress} />
-          )}
-        />
-      )}
+      />
     </View>
   )
 }
