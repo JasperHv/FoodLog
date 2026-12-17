@@ -15,9 +15,16 @@ type State =
   | { status: "ready"; food: ResolvedFood }
 
 export default function FoodDetailScreen() {
+  const { code } = useLocalSearchParams<{ code: string }>()
+
+  // The key remounts the loader when the code changes (for example a link to
+  // another food), so the previous food and its Add button never stay on screen.
+  return <FoodDetailLoader key={code} code={code} />
+}
+
+function FoodDetailLoader({ code }: { code: string | undefined }) {
   const { t } = useTranslation()
   const theme = useTheme()
-  const { code } = useLocalSearchParams<{ code: string }>()
   const [state, setState] = useState<State>({ status: "loading" })
   // Bumped by the retry button to run the effect (and so findFood) again.
   const [reloadKey, setReloadKey] = useState(0)
