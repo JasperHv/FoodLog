@@ -45,8 +45,8 @@
     },
     "description": "Hier kun je je eten loggen",
     "details": {
-      "addButton": "Toevoegen aan dagboek",
-      "addError": "Toevoegen aan je dagboek is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
+      "addButton": "Toevoegen aan logboek",
+      "addError": "Toevoegen aan je logboek is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
       "amount": "Hoeveelheid",
       "amountUnit": {
         "g": "g",
@@ -117,7 +117,7 @@
       "queryError": "Ongeldige zoekopdracht. Probeer andere woorden.",
       "title": "Eten toevoegen"
     },
-    "title": "Dagboek"
+    "title": "Logboek"
   },
   "profile": {
     "description": "Hier kun je je profiel bewerken",
