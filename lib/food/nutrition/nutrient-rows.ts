@@ -1,4 +1,4 @@
-import { roundSignificant } from "@lib/food/helpers/round-significant"
+import { roundSignificant } from "@lib/food/nutrition/helpers/round-significant"
 import {
   GRAMS_PER_UNIT,
   NUTRIENT_DEFS,
