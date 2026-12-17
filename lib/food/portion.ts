@@ -60,6 +60,17 @@ export function getDefaultAmount(food: FoodPortion): number {
 }
 
 /**
+ * Turns the text in the amount field into a number. Accepts a comma as the
+ * decimal separator ("1,5"). Does not validate: pass the result to
+ * `validateAmount`.
+ * @param text What the user typed.
+ * @returns The number; 0 for an empty field and NaN for text that is not a number.
+ */
+export function parseAmount(text: string): number {
+  return Number(text.replace(",", "."))
+}
+
+/**
  * Converts what the user typed to the amount that gets stored (in g or ml).
  * Example: 2 servings of 30 g gives 60.
  * @param amount The number in the field.

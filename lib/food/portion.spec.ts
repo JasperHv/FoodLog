@@ -5,6 +5,7 @@ import {
   convertAmountForUnit,
   getDefaultAmount,
   getUnitOptions,
+  parseAmount,
   toStoredAmount,
   validateAmount,
 } from "./portion"
@@ -169,5 +170,31 @@ describe("convertAmountForUnit", () => {
 
   it("keeps 0 as 0", () => {
     expect(convertAmountForUnit(0, "g", "serving", withServing)).toBe(0)
+  })
+})
+
+describe("parseAmount", () => {
+  it("parses a whole number", () => {
+    expect(parseAmount("60")).toBe(60)
+  })
+
+  it("accepts a dot as the decimal separator", () => {
+    expect(parseAmount("1.5")).toBe(1.5)
+  })
+
+  it("accepts a comma as the decimal separator", () => {
+    expect(parseAmount("1,5")).toBe(1.5)
+  })
+
+  it("ignores surrounding spaces", () => {
+    expect(parseAmount(" 2 ")).toBe(2)
+  })
+
+  it("gives 0 for an empty field", () => {
+    expect(parseAmount("")).toBe(0)
+  })
+
+  it("gives NaN for text that is not a number", () => {
+    expect(parseAmount("abc")).toBeNaN()
   })
 })

@@ -6,6 +6,7 @@ import {
   convertAmountForUnit,
   getDefaultAmount,
   getFoodUnit,
+  parseAmount,
   toStoredAmount,
   validateAmount,
   type PortionUnit,
@@ -52,7 +53,7 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
   const [amount, setAmount] = useState(() => String(getDefaultAmount(food)))
   const [unit, setUnit] = useState<PortionUnit>(() => getFoodUnit(food))
 
-  const parsed = Number(amount.replace(",", "."))
+  const parsed = parseAmount(amount)
   const baseAmount = toStoredAmount(parsed, unit, food) // 2 servings of 30 g gives 60
   const amountResult = validateAmount(baseAmount) // { valid: true, amount } or { valid: false, reason }
 
