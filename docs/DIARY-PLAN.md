@@ -1,7 +1,7 @@
-# Diary list: decisions
+# Diary list: plan
 
-The design decisions for the diary list (`app/(app)/diary/index.tsx`). No TanStack
-Query: plain hooks.
+Decisions, implementation plan, tests and verification for the diary list
+(`app/(app)/diary/index.tsx`). No TanStack Query: plain hooks.
 
 ## Scope
 
@@ -63,3 +63,34 @@ exists, so no migration), `show_macros` gating, idempotent insert, planned-day t
 - Planned entries: faded, empty checkbox. Eaten: solid, ticked.
 - Week bar: fixed Monday to Sunday, arrows move a whole week, tap selects a day,
   today is marked.
+
+## Implementation plan
+
+Build in this order; each step has its specs next to the files (per-topic
+subfolders, like `lib/food/*`).
+
+1. **Date helpers** (`lib/date/`): `startOfWeek`, `addDays`, `weekDays`, string-in/string-out, UTC arithmetic.
+2. **Diary helpers** (`lib/diary/`): `statusForDate`, `groupByMeal` (entries, meal kcal, share), `sumEaten` (kcal, protein, carbs, fat, `entriesMissingData`).
+3. **API** (`lib/supabase/api/logEntries.ts`): `updateEntryStatus(id, status)`; `getEntriesForDay` is reused as is.
+4. **Add flow, data side:** `addFoodToDiary` takes the date, derives status with `statusForDate`, sets `eaten_at` only for today; `useAddFoodToDiary` takes the date.
+5. **Add flow, params:** optional `date` and `mealSlot` from diary to `food-search` to `food-details` to `FoodDetailsContent` (meal slot defaults to `getDefaultMealSlot` when absent).
+6. **Hook** `useDiaryDay(date)` (`lib/hooks/`): fetch, request counter, silent refetch on focus, `setEntryStatus` with pending ids, per-entry rollback.
+7. **Components** (`components/diary/`): `DateStrip`, `DiaryDayHeader`, `MealSection`, `DiaryEntryRow`, each with `showMacros`.
+8. **Screen** (`app/(app)/diary/index.tsx`): selected date state, "today" recomputed on focus and foreground, global "+" and per-meal "+", loading / error / empty states.
+9. **Strings:** add the new texts to the existing i18n files.
+
+## Tests (specs next to files in `lib/diary/` and `lib/date/`)
+
+- Grouping by meal slot, ordering inside a meal, only non-empty meals.
+- Meal kcal and shares (null kcal, zero day total), day sums, missing-data count.
+- `statusForDate` for past, today and future.
+- Week helpers: Sunday as last day, year boundary (2026-12-28 to 2027-01-03), leap day.
+- Add hook: date and mealSlot passed through, status derived from the date.
+- `useDiaryDay`: stale response dropped on day switch, double tap ignored, rollback on error, fetch ignored while a toggle is pending.
+
+## Verification
+
+- `npx expo lint`, `npx tsc --noEmit` and `npx jest`.
+- Simulator: `npx expo start --ios --localhost` (no `CI=1`). Check: add on a past
+  and a future day, toggle on today and past days, no checkbox on future days,
+  selected day survives the search modal, switching days quickly shows no stale data.
