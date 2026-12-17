@@ -1,7 +1,7 @@
 import { BackButton } from "@components/ui/buttons/BackButton"
 import { Button } from "@components/ui/buttons/Button"
-import { getDefaultMealSlot, type MealSlot } from "@lib/food/meal-slots"
-import { scaleNutrition, type PortionNutrition } from "@lib/food/nutrition"
+import { getDefaultMealSlot, type MealSlot } from "@lib/food/meal-slots/meal-slots"
+import { scaleNutrition, type PortionNutrition } from "@lib/food/nutrition/nutrition"
 import {
   convertAmountForUnit,
   getDefaultAmount,
@@ -10,8 +10,8 @@ import {
   toStoredAmount,
   validateAmount,
   type PortionUnit,
-} from "@lib/food/portion"
-import { type ResolvedFood } from "@lib/food/resolve-food"
+} from "@lib/food/portion/portion"
+import { type ResolvedFood } from "@lib/food/resolve-food/resolve-food"
 import { useAddFoodToDiary } from "@lib/hooks/use-add-food-to-diary"
 import { useTheme } from "@lib/theme"
 import { useRouter } from "expo-router"

@@ -6,7 +6,7 @@ import {
   getUnitOptions,
   type FoodPortion,
   type PortionUnit,
-} from "@lib/food/portion"
+} from "@lib/food/portion/portion"
 import { useTheme } from "@lib/theme"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"

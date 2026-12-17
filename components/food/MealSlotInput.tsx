@@ -1,5 +1,5 @@
 import { Host, Picker } from "@expo/ui"
-import { MEAL_SLOTS, type MealSlot } from "@lib/food/meal-slots"
+import { MEAL_SLOTS, type MealSlot } from "@lib/food/meal-slots/meal-slots"
 import { useTheme } from "@lib/theme"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"

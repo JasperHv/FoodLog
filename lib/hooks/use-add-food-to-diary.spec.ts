@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
 import { useSession } from "@lib/auth/SessionProvider"
-import { addFoodToDiary } from "@lib/food/resolve-food"
+import { addFoodToDiary } from "@lib/food/resolve-food/resolve-food"
 import { act, renderHook } from "@testing-library/react-native"
 import { useAddFoodToDiary } from "./use-add-food-to-diary"
 
 // The real modules pull in the Supabase client and read env vars at import time.
 jest.mock("@lib/auth/SessionProvider", () => ({ useSession: jest.fn() }))
-jest.mock("@lib/food/resolve-food", () => ({ addFoodToDiary: jest.fn() }))
+jest.mock("@lib/food/resolve-food/resolve-food", () => ({ addFoodToDiary: jest.fn() }))
 
 const mockUseSession = jest.mocked(useSession)
 const mockAdd = jest.mocked(addFoodToDiary)
