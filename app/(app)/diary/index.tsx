@@ -8,6 +8,7 @@ import { canToggleStatus } from "@lib/diary/entry-status/entry-status"
 import { groupByMeal } from "@lib/diary/meal-groups/meal-groups"
 import { useLogEntriesForDay } from "@lib/hooks/use-log-entries-for-day"
 import { useTheme } from "@lib/theme"
+import type { MealSlot } from "@lib/food/meal-slots/meal-slots"
 import { useRouter } from "expo-router"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -42,7 +43,12 @@ export default function DiaryScreen() {
   const groups = groupByMeal(entries)
   const totals = sumEaten(entries)
 
-  const addFood = () => navigate("/(app)/diary/food-search")
+  // Opens the search for the shown day, and for one meal when "+" of a meal is tapped.
+  const addFood = (mealSlot?: MealSlot) =>
+    navigate({
+      pathname: "/(app)/diary/food-search",
+      params: { date: selectedDate, ...(mealSlot && { mealSlot }) },
+    })
 
   return (
     <View
@@ -106,7 +112,7 @@ export default function DiaryScreen() {
         <Button
           accessibilityLabel={t("diary.addFood")}
           icon="plus"
-          onPress={addFood}
+          onPress={() => addFood()}
           variant="secondary"
         />
       </SafeAreaView>

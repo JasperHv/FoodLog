@@ -1,7 +1,16 @@
 import { FoodDetailsContent } from "@components/food/FoodDetailsContent"
 import { StatusScreen } from "@components/food/StatusScreen"
 import { Button } from "@components/ui/buttons/Button"
-import { findFood, type ResolvedFood } from "@lib/food/resolve-food/resolve-food"
+import { toLocalDateString } from "@lib/date/local-date"
+import {
+  parseDateParam,
+  parseMealSlotParam,
+} from "@lib/diary/route-params/route-params"
+import type { MealSlot } from "@lib/food/meal-slots/meal-slots"
+import {
+  findFood,
+  type ResolvedFood,
+} from "@lib/food/resolve-food/resolve-food"
 import { useTheme } from "@lib/theme"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState } from "react"
@@ -15,14 +24,37 @@ type State =
   | { status: "ready"; food: ResolvedFood }
 
 export default function FoodDetailScreen() {
-  const { code } = useLocalSearchParams<{ code: string }>()
+  const params = useLocalSearchParams<{
+    code: string
+    date?: string
+    mealSlot?: string
+  }>()
+  // A URL can carry anything, so the day and the meal are checked. Without a
+  // valid day the food is added to today.
+  const date = parseDateParam(params.date) ?? toLocalDateString(new Date())
+  const mealSlot = parseMealSlotParam(params.mealSlot)
 
   // The key remounts the loader when the code changes (for example a link to
   // another food), so the previous food and its Add button never stay on screen.
-  return <FoodDetailLoader key={code} code={code} />
+  return (
+    <FoodDetailLoader
+      code={params.code}
+      date={date}
+      key={params.code}
+      mealSlot={mealSlot}
+    />
+  )
 }
 
-function FoodDetailLoader({ code }: { code: string | undefined }) {
+function FoodDetailLoader({
+  code,
+  date,
+  mealSlot,
+}: {
+  code: string | undefined
+  date: string
+  mealSlot: MealSlot | undefined
+}) {
   const { t } = useTranslation()
   const theme = useTheme()
   const [state, setState] = useState<State>({ status: "loading" })
@@ -83,5 +115,11 @@ function FoodDetailLoader({ code }: { code: string | undefined }) {
     )
   }
 
-  return <FoodDetailsContent food={state.food} />
+  return (
+    <FoodDetailsContent
+      date={date}
+      food={state.food}
+      initialMealSlot={mealSlot}
+    />
+  )
 }

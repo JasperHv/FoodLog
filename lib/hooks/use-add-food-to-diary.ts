@@ -5,12 +5,13 @@ import {
 } from "@lib/food/resolve-food/resolve-food"
 import { useRef, useState } from "react"
 
-/** What the caller supplies; the user and the moment come from the hook itself. */
-type AddInput = Omit<AddFoodToDiaryInput, "date" | "userId">
+/** What the caller supplies; the user comes from the hook itself. */
+type AddInput = Omit<AddFoodToDiaryInput, "userId" | "now">
 
 /**
- * Adds a food to today's diary as eaten, for the signed-in user. Owns the pending
- * and error state; navigating afterwards is up to the screen.
+ * Adds a food to a diary day (eaten, or planned for a future day) for the
+ * signed-in user. Owns the pending and error state; navigating afterwards is up
+ * to the screen.
  * @returns `add` resolves true when the entry was saved, false when it was not
  * (the reason is in `addError`) or when another add is still running.
  */
@@ -35,7 +36,7 @@ export function useAddFoodToDiary() {
     setIsSaving(true)
     setAddError(null)
     try {
-      await addFoodToDiary({ ...input, date: new Date(), userId })
+      await addFoodToDiary({ ...input, userId })
       return true
     } catch (error) {
       setAddError(error instanceof Error ? error : new Error(String(error)))
