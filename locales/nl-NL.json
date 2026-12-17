@@ -79,7 +79,8 @@
         "vitaminE": "Vitamine E",
         "zinc": "Zink"
       },
-      "nutrientsTitle": "Voedingswaarden"
+      "nutrientsTitle": "Voedingswaarden",
+      "unit": "Eenheid"
     },
     "empty": "Je hebt nog geen eten gelogd voor deze dag",
     "mealSlots": {

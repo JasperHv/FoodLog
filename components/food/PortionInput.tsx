@@ -76,7 +76,11 @@ export function PortionInput({
           seedColor={theme.colors.textPrimary}
           style={styles.picker}
         >
-          <Picker selectedValue={unit} onValueChange={onUnitChange}>
+          <Picker
+            accessibilityLabel={t("diary.details.unit")}
+            selectedValue={unit}
+            onValueChange={onUnitChange}
+          >
             {unitOptions.map((o) => (
               <Picker.Item key={o.value} label={o.label} value={o.value} />
             ))}

@@ -41,7 +41,11 @@ export function MealSlotInput({ value, onChange }: Props) {
         seedColor={theme.colors.textPrimary}
         style={styles.picker}
       >
-        <Picker selectedValue={value} onValueChange={onChange}>
+        <Picker
+          accessibilityLabel={t("diary.details.eatenFor")}
+          selectedValue={value}
+          onValueChange={onChange}
+        >
           {options.map((o) => (
             <Picker.Item key={o.value} label={o.label} value={o.value} />
           ))}

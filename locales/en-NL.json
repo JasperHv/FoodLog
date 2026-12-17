@@ -79,7 +79,8 @@
         "vitaminE": "Vitamin E",
         "zinc": "Zinc"
       },
-      "nutrientsTitle": "Nutrition facts"
+      "nutrientsTitle": "Nutrition facts",
+      "unit": "Unit"
     },
     "empty": "You have not logged any food for this day",
     "mealSlots": {
