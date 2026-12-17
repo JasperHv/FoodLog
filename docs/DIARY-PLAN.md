@@ -18,8 +18,9 @@ exists, so no migration), `show_macros` gating, idempotent insert, planned-day t
    meal shares and the "no data" marker are pure helpers in `lib/diary/` over the
    *eaten* entries. `daily_totals` is only for the week overview and coach views;
    coach edits use the same day screen (RLS `is_self_or_coach` already allows it).
-   The helper's spec states it must match the `daily_totals` rule: eaten only,
-   nulls skipped, missing-data count.
+   The helper follows the `daily_totals` rule (eaten only, nulls skipped), except
+   that "missing data" is broader: an eaten entry missing kcal or any macro counts
+   (the view flags only missing kcal), because a null macro makes that total too low.
 2. **Hook `useDiaryDay(date)`.** Returns `{ entries, status, error, refetch, setEntryStatus }`.
    Silent refetch on focus (spinner only on the first load of a day). A request
    counter drops stale responses (same pattern as `food-search.tsx`).
