@@ -12,7 +12,7 @@ type Props = {
 }
 
 /**
- * The day's eaten totals: calories on a full-width row, then carbs, protein and fat, with a note when some
+ * The day's eaten totals: calories, carbs, protein and fat, with a note when some
  * eaten entries have no data (the totals are then a lower bound).
  * Renders nothing when `showMacros` is off.
  * @param props.totals The day's totals.
@@ -26,7 +26,7 @@ export function DiaryDayHeader({ totals, showMacros = true }: Props) {
 
   return (
     <View style={styles.container}>
-      <MacroSummary kcalOnOwnRow nutrition={totals} />
+      <MacroSummary nutrition={totals} />
       {totals.entriesMissingData > 0 ? (
         <Text style={[styles.note, { color: theme.colors.textSecondary }]}>
           {t("diary.dayHeader.missingData")}

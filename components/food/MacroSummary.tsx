@@ -9,8 +9,6 @@ const MISSING = "-"
 type Props = {
   /** The nutrition of the amount the user picked, from `scaleNutrition`. */
   nutrition: Pick<PortionNutrition, "kcal" | "carbs_g" | "protein_g" | "fat_g">
-  /** Puts calories on a full-width row above the three macro boxes. Default: all four in one row. */
-  kcalOnOwnRow?: boolean
 }
 
 type BoxProps = {
@@ -57,17 +55,14 @@ function Box({ label, value, unit }: BoxProps) {
  * The four boxes of the details screen: calories, carbs, protein and fat of the
  * picked amount. A value the food has no data for shows "-", not 0.
  * @param props.nutrition The scaled nutrition of the picked amount.
- * @param props.kcalOnOwnRow Calories get a full-width row of their own.
  */
-export function MacroSummary({ nutrition, kcalOnOwnRow = false }: Props) {
+export function MacroSummary({ nutrition }: Props) {
   const { t } = useTranslation()
   const unit = t("diary.details.amountUnit.g")
 
-  const kcal = (
-    <Box label={t("diary.details.macros.calories")} value={nutrition.kcal} />
-  )
-  const macros = (
-    <>
+  return (
+    <View style={styles.row}>
+      <Box label={t("diary.details.macros.calories")} value={nutrition.kcal} />
       <Box
         label={t("diary.details.macros.carbs")}
         unit={unit}
@@ -83,29 +78,12 @@ export function MacroSummary({ nutrition, kcalOnOwnRow = false }: Props) {
         unit={unit}
         value={nutrition.fat_g}
       />
-    </>
-  )
-
-  if (kcalOnOwnRow) {
-    return (
-      <View style={styles.stack}>
-        <View style={styles.row}>{kcal}</View>
-        <View style={styles.row}>{macros}</View>
-      </View>
-    )
-  }
-
-  return (
-    <View style={styles.row}>
-      {kcal}
-      {macros}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 8 },
-  stack: { gap: 8 },
   box: {
     borderRadius: 12,
     borderWidth: 1,
