@@ -11,7 +11,9 @@ import {
   type PortionUnit,
 } from "@lib/food/portion"
 import { type ResolvedFood } from "@lib/food/resolve-food"
+import { useAddFoodToDiary } from "@lib/hooks/use-add-food-to-diary"
 import { useTheme } from "@lib/theme"
+import { useRouter } from "expo-router"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
@@ -41,6 +43,8 @@ const NO_NUTRITION: PortionNutrition = {
 export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
   const { t } = useTranslation()
   const theme = useTheme()
+  const { navigate } = useRouter()
+  const { add, isSaving, addError } = useAddFoodToDiary()
 
   const [mealSlot, setMealSlot] = useState<MealSlot>(() =>
     getDefaultMealSlot(new Date()),
@@ -61,6 +65,16 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
         : convertAmountForUnit(parsed, unit, nextUnit, food)
     if (converted != null) setAmount(String(converted))
     setUnit(nextUnit)
+  }
+
+  const handleAddToDiary = async () => {
+    if (!amountResult.valid) return
+    const added = await add({
+      food,
+      amount: amountResult.amount,
+      mealSlot,
+    })
+    if (added) navigate("/(app)/diary")
   }
 
   const nutrition = amountResult.valid
@@ -98,8 +112,14 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
           food={food}
         />
       </ScrollView>
+      {addError ? (
+        <Text style={[styles.error, { color: theme.colors.textSecondary }]}>
+          {t("diary.details.addError")}
+        </Text>
+      ) : null}
       <Button
-        onPress={() => console.log("Adding food to diary:", food.name)}
+        onPress={handleAddToDiary}
+        status={isSaving ? "loading" : amountResult.valid ? "idle" : "disabled"}
         style={styles.button}
         variant="secondary"
       >
@@ -116,4 +136,5 @@ const styles = StyleSheet.create({
   name: { fontSize: 26, fontWeight: "800", textAlign: "center" },
   brand: { fontSize: 16, textAlign: "center" },
   button: { marginBottom: 8, marginTop: 8 },
+  error: { fontSize: 14, textAlign: "center" },
 })

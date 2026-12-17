@@ -38,6 +38,7 @@
     "description": "Hier kun je je eten loggen",
     "details": {
       "addButton": "Toevoegen aan dagboek",
+      "addError": "Toevoegen aan je dagboek is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
       "amount": "Hoeveelheid",
       "amountUnit": {
         "g": "g",

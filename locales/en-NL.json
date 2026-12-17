@@ -38,6 +38,7 @@
     "description": "Here you can log your food",
     "details": {
       "addButton": "Add to Diary",
+      "addError": "Couldn't add this to your diary. Check your connection and try again.",
       "amount": "Amount",
       "amountUnit": {
         "g": "g",
