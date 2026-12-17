@@ -43,7 +43,7 @@ const NO_NUTRITION: PortionNutrition = {
 export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
   const { t } = useTranslation()
   const theme = useTheme()
-  const { navigate } = useRouter()
+  const { dismissTo } = useRouter()
   const { add, isSaving, addError } = useAddFoodToDiary()
 
   const [mealSlot, setMealSlot] = useState<MealSlot>(() =>
@@ -74,7 +74,7 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
       amount: amountResult.amount,
       mealSlot,
     })
-    if (added) navigate("/(app)/diary")
+    if (added) dismissTo("/(app)/diary")
   }
 
   const nutrition = amountResult.valid
