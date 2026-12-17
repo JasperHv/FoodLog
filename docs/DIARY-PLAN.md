@@ -1,7 +1,7 @@
-# Diary list: plan
+# Diary list: decisions
 
-Replaces the placeholder in `app/(app)/diary/index.tsx` with the real diary list.
-No TanStack Query: plain hooks. Design agreed in discussion; decisions below.
+The design decisions for the diary list (`app/(app)/diary/index.tsx`). No TanStack
+Query: plain hooks.
 
 ## Scope
 
@@ -11,16 +11,6 @@ with a date, mark as eaten / planned.
 Not in this PR (own PRs later): swipe between days, calendar / month picker,
 copy to another day, goals, delete entry (the `log_entries` delete policy already
 exists, so no migration), `show_macros` gating, idempotent insert, planned-day totals.
-
-## Status of the repo (when planned)
-
-- Exists: `getEntriesForDay` in `lib/supabase/api/logEntries.ts` (reads
-  `log_entries_with_nutrition`, filtered by `user_id` and `entry_date`, ordered by
-  `meal_slot` then `created_at`), `DayEntry`, `MEAL_SLOTS`, `getDefaultMealSlot`,
-  `toLocalDateString`, `MacroSummary`, `MealSlotInput`.
-- Missing: `lib/diary/`, `updateEntryStatus`, a diary hook, the `date` and `mealSlot`
-  params in search/details, the real diary screen.
-- PR #19 (recents) was not merged, so there is no `useRecentFoods` to copy.
 
 ## Decisions
 
@@ -73,18 +63,3 @@ exists, so no migration), `show_macros` gating, idempotent insert, planned-day t
 - Planned entries: faded, empty checkbox. Eaten: solid, ticked.
 - Week bar: fixed Monday to Sunday, arrows move a whole week, tap selects a day,
   today is marked.
-
-## Tests (specs next to files in `lib/diary/` and `lib/date/`)
-
-- Grouping by meal slot, ordering inside a meal, only non-empty meals.
-- Meal kcal and shares (null kcal, zero day total), day sums, missing-data count.
-- `statusForDate` for past, today and future.
-- Week helpers: Sunday as last day, year boundary (2026-12-28 to 2027-01-03), leap day.
-- Add hook: date and mealSlot passed through, status derived from the date.
-
-## Verification
-
-- `npx expo lint` and `npx tsc --noEmit`, plus the Jest specs.
-- Simulator: `npx expo start --ios --localhost` (no `CI=1`). Check: add on a past
-  and a future day, toggle on today/past, no checkbox on future, selected day
-  survives the search modal, switching days quickly shows no stale data.
