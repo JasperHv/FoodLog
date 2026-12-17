@@ -2,6 +2,7 @@ import { FoodDetailsContent } from "@components/food/FoodDetailsContent"
 import { StatusScreen } from "@components/food/StatusScreen"
 import { Button } from "@components/ui/buttons/Button"
 import { findFood, type ResolvedFood } from "@lib/food/resolve-food"
+import { useTheme } from "@lib/theme"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -15,6 +16,7 @@ type State =
 
 export default function FoodDetailScreen() {
   const { t } = useTranslation()
+  const theme = useTheme()
   const { code } = useLocalSearchParams<{ code: string }>()
   const [state, setState] = useState<State>({ status: "loading" })
   // Bumped by the retry button to run the effect (and so findFood) again.
@@ -48,7 +50,9 @@ export default function FoodDetailScreen() {
   if (!code || state.status === "notFound") {
     return (
       <StatusScreen>
-        <Text>{t("diary.details.notFound")}</Text>
+        <Text style={{ color: theme.colors.textPrimary }}>
+          {t("diary.details.notFound")}
+        </Text>
       </StatusScreen>
     )
   }
@@ -64,7 +68,9 @@ export default function FoodDetailScreen() {
   if (state.status === "error") {
     return (
       <StatusScreen>
-        <Text>{t("diary.details.error")}</Text>
+        <Text style={{ color: theme.colors.textPrimary }}>
+          {t("diary.details.error")}
+        </Text>
         <Button onPress={retry}>{t("common.retry")}</Button>
       </StatusScreen>
     )

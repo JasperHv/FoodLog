@@ -1,4 +1,5 @@
 import { BackButton } from "@components/ui/buttons/BackButton"
+import { useTheme } from "@lib/theme"
 import { type ReactNode } from "react"
 import { StyleSheet, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -9,8 +10,12 @@ import { SafeAreaView } from "react-native-safe-area-context"
  * @param props.children What to show in the middle, such as a message or a spinner.
  */
 export function StatusScreen({ children }: { children: ReactNode }) {
+  const theme = useTheme()
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.colors.background }]}
+    >
       <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
       <View style={styles.centered}>{children}</View>
     </SafeAreaView>
