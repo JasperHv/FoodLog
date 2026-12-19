@@ -1,5 +1,6 @@
-import { StrikeCheckmark } from "@components/diary/StrikeCheckmark"
 import { BottomSheet } from "@components/ui/bottom-sheet/BottomSheet"
+import { CheckMarkIcon } from "@components/ui/icons/CheckMarkIcon"
+import { StrikeCheckMarkIcon } from "@components/ui/icons/StrikeCheckMarkIcon"
 import type { DayEntry } from "@lib/supabase/api/types"
 import { useTheme } from "@lib/theme"
 import { SymbolView } from "expo-symbols"
@@ -59,17 +60,12 @@ export function EntryActionsSheet({
               disabled={pending}
               icon={
                 eaten ? (
-                  <StrikeCheckmark
+                  <StrikeCheckMarkIcon
                     gapColor={theme.colors.surface}
                     tintColor={ink}
                   />
                 ) : (
-                  <SymbolView
-                    name="checkmark"
-                    size={22}
-                    tintColor={ink}
-                    weight="bold"
-                  />
+                  <CheckMarkIcon tintColor={ink} />
                 )
               }
               label={eaten ? t("diary.entry.planned") : t("diary.entry.eaten")}

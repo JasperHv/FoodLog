@@ -1,5 +1,5 @@
-import { SymbolView } from "expo-symbols"
 import { StyleSheet, View } from "react-native"
+import { CheckMarkIcon } from "./CheckMarkIcon"
 
 type Props = {
   size?: number
@@ -14,13 +14,13 @@ const GAP = 6
 /**
  * A bold checkmark with a thin diagonal line through it, from top left to
  * bottom right: "not eaten". SF Symbols has no such symbol, so the line is a
- * rotated bar over a `checkmark`, on top of a wider bar in the background colour
+ * rotated bar over a `CheckMarkIcon`, on top of a wider bar in the background colour
  * that cuts a small gap around it.
  * @param props.size The width and height of the icon.
  * @param props.tintColor The colour of the checkmark and the line.
  * @param props.gapColor The colour behind the icon, used for the gap.
  */
-export function StrikeCheckmark({ size = 22, tintColor, gapColor }: Props) {
+export function StrikeCheckMarkIcon({ size = 22, tintColor, gapColor }: Props) {
   const length = size * 1.25
 
   const bar = (thickness: number, color: string) => ({
@@ -34,12 +34,10 @@ export function StrikeCheckmark({ size = 22, tintColor, gapColor }: Props) {
 
   return (
     <View style={{ height: size, width: size }}>
-      <SymbolView
-        name="checkmark"
+      <CheckMarkIcon
         size={size}
         style={StyleSheet.absoluteFill}
         tintColor={tintColor}
-        weight="bold"
       />
       <View style={[styles.bar, bar(GAP, gapColor)]} />
       <View style={[styles.bar, bar(LINE, tintColor)]} />
