@@ -23,6 +23,8 @@ type Props = {
   onClose: () => void
   /** Shown in a header with a close button. Without it the sheet is just its content. */
   title?: string
+  /** What a screen reader announces for a sheet without a title. */
+  accessibilityLabel?: string
   children: ReactNode
 }
 
@@ -39,9 +41,16 @@ type Props = {
  * @param props.visible Whether the sheet is open.
  * @param props.onClose Called when the user asks to close it.
  * @param props.title Shown in the header; without it there is no header.
+ * @param props.accessibilityLabel Announced instead of the title when there is none.
  * @param props.children The sheet's content, below the header.
  */
-export function BottomSheet({ visible, onClose, title, children }: Props) {
+export function BottomSheet({
+  visible,
+  onClose,
+  title,
+  accessibilityLabel,
+  children,
+}: Props) {
   const { t } = useTranslation()
   const styles = useThemedStyles(makeStyles)
   const { height } = useWindowDimensions()
@@ -96,6 +105,7 @@ export function BottomSheet({ visible, onClose, title, children }: Props) {
           />
         </Animated.View>
         <Animated.View
+          accessibilityLabel={title ? undefined : accessibilityLabel}
           accessibilityViewIsModal
           style={[
             styles.sheet,

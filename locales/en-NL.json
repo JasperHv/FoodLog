@@ -96,6 +96,7 @@
     "entry": {
       "actions": "Options for {{name}}",
       "delete": "Delete",
+      "deleted": "{{name}} deleted",
       "eaten": "Eaten",
       "kcal": "{{kcal}} kcal",
       "planned": "Planned"

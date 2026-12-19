@@ -52,7 +52,11 @@ export function EntryActionsSheet({
   const ink = theme.colors.textPrimary
 
   return (
-    <BottomSheet onClose={onClose} visible={entry !== null}>
+    <BottomSheet
+      accessibilityLabel={current?.food_name ?? undefined}
+      onClose={onClose}
+      visible={entry !== null}
+    >
       {current ? (
         <View style={styles.actions}>
           {canToggle ? (

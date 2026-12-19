@@ -14,6 +14,7 @@ import { useRouter } from "expo-router"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   ScrollView,
   StyleSheet,
@@ -116,7 +117,13 @@ export default function DiaryScreen() {
         canToggle={canToggleStatus(selectedDate, today)}
         entry={sheetEntry}
         onClose={() => setSheetEntryId(null)}
-        onDelete={deleteEntry}
+        onDelete={(entry) => {
+          // The row disappears under a screen reader's focus, so say what happened.
+          AccessibilityInfo.announceForAccessibility(
+            t("diary.entry.deleted", { name: entry.food_name ?? "" }),
+          )
+          void deleteEntry(entry)
+        }}
         onToggle={toggleEntry}
         pending={sheetEntry?.id != null && pendingIds.has(sheetEntry.id)}
       />
