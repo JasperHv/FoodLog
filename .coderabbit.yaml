@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 reviews:
-  # Review only once a PR is ready for review; drafts are skipped (also the default).
-  # CodeRabbit reviews automatically when a draft is marked ready.
   auto_review:
     enabled: true
+    # Skip drafts: the review starts when a PR is marked ready for review.
     drafts: false
+    # One review per PR: no re-review on later pushes. Comment `@coderabbitai review` for another pass.
+    auto_incremental_review: false
