@@ -34,10 +34,14 @@ exists, so no migration), `show_macros` gating, idempotent insert, planned-day t
    from one tested function `statusForDate`: today and past = `eaten`, future =
    `planned`. `eaten_at`: now for today; left null for past and future days (the
    `sync_eaten_at` trigger fills it in or clears it).
-5. **Selected date.** `useState<string>` (`YYYY-MM-DD`) in `DiaryScreen`; the diary
-   stays mounted under the search modal, so it survives adding food. "Today" is
-   recomputed on focus and on `AppState` "active", no timers. An optional
-   `?date=` seed for deep links can come later.
+5. **Selected date.** `useSelectedDate` (`lib/hooks/`) holds `today` and the
+   selected day (`YYYY-MM-DD`) in `DiaryScreen`; the diary stays mounted under the
+   search modal, so it survives adding food. "Today" is recomputed on focus and on
+   `AppState` "active", no timers (so not at midnight while the app stays open).
+   If the date changed and the user was on the old today, they move to the new
+   today; a day they picked themselves stays (`resolveSelectedDate` in
+   `lib/diary/selected-date`, pure, tested). The hook takes a clock for tests.
+   An optional `?date=` seed for deep links can come later.
 6. **Date math.** Pure string-in/string-out helpers in `lib/date/`, using
    `Date.UTC` and `getUTC*` only (no device timezone or DST effects). Past/today/
    future by string comparison. Helpers: `startOfWeek` (Monday), `addDays`,
@@ -79,7 +83,7 @@ subfolders, like `lib/food/*`).
 5. **Add flow, params:** optional `date` and `mealSlot` from diary to `food-search` to `food-details` to `FoodDetailsContent` (meal slot defaults to `getDefaultMealSlot` when absent).
 6. **Reducer and hook:** the pure `logEntriesReducer` (`lib/diary/log-entries-state`, with `setEntryStatusInList`), then `useLogEntriesForDay` (`lib/hooks/`): fetch, request counter, silent refetch on focus, `toggleEntry` with per-entry pending ids and rollback.
 7. **Components** (`components/diary/`): `DateStrip`, `DiaryDayHeader`, `MealSection`, `DiaryEntryRow`, each with `showMacros`.
-8. **Screen** (`app/(app)/diary/index.tsx`): selected date state, "today" recomputed on focus and foreground, global "+" and per-meal "+", loading / error / empty states.
+8. **Screen** (`app/(app)/diary/index.tsx`): selected date from `useSelectedDate` (`today` recomputed on focus and foreground), global "+" and per-meal "+", loading / error / empty states.
 9. **Strings:** add the new texts to the existing i18n files.
 
 ## Tests (specs next to files in `lib/diary/` and `lib/date/`)
