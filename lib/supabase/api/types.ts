@@ -4,6 +4,9 @@ import type { Enums, Tables } from "@lib/supabase/database.types"
 export type EntryStatus = Enums<"entry_status">
 
 
+/** A row of our `profiles` table. */
+export type Profile = Tables<"profiles">
+
 /** A row of our `foods` table. */
 export type Food = Tables<"foods">
 

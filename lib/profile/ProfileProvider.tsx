@@ -1,0 +1,122 @@
+import { useSession } from "@lib/auth/SessionProvider"
+import { canSeeMacros } from "@lib/profile/can-see-macros/can-see-macros"
+import { getIsCoach, getProfile, type Profile } from "@lib/supabase/api"
+import {
+  createContext,
+  type PropsWithChildren,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
+
+type ProfileState = {
+  profile: Profile | null
+  isCoach: boolean
+  error: Error | null
+  isFetching: boolean
+}
+
+type ProfileContextValue = {
+  /** The signed-in user's profile, or null while loading, signed out or failed. */
+  profile: Profile | null
+  /** True when some profile has `coach_id` = this user. False until known. */
+  isCoach: boolean
+  /** May this user see calories and macros? False until the profile has loaded. */
+  showMacros: boolean
+  /** True while the session or the profile is loading. */
+  isLoading: boolean
+  /** The load error, if the last load failed. Numbers stay hidden then. */
+  error: Error | null
+  /** Loads the profile again (nothing retries by itself). */
+  refetch: () => void
+}
+
+const ProfileContext = createContext<ProfileContextValue | null>(null)
+
+const EMPTY: ProfileState = {
+  profile: null,
+  isCoach: false,
+  error: null,
+  isFetching: false,
+}
+
+const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)))
+
+/**
+ * Loads the signed-in user's profile and whether they coach anyone, once per
+ * sign-in. Everything defaults to "hide numbers": while loading, when signed
+ * out, and when the load fails. State is cleared when the user changes, so one
+ * account's flags never show for the next.
+ */
+export function ProfileProvider({ children }: PropsWithChildren) {
+  const { session, isLoading: isSessionLoading } = useSession()
+  const userId = session?.user.id
+
+  const [state, setState] = useState<ProfileState>(EMPTY)
+  // Counts loads; only the latest may update state (a user switch, a refetch,
+  // or an unmount drops the one already on its way).
+  const latestRequest = useRef(0)
+
+  const load = useCallback((id: string) => {
+    const requestId = ++latestRequest.current
+    setState({ ...EMPTY, isFetching: true })
+
+    Promise.all([getProfile(id), getIsCoach(id)])
+      .then(([profile, isCoach]) => {
+        if (requestId !== latestRequest.current) return
+        setState({ profile, isCoach, error: null, isFetching: false })
+      })
+      .catch((e: unknown) => {
+        if (requestId !== latestRequest.current) return
+        setState({ ...EMPTY, error: toError(e) })
+      })
+  }, [])
+
+  useEffect(() => {
+    if (!userId) {
+      latestRequest.current++
+      setState((current) => (current === EMPTY ? current : EMPTY))
+      return
+    }
+    load(userId)
+    return () => {
+      latestRequest.current++
+    }
+  }, [userId, load])
+
+  const refetch = useCallback(() => {
+    if (userId) load(userId)
+  }, [userId, load])
+
+  const value = useMemo<ProfileContextValue>(() => {
+    // A profile that belongs to another user (the user just changed and the
+    // effect has not run yet) counts as not loaded.
+    const profile = state.profile?.id === userId ? state.profile : null
+    const isCoach = profile ? state.isCoach : false
+    return {
+      profile,
+      isCoach,
+      showMacros: canSeeMacros({ isCoach, showMacros: profile?.show_macros }),
+      isLoading:
+        isSessionLoading ||
+        (userId !== undefined && !profile && !state.error),
+      error: state.error,
+      refetch,
+    }
+  }, [state, userId, isSessionLoading, refetch])
+
+  return (
+    <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>
+  )
+}
+
+export function useProfile() {
+  const value = useContext(ProfileContext)
+  if (!value) {
+    throw new Error("useProfile must be used inside a <ProfileProvider>")
+  }
+  return value
+}
