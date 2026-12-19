@@ -35,6 +35,9 @@ export default function DiaryLayout() {
         name="food-details"
         options={{
           headerShown: false,
+          // Slides up over the search, as iOS does by default; stated so
+          // expo-router does not warn about a missing presentation.
+          presentation: "modal",
         }}
       />
     </Stack>
