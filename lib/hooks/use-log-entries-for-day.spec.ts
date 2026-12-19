@@ -1,16 +1,19 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
 import { useSession } from "@lib/auth/SessionProvider"
 import {
+  deleteLogEntry,
   getEntriesForDay,
   updateEntryStatus,
   type DayEntry,
 } from "@lib/supabase/api"
+import { EntryNotFoundError } from "@lib/supabase/errors"
 import { act, renderHook, waitFor } from "@testing-library/react-native"
 import { useLogEntriesForDay } from "./use-log-entries-for-day"
 
 // The real modules pull in the Supabase client and read env vars at import time.
 jest.mock("@lib/auth/SessionProvider", () => ({ useSession: jest.fn() }))
 jest.mock("@lib/supabase/api", () => ({
+  deleteLogEntry: jest.fn(),
   getEntriesForDay: jest.fn(),
   updateEntryStatus: jest.fn(),
 }))
@@ -29,6 +32,7 @@ jest.mock("expo-router", () => {
 const mockUseSession = jest.mocked(useSession)
 const mockGet = jest.mocked(getEntriesForDay)
 const mockUpdate = jest.mocked(updateEntryStatus)
+const mockDelete = jest.mocked(deleteLogEntry)
 
 const entry = (id: string, status: "eaten" | "planned" = "eaten") =>
   ({ id, status }) as DayEntry
@@ -323,5 +327,138 @@ describe("useLogEntriesForDay: toggleEntry", () => {
     })
 
     expect(mockUpdate).not.toHaveBeenCalled()
+  })
+})
+
+describe("useLogEntriesForDay: deleteEntry", () => {
+  const load = async (entries: DayEntry[]) => {
+    mockGet.mockResolvedValueOnce(entries)
+    const hook = await renderDay()
+    await waitFor(() =>
+      expect(hook.result.current.entries).toHaveLength(entries.length),
+    )
+    return hook
+  }
+
+  it("removes the entry at once, saves it, then refetches", async () => {
+    const { result } = await load([entry("a"), entry("b")])
+    const save = deferred<void>()
+    mockDelete.mockReturnValue(save.promise)
+    mockGet.mockResolvedValueOnce([entry("b")])
+
+    let done!: Promise<void>
+    await act(() => {
+      done = result.current.deleteEntry(result.current.entries[0])
+    })
+
+    expect(ids(result.current.entries)).toEqual(["b"])
+    expect(result.current.pendingIds.has("a")).toBe(true)
+    expect(mockDelete).toHaveBeenCalledWith("a")
+
+    save.resolve()
+    await act(async () => {
+      await done
+    })
+
+    expect(result.current.pendingIds.size).toBe(0)
+    expect(mockGet).toHaveBeenCalledTimes(2)
+    expect(ids(result.current.entries)).toEqual(["b"])
+  })
+
+  it("puts the entry back at its old place and sets deleteError when saving fails", async () => {
+    const entries = [entry("a"), entry("b"), entry("c")]
+    const { result } = await load(entries)
+    const failure = new Error("offline")
+    mockDelete.mockRejectedValue(failure)
+    mockGet.mockResolvedValueOnce(entries)
+
+    await act(async () => {
+      await result.current.deleteEntry(result.current.entries[1])
+    })
+
+    expect(ids(result.current.entries)).toEqual(["a", "b", "c"])
+    expect(result.current.deleteError).toBe(failure)
+  })
+
+  it("counts an entry that is already gone as deleted", async () => {
+    const { result } = await load([entry("a"), entry("b")])
+    mockDelete.mockRejectedValue(new EntryNotFoundError("a", "deleted"))
+    mockGet.mockResolvedValueOnce([entry("b")])
+
+    await act(async () => {
+      await result.current.deleteEntry(result.current.entries[0])
+    })
+
+    expect(ids(result.current.entries)).toEqual(["b"])
+    expect(result.current.deleteError).toBeNull()
+  })
+
+  it("keeps a refetch that was on its way from bringing the entry back", async () => {
+    const { result, rerender } = await load([entry("a"), entry("b")])
+    const staleFetch = deferred<DayEntry[]>()
+    mockGet.mockReturnValueOnce(staleFetch.promise)
+    mockFocus.count++
+    await rerender({ date: DAY })
+    const save = deferred<void>()
+    mockDelete.mockReturnValue(save.promise)
+    mockGet.mockResolvedValueOnce([entry("b")])
+
+    let done!: Promise<void>
+    await act(() => {
+      done = result.current.deleteEntry(result.current.entries[0])
+    })
+
+    staleFetch.resolve([entry("a"), entry("b")]) // old data, from before the delete
+    await settle()
+    expect(ids(result.current.entries)).toEqual(["b"])
+
+    save.resolve()
+    await act(async () => {
+      await done
+    })
+  })
+
+  it("ignores a second delete of the same entry while it is saving", async () => {
+    const { result } = await load([entry("a"), entry("b")])
+    const save = deferred<void>()
+    mockDelete.mockReturnValue(save.promise)
+    mockGet.mockResolvedValueOnce([entry("b")])
+    const target = result.current.entries[0]
+
+    let first!: Promise<void>
+    await act(() => {
+      first = result.current.deleteEntry(target)
+      void result.current.deleteEntry(target)
+    })
+
+    expect(mockDelete).toHaveBeenCalledTimes(1)
+    save.resolve()
+    await act(async () => {
+      await first
+    })
+  })
+
+  it("does not toggle an entry that is being deleted", async () => {
+    const { result } = await load([entry("a", "planned"), entry("b")])
+    mockDelete.mockReturnValue(deferred<void>().promise)
+    const target = result.current.entries[0]
+
+    await act(() => {
+      void result.current.deleteEntry(target)
+      void result.current.toggleEntry(target)
+    })
+
+    expect(mockUpdate).not.toHaveBeenCalled()
+  })
+
+  it("ignores an entry without an id or one that is not in the list", async () => {
+    const { result } = await load([entry("a")])
+
+    await act(async () => {
+      await result.current.deleteEntry({ id: null } as DayEntry)
+      await result.current.deleteEntry(entry("zzz"))
+    })
+
+    expect(mockDelete).not.toHaveBeenCalled()
   })
 })

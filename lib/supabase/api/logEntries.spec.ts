@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
 import { supabase } from "@lib/supabase/client"
+import { EntryNotFoundError } from "@lib/supabase/errors"
 import {
   deleteLogEntry,
   getEntriesForDay,
@@ -116,8 +117,8 @@ describe("deleteLogEntry", () => {
   it("throws when no row was deleted (gone, or hidden by RLS)", async () => {
     select.mockResolvedValue({ data: [], error: null })
 
-    await expect(deleteLogEntry("entry-1")).rejects.toThrow(
-      "not found or not deletable",
+    await expect(deleteLogEntry("entry-1")).rejects.toBeInstanceOf(
+      EntryNotFoundError,
     )
   })
 })
