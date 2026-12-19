@@ -20,7 +20,7 @@ type Props = {
 /**
  * One diary entry: the food, its amount, its calories and, on the right, a status
  * icon (eaten or planned) that opens the entry's actions. Planned entries are
- * faded with an empty circle, eaten ones are solid and ticked.
+ * faded, eaten ones are solid; both show the same outlined circle.
  * @param props.entry The entry from `log_entries_with_nutrition`.
  * @param props.showMacros False hides the calories.
  * @param props.pending Whether a save is running for this entry.
@@ -81,9 +81,9 @@ export function DiaryEntryRow({
         onPress={() => onPressActions(entry)}
       >
         <SymbolView
-          name={eaten ? "checkmark.circle.fill" : "circle"}
+          name="circle"
           size={26}
-          tintColor={eaten ? theme.colors.accent : theme.colors.textSecondary}
+          tintColor={theme.colors.textSecondary}
         />
       </Pressable>
     </View>
