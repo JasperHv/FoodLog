@@ -1,15 +1,18 @@
+import { StrikeCheckmark } from "@components/diary/StrikeCheckmark"
 import { BottomSheet } from "@components/ui/bottom-sheet/BottomSheet"
-import { Button } from "@components/ui/buttons/Button"
 import type { DayEntry } from "@lib/supabase/api/types"
-import { useState } from "react"
+import { useTheme } from "@lib/theme"
+import { SymbolView } from "expo-symbols"
+import { ReactNode, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 
 type Props = {
   /** The entry to act on; null keeps the sheet closed. */
   entry: DayEntry | null
-  /** False hides the eaten/planned button (future days are always planned). */
+  /** False hides the eaten/planned action (future days are always planned). */
   canToggle: boolean
-  /** True while a save is running for this entry; both buttons are disabled. */
+  /** True while a save is running for this entry; both actions are disabled. */
   pending: boolean
   onToggle: (entry: DayEntry) => void
   onDelete: (entry: DayEntry) => void
@@ -17,13 +20,15 @@ type Props = {
 }
 
 /**
- * What can be done with one diary entry: switch it between eaten and planned,
- * or delete it. Both close the sheet at once; the diary updates optimistically.
+ * What can be done with one diary entry, as a small row of icon actions: switch it
+ * between eaten and planned, or delete it. An eaten entry offers "Planned" with a
+ * struck-through checkmark, a planned one offers "Eaten" with a checkmark. Both
+ * close the sheet at once; the diary updates optimistically.
  * @param props.entry The entry, or null when the sheet is closed.
- * @param props.canToggle Whether the eaten/planned button is shown.
+ * @param props.canToggle Whether the eaten/planned action is shown.
  * @param props.pending Whether a save is running for this entry.
- * @param props.onToggle Called when the eaten/planned button is pressed.
- * @param props.onDelete Called when the delete button is pressed.
+ * @param props.onToggle Called when the eaten/planned action is pressed.
+ * @param props.onDelete Called when the delete action is pressed.
  * @param props.onClose Called when the user asks to close the sheet.
  */
 export function EntryActionsSheet({
@@ -35,48 +40,116 @@ export function EntryActionsSheet({
   onClose,
 }: Props) {
   const { t } = useTranslation()
+  const theme = useTheme()
 
   // Keeps showing the last entry while the sheet slides out, after `entry` is null.
   const [shown, setShown] = useState(entry)
   if (entry && entry !== shown) setShown(entry)
 
   const current = entry ?? shown
-  const status = pending ? "disabled" : "idle"
+  const eaten = current?.status === "eaten"
+  const ink = theme.colors.textPrimary
 
   return (
-    <BottomSheet
-      onClose={onClose}
-      title={current?.food_name ?? ""}
-      visible={entry !== null}
-    >
-      {current && canToggle ? (
-        <Button
-          onPress={() => {
-            onClose()
-            onToggle(current)
-          }}
-          status={status}
-          style={{ alignSelf: "stretch" }}
-          variant="tertiary"
-        >
-          {current.status === "eaten"
-            ? t("diary.entry.markPlanned")
-            : t("diary.entry.markEaten")}
-        </Button>
-      ) : null}
+    <BottomSheet onClose={onClose} visible={entry !== null}>
       {current ? (
-        <Button
-          onPress={() => {
-            onClose()
-            onDelete(current)
-          }}
-          status={status}
-          style={{ alignSelf: "stretch" }}
-          variant="danger"
-        >
-          {t("diary.entry.delete")}
-        </Button>
+        <View style={styles.actions}>
+          {canToggle ? (
+            <Action
+              disabled={pending}
+              icon={
+                eaten ? (
+                  <StrikeCheckmark
+                    gapColor={theme.colors.surface}
+                    tintColor={ink}
+                  />
+                ) : (
+                  <SymbolView
+                    name="checkmark"
+                    size={22}
+                    tintColor={ink}
+                    weight="bold"
+                  />
+                )
+              }
+              label={eaten ? t("diary.entry.planned") : t("diary.entry.eaten")}
+              onPress={() => {
+                onClose()
+                onToggle(current)
+              }}
+            />
+          ) : null}
+          <Action
+            danger
+            disabled={pending}
+            icon={
+              <SymbolView
+                name="trash"
+                size={22}
+                tintColor={theme.colors.danger}
+              />
+            }
+            label={t("diary.entry.delete")}
+            onPress={() => {
+              onClose()
+              onDelete(current)
+            }}
+          />
+        </View>
       ) : null}
     </BottomSheet>
   )
 }
+
+type ActionProps = {
+  icon: ReactNode
+  label: string
+  disabled: boolean
+  danger?: boolean
+  onPress: () => void
+}
+
+function Action({ icon, label, disabled, onPress, danger }: ActionProps) {
+  const theme = useTheme()
+
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.action,
+        {
+          opacity: disabled
+            ? theme.states.disabled
+            : pressed
+              ? theme.states.pressed
+              : 1,
+        },
+      ]}
+    >
+      {icon}
+      <Text
+        style={[
+          styles.label,
+          { color: danger ? theme.colors.danger : theme.colors.textPrimary },
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  )
+}
+
+const styles = StyleSheet.create({
+  actions: { flexDirection: "row" },
+  action: {
+    alignItems: "center",
+    flex: 1,
+    gap: 4,
+    paddingVertical: 8,
+  },
+  label: { fontSize: 12, fontWeight: "600" },
+})

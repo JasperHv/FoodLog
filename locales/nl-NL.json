@@ -95,11 +95,9 @@
     "empty": "Je hebt nog geen eten gelogd voor deze dag",
     "entry": {
       "actions": "Opties voor {{name}}",
-      "delete": "Item verwijderen",
+      "delete": "Verwijderen",
       "eaten": "Gegeten",
       "kcal": "{{kcal}} kcal",
-      "markEaten": "Markeer als gegeten",
-      "markPlanned": "Markeer als gepland",
       "planned": "Gepland"
     },
     "loadError": "Je logboek kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.",

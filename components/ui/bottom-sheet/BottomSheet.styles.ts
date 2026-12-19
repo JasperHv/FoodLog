@@ -30,4 +30,6 @@ export const makeStyles = (theme: Theme) =>
       fontWeight: "700",
     },
     gap: { gap: 12 },
+    // Without a header the content needs its own space from the sheet's top edge.
+    headless: { paddingTop: 16 },
   })

@@ -21,13 +21,14 @@ type Props = {
   visible: boolean
   /** Asked to close: backdrop tap, close button, or the Android back button. */
   onClose: () => void
-  title: string
+  /** Shown in a header with a close button. Without it the sheet is just its content. */
+  title?: string
   children: ReactNode
 }
 
 /**
- * A modal sheet that slides up from the bottom, with a dimmed backdrop, a title
- * and a close button. Built on React Native's `Modal`, no library.
+ * A modal sheet that slides up from the bottom, with a dimmed backdrop and, when
+ * given a title, a header with a close button. Built on React Native's `Modal`, no library.
  *
  * Controlled: set `visible` to open it, and set it back to false in `onClose`.
  * The sheet stays mounted until its slide-out has finished, so closing is
@@ -37,7 +38,7 @@ type Props = {
  * button close it.
  * @param props.visible Whether the sheet is open.
  * @param props.onClose Called when the user asks to close it.
- * @param props.title Shown in the header.
+ * @param props.title Shown in the header; without it there is no header.
  * @param props.children The sheet's content, below the header.
  */
 export function BottomSheet({ visible, onClose, title, children }: Props) {
@@ -102,19 +103,23 @@ export function BottomSheet({ visible, onClose, title, children }: Props) {
             sheetStyle,
           ]}
         >
-          <View style={styles.header}>
-            <Text accessibilityRole="header" style={styles.title}>
-              {title}
-            </Text>
-            <Button
-              accessibilityLabel={t("common.close")}
-              icon="xmark"
-              onPress={onClose}
-              type="ghost"
-              variant="tertiary"
-            />
+          {title ? (
+            <View style={styles.header}>
+              <Text accessibilityRole="header" style={styles.title}>
+                {title}
+              </Text>
+              <Button
+                accessibilityLabel={t("common.close")}
+                icon="xmark"
+                onPress={onClose}
+                type="ghost"
+                variant="tertiary"
+              />
+            </View>
+          ) : null}
+          <View style={[styles.gap, !title && styles.headless]}>
+            {children}
           </View>
-          <View style={styles.gap}>{children}</View>
         </Animated.View>
       </View>
     </Modal>
