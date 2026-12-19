@@ -10,14 +10,14 @@ with a date, mark as eaten / planned.
 
 Not in this PR (own PRs later): swipe between days, calendar / month picker,
 copy to another day, goals, delete entry (the `log_entries` delete policy already
-exists, so no migration), `show_macros` gating, idempotent insert, planned-day totals.
+exists, so no migration), `show_macros` gating, coach view, idempotent insert, planned-day totals.
 
 ## Decisions
 
 1. **Data layer.** One query per day (`getEntriesForDay`). Day totals, meal kcal
    and shares (planned included) and the "no data" marker are pure helpers in `lib/diary/` over the
    *eaten* entries. `daily_totals` is only for the week overview and coach views;
-   coach edits use the same day screen (RLS `is_self_or_coach` already allows it).
+   the coach reads the same day screen read-only (no "+", no ticking, per `docs/PLAN.md`); that screen is a later PR and will pass the athlete's id to the hook instead of `session.user.id`.
    The helper follows the `daily_totals` rule (eaten only, nulls skipped), except
    that "missing data" is broader: an eaten entry missing kcal or any macro counts
    (the view flags only missing kcal), because a null macro makes that total too low.
