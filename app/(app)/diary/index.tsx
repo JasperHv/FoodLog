@@ -1,5 +1,6 @@
 import { DateStrip } from "@components/diary/DateStrip"
 import { DiaryDayHeader } from "@components/diary/DiaryDayHeader"
+import { EntryActionsSheet } from "@components/diary/EntryActionsSheet"
 import { MealSection } from "@components/diary/MealSection"
 import { Button } from "@components/ui/buttons/Button"
 import { sumEaten } from "@lib/diary/day-totals/day-totals"
@@ -10,6 +11,7 @@ import { useSelectedDate } from "@lib/hooks/use-selected-date"
 import { useTheme } from "@lib/theme"
 import type { MealSlot } from "@lib/food/meal-slots/meal-slots"
 import { useRouter } from "expo-router"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ActivityIndicator,
@@ -34,9 +36,16 @@ export default function DiaryScreen() {
     error,
     refetch,
     toggleEntry,
+    deleteEntry,
     pendingIds,
     toggleError,
+    deleteError,
   } = useLogEntriesForDay(selectedDate)
+
+  // The entry whose sheet is open. Looked up in the list on every render, so the
+  // sheet shows its current status and closes if the entry disappears.
+  const [sheetEntryId, setSheetEntryId] = useState<string | null>(null)
+  const sheetEntry = entries.find((e) => e.id === sheetEntryId) ?? null
 
   const groups = groupByMeal(entries)
   const totals = sumEaten(entries)
@@ -80,16 +89,20 @@ export default function DiaryScreen() {
             {t("diary.toggleError")}
           </Text>
         ) : null}
+        {deleteError ? (
+          <Text style={{ color: theme.colors.danger }}>
+            {t("diary.deleteError")}
+          </Text>
+        ) : null}
         {isLoading ? (
           <ActivityIndicator style={styles.loading} />
         ) : groups.length > 0 ? (
           groups.map((group) => (
             <MealSection
-              canToggle={canToggleStatus(selectedDate, today)}
               group={group}
               key={group.slot}
               onAdd={addFood}
-              onToggle={toggleEntry}
+              onPressActions={(entry) => setSheetEntryId(entry.id)}
               pendingIds={pendingIds}
             />
           ))
@@ -99,6 +112,14 @@ export default function DiaryScreen() {
           </Text>
         )}
       </ScrollView>
+      <EntryActionsSheet
+        canToggle={canToggleStatus(selectedDate, today)}
+        entry={sheetEntry}
+        onClose={() => setSheetEntryId(null)}
+        onDelete={deleteEntry}
+        onToggle={toggleEntry}
+        pending={sheetEntry?.id != null && pendingIds.has(sheetEntry.id)}
+      />
       {/* NativeTabs draws the tab bar over the content. This SafeAreaView reads
           the insets of its own native view, which include the tab bar, so the
           button sits above it without hardcoded heights. */}
