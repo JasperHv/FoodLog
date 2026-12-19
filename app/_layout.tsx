@@ -5,7 +5,7 @@ import * as SplashScreen from "expo-splash-screen"
 import { useEffect } from "react"
 import { useColorScheme } from "react-native"
 import "../lib/i18n"
-import { useTrackScreenView } from "@lib/hooks/use-track-screen-view"
+import { useTrackScreenView } from "@lib/analytics/use-track-screen-view"
 
 // Keep the native splash screen up until we know whether a session exists.
 // Must run at module level, before the first render.

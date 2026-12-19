@@ -1,7 +1,13 @@
 import { BackButton } from "@components/ui/buttons/BackButton"
 import { Button } from "@components/ui/buttons/Button"
-import { getDefaultMealSlot, type MealSlot } from "@lib/food/meal-slots/meal-slots"
-import { scaleNutrition, type PortionNutrition } from "@lib/food/nutrition/nutrition"
+import {
+  getDefaultMealSlot,
+  type MealSlot,
+} from "@lib/food/meal-slots/meal-slots"
+import {
+  scaleNutrition,
+  type PortionNutrition,
+} from "@lib/food/nutrition/nutrition"
 import {
   convertAmountForUnit,
   getDefaultAmount,
@@ -40,15 +46,25 @@ const NO_NUTRITION: PortionNutrition = {
  * and meal the user picks. Holds that state itself, so it must only be rendered
  * once the food is loaded (the initial values come from the food).
  * @param props.food The loaded food, saved in our database or fresh from Open Food Facts.
+ * @param props.date The diary day the food is added to, `YYYY-MM-DD`.
+ * @param props.initialMealSlot The meal to preselect; defaults to the meal that fits the time of day.
  */
-export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
+export function FoodDetailsContent({
+  food,
+  date,
+  initialMealSlot,
+}: {
+  food: ResolvedFood
+  date: string
+  initialMealSlot?: MealSlot
+}) {
   const { t } = useTranslation()
   const theme = useTheme()
   const { dismissTo } = useRouter()
   const { add, isSaving, addError } = useAddFoodToDiary()
 
-  const [mealSlot, setMealSlot] = useState<MealSlot>(() =>
-    getDefaultMealSlot(new Date()),
+  const [mealSlot, setMealSlot] = useState<MealSlot>(
+    () => initialMealSlot ?? getDefaultMealSlot(new Date()),
   )
   const [amount, setAmount] = useState(() => String(getDefaultAmount(food)))
   const [unit, setUnit] = useState<PortionUnit>(() => getFoodUnit(food))
@@ -88,6 +104,7 @@ export function FoodDetailsContent({ food }: { food: ResolvedFood }) {
       food,
       amount: amountResult.amount,
       mealSlot,
+      date,
     })
     if (added) dismissTo("/(app)/diary")
   }

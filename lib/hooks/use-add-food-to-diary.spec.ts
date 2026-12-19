@@ -15,6 +15,7 @@ const input = {
   food: { id: "food-1", name: "Pasta" } as never,
   amount: 60,
   mealSlot: "lunch",
+  date: "2026-12-17",
 } as const
 
 const signedIn = () =>
@@ -49,11 +50,7 @@ describe("useAddFoodToDiary", () => {
     })
 
     expect(added).toBe(true)
-    expect(mockAdd).toHaveBeenCalledWith({
-      ...input,
-      date: expect.any(Date),
-      userId: "user-1",
-    })
+    expect(mockAdd).toHaveBeenCalledWith({ ...input, userId: "user-1" })
     expect(result.current.isSaving).toBe(false)
     expect(result.current.addError).toBeNull()
   })
