@@ -42,6 +42,7 @@ const render = () => renderHook(() => useProfile(), { wrapper })
 
 beforeEach(() => {
   jest.resetAllMocks()
+  jest.spyOn(console, "log").mockImplementation(() => {}) // the dev logs
   signedIn()
 })
 

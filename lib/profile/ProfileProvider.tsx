@@ -68,10 +68,19 @@ export function ProfileProvider({ children }: PropsWithChildren) {
       .then(([profile, isCoach]) => {
         if (requestId !== latestRequest.current) return
         setState({ profile, isCoach, error: null, isFetching: false })
+        if (__DEV__) {
+          // Dev only: which profile signed in and what it may see.
+          console.log(
+            `[profile] #${profile.reference} (${profile.display_name ?? "no display name"}) coach=${isCoach} showMacros=${canSeeMacros({ isCoach, showMacros: profile.show_macros })}`,
+          )
+        }
       })
       .catch((e: unknown) => {
         if (requestId !== latestRequest.current) return
-        setState({ ...EMPTY, error: toError(e) })
+        const error = toError(e)
+        if (__DEV__)
+          console.log("[profile] could not load profile:", error.message)
+        setState({ ...EMPTY, error })
       })
   }, [])
 
@@ -101,8 +110,7 @@ export function ProfileProvider({ children }: PropsWithChildren) {
       isCoach,
       showMacros: canSeeMacros({ isCoach, showMacros: profile?.show_macros }),
       isLoading:
-        isSessionLoading ||
-        (userId !== undefined && !profile && !state.error),
+        isSessionLoading || (userId !== undefined && !profile && !state.error),
       error: state.error,
       refetch,
     }
