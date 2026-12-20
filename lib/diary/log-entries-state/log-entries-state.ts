@@ -11,11 +11,11 @@ export type LogEntriesState = {
   /** The day each pending entry belongs to, so a save only holds back fetches of its own day. */
   pendingDates: ReadonlyMap<string, string>
   /**
-   * The ids of the loaded day in their original order, including entries whose
-   * delete is still saving. Set by the first pending delete and cleared when no
-   * save is pending; a failed delete is put back by it.
+   * Per day, the ids of its entries in their original order, including entries
+   * whose delete is still saving. Set by the first pending delete of that day and
+   * dropped when nothing is saving on it; a failed delete is put back by it.
    */
-  orderIds: readonly string[]
+  orderIds: Readonly<Record<string, readonly string[]>>
   /** The last status change failed. Cleared when the next one starts. */
   toggleError: Error | null
   /** The last delete failed. Cleared when the next one starts. */
@@ -27,7 +27,7 @@ export const initialLogEntriesState: LogEntriesState = {
   error: null,
   pendingIds: new Set(),
   pendingDates: new Map(),
-  orderIds: [],
+  orderIds: {},
   toggleError: null,
   deleteError: null,
 }
@@ -167,7 +167,11 @@ export function logEntriesReducer(
         ...state,
         pendingIds,
         pendingDates,
-        orderIds: pendingIds.size === 0 ? [] : state.orderIds,
+        orderIds: Object.fromEntries(
+          Object.entries(state.orderIds).filter(([date]) =>
+            [...pendingDates.values()].includes(date),
+          ),
+        ),
       }
     }
 
@@ -179,11 +183,14 @@ export function logEntriesReducer(
         ),
         ...startPending(state, action.id, action.date),
         orderIds:
-          state.orderIds.length > 0
+          action.date in state.orderIds || state.loaded?.date !== action.date
             ? state.orderIds
-            : (state.loaded?.entries ?? []).flatMap((e) =>
-                e.id ? [e.id] : [],
-              ),
+            : {
+                ...state.orderIds,
+                [action.date]: state.loaded.entries.flatMap((e) =>
+                  e.id ? [e.id] : [],
+                ),
+              },
         deleteError: null,
       }
 
@@ -191,7 +198,7 @@ export function logEntriesReducer(
       return {
         ...state,
         loaded: withEntries(state, action.date, (entries) =>
-          reinsert(entries, action.entry, state.orderIds),
+          reinsert(entries, action.entry, state.orderIds[action.date] ?? []),
         ),
         deleteError: action.error,
       }

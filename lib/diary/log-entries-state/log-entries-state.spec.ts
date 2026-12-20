@@ -321,6 +321,36 @@ describe("logEntriesReducer: deleting", () => {
     let state = deleting("a", entry("a"), entry("b"))
     state = logEntriesReducer(state, { type: "deleteEnded", id: "a" })
 
-    expect(state.orderIds).toEqual([])
+    expect(state.orderIds).toEqual({})
+  })
+
+  it("keeps a separate order per day", () => {
+    const other = "2026-12-18"
+    let state = loadedWith(entry("x"), entry("y"))
+    state = logEntriesReducer(state, {
+      type: "deleteStarted",
+      date: DAY,
+      id: "x",
+    })
+    // Switch to another day while that delete is still saving.
+    state = logEntriesReducer(state, {
+      type: "fetchSucceeded",
+      date: other,
+      entries: [entry("a"), entry("b"), entry("c")],
+    })
+    state = logEntriesReducer(state, {
+      type: "deleteStarted",
+      date: other,
+      id: "b",
+    })
+
+    state = logEntriesReducer(state, {
+      type: "deleteFailed",
+      date: other,
+      entry: entry("b"),
+      error: new Error("offline"),
+    })
+
+    expect(entryIds(state)).toEqual(["a", "b", "c"])
   })
 })
