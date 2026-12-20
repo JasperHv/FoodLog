@@ -31,6 +31,7 @@
   },
   "common": {
     "back": "Back",
+    "close": "Close",
     "retry": "Try again"
   },
   "diary": {
@@ -43,6 +44,7 @@
     "dayHeader": {
       "missingData": "Some entries have no nutrition data, so these totals may be too low."
     },
+    "deleteError": "Couldn't delete this entry. Please try again.",
     "description": "Here you can log your food",
     "details": {
       "addButton": "Add to Diary",
@@ -92,7 +94,12 @@
     },
     "empty": "You have not logged any food for this day",
     "entry": {
-      "kcal": "{{kcal}} kcal"
+      "actions": "Options for {{name}}",
+      "delete": "Delete",
+      "deleted": "{{name}} deleted",
+      "eaten": "Eaten",
+      "kcal": "{{kcal}} kcal",
+      "planned": "Planned"
     },
     "loadError": "Couldn't load your diary. Check your connection and try again.",
     "meal": {

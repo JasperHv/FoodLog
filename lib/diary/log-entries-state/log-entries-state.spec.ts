@@ -164,3 +164,193 @@ describe("logEntriesReducer: status changes", () => {
     expect(before.pendingIds.size).toBe(0)
   })
 })
+
+describe("logEntriesReducer: deleting", () => {
+  const entryIds = (state: LogEntriesState) =>
+    state.loaded?.entries.map((e) => e.id)
+
+  const deleting = (id: string, ...entries: DayEntry[]) =>
+    logEntriesReducer(loadedWith(...entries), {
+      type: "deleteStarted",
+      date: DAY,
+      id,
+    })
+
+  it("removes the entry at once and marks it as saving", () => {
+    const state = deleting("b", entry("a"), entry("b"), entry("c"))
+
+    expect(entryIds(state)).toEqual(["a", "c"])
+    expect(state.pendingIds.has("b")).toBe(true)
+  })
+
+  it("clears the previous delete error when a delete starts", () => {
+    let state = deleting("a", entry("a"), entry("b"))
+    state = logEntriesReducer(state, {
+      type: "deleteFailed",
+      date: DAY,
+      entry: entry("a"),
+      error: new Error("denied"),
+    })
+
+    state = logEntriesReducer(state, {
+      type: "deleteStarted",
+      date: DAY,
+      id: "b",
+    })
+
+    expect(state.deleteError).toBeNull()
+  })
+
+  it("puts the entry back at its old place and sets the error", () => {
+    const failure = new Error("denied")
+    let state = deleting("b", entry("a"), entry("b"), entry("c"))
+
+    state = logEntriesReducer(state, {
+      type: "deleteFailed",
+      date: DAY,
+      entry: entry("b"),
+      error: failure,
+    })
+
+    expect(entryIds(state)).toEqual(["a", "b", "c"])
+    expect(state.deleteError).toBe(failure)
+  })
+
+  it("does not put an entry back twice", () => {
+    const state = logEntriesReducer(loadedWith(entry("a"), entry("b")), {
+      type: "deleteFailed",
+      date: DAY,
+      entry: entry("b"),
+      error: new Error("denied"),
+    })
+
+    expect(entryIds(state)).toEqual(["a", "b"])
+  })
+
+  it("ignores fetched entries while a delete is saving", () => {
+    const state = logEntriesReducer(deleting("a", entry("a"), entry("b")), {
+      type: "fetchSucceeded",
+      date: DAY,
+      entries: [entry("a"), entry("b")], // older than the delete
+    })
+
+    expect(entryIds(state)).toEqual(["b"])
+  })
+
+  it("accepts fetched entries again once the delete has ended", () => {
+    let state = deleting("a", entry("a"), entry("b"))
+    state = logEntriesReducer(state, { type: "deleteEnded", id: "a" })
+
+    state = logEntriesReducer(state, {
+      type: "fetchSucceeded",
+      date: DAY,
+      entries: [entry("b")],
+    })
+
+    expect(state.pendingIds.size).toBe(0)
+    expect(entryIds(state)).toEqual(["b"])
+  })
+
+  it("leaves another day's list alone", () => {
+    const state = logEntriesReducer(loadedWith(entry("a")), {
+      type: "deleteStarted",
+      date: "2026-12-18",
+      id: "a",
+    })
+
+    expect(entryIds(state)).toEqual(["a"])
+  })
+
+  it("restores the order when overlapping deletes both fail", () => {
+    let state = loadedWith(entry("a"), entry("b"), entry("c"))
+    state = logEntriesReducer(state, {
+      type: "deleteStarted",
+      date: DAY,
+      id: "b",
+    })
+    state = logEntriesReducer(state, {
+      type: "deleteStarted",
+      date: DAY,
+      id: "a",
+    })
+
+    state = logEntriesReducer(state, {
+      type: "deleteFailed",
+      date: DAY,
+      entry: entry("b"),
+      error: new Error("offline"),
+    })
+    state = logEntriesReducer(state, {
+      type: "deleteFailed",
+      date: DAY,
+      entry: entry("a"),
+      error: new Error("offline"),
+    })
+
+    expect(entryIds(state)).toEqual(["a", "b", "c"])
+  })
+
+  it("accepts fetched entries of another day while a delete is saving", () => {
+    const state = logEntriesReducer(
+      deleting("a", entry("a"), entry("b")), // saving on DAY
+      { type: "fetchSucceeded", date: "2026-12-18", entries: [entry("z")] },
+    )
+
+    expect(state.loaded).toEqual({ date: "2026-12-18", entries: [entry("z")] })
+  })
+
+  it("restores the order when a later delete fails after an earlier one", () => {
+    let state = loadedWith(entry("a"), entry("b"), entry("c"))
+    for (const id of ["a", "b"]) {
+      state = logEntriesReducer(state, { type: "deleteStarted", date: DAY, id })
+    }
+
+    for (const id of ["a", "b"]) {
+      state = logEntriesReducer(state, {
+        type: "deleteFailed",
+        date: DAY,
+        entry: entry(id),
+        error: new Error("offline"),
+      })
+    }
+
+    expect(entryIds(state)).toEqual(["a", "b", "c"])
+  })
+
+  it("forgets the order once nothing is saving", () => {
+    let state = deleting("a", entry("a"), entry("b"))
+    state = logEntriesReducer(state, { type: "deleteEnded", id: "a" })
+
+    expect(state.orderIds).toEqual({})
+  })
+
+  it("keeps a separate order per day", () => {
+    const other = "2026-12-18"
+    let state = loadedWith(entry("x"), entry("y"))
+    state = logEntriesReducer(state, {
+      type: "deleteStarted",
+      date: DAY,
+      id: "x",
+    })
+    // Switch to another day while that delete is still saving.
+    state = logEntriesReducer(state, {
+      type: "fetchSucceeded",
+      date: other,
+      entries: [entry("a"), entry("b"), entry("c")],
+    })
+    state = logEntriesReducer(state, {
+      type: "deleteStarted",
+      date: other,
+      id: "b",
+    })
+
+    state = logEntriesReducer(state, {
+      type: "deleteFailed",
+      date: other,
+      entry: entry("b"),
+      error: new Error("offline"),
+    })
+
+    expect(entryIds(state)).toEqual(["a", "b", "c"])
+  })
+})

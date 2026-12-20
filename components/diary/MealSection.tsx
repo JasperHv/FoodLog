@@ -11,11 +11,10 @@ type Props = {
   group: MealGroup<DayEntry>
   /** False hides the meal's calories and share, and the calories on each row. */
   showMacros?: boolean
-  canToggle: boolean
   /** Ids of entries whose status change is being saved. */
   pendingIds: ReadonlySet<string>
   onAdd: (slot: MealSlot) => void
-  onToggle: (entry: DayEntry) => void
+  onPressActions: (entry: DayEntry) => void
 }
 
 /**
@@ -23,15 +22,14 @@ type Props = {
  * to add food to this meal, and its entries.
  * @param props.group The meal from `groupByMeal`.
  * @param props.onAdd Called with the meal slot when "+" is tapped.
- * @param props.onToggle Called when an entry's checkbox is tapped.
+ * @param props.onPressActions Called when an entry's status icon is pressed.
  */
 export function MealSection({
   group,
   showMacros = true,
-  canToggle,
   pendingIds,
   onAdd,
-  onToggle,
+  onPressActions,
 }: Props) {
   const { t } = useTranslation()
   const theme = useTheme()
@@ -70,10 +68,9 @@ export function MealSection({
       </View>
       {group.entries.map((entry, index) => (
         <DiaryEntryRow
-          canToggle={canToggle}
           entry={entry}
           key={entry.id ?? `${group.slot}-${index}`}
-          onToggle={onToggle}
+          onPressActions={onPressActions}
           pending={entry.id != null && pendingIds.has(entry.id)}
           showMacros={showMacros}
         />

@@ -1,5 +1,6 @@
 import { supabase } from "@lib/supabase/client"
 import type { TablesInsert } from "@lib/supabase/database.types"
+import { EntryNotFoundError } from "@lib/supabase/errors"
 import type { DayEntry, EntryStatus } from "./types"
 
 type LogEntryInput = Omit<TablesInsert<"log_entries">, "created_by">
@@ -68,5 +69,27 @@ export async function updateEntryStatus(
   if (error) throw error
   if (data.length === 0) {
     throw new Error(`Entry ${id} was not updated: not found or not editable`)
+  }
+}
+
+/**
+ * Deletes one diary entry.
+ *
+ * Row level security hides rows you may not delete, and a delete that matches
+ * no row is not an error, so the deleted rows are read back: no row means the
+ * entry is already gone or not yours to delete, and that is thrown.
+ * @param id The ID of the entry.
+ * @throws The Supabase error if the delete fails, or an `EntryNotFoundError` if no entry was deleted.
+ */
+export async function deleteLogEntry(id: string): Promise<void> {
+  const { data, error } = await supabase
+    .from("log_entries")
+    .delete()
+    .eq("id", id)
+    .select("id")
+
+  if (error) throw error
+  if (data.length === 0) {
+    throw new EntryNotFoundError(id, "deleted")
   }
 }
