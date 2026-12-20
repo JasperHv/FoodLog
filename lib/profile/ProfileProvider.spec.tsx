@@ -105,6 +105,33 @@ describe("useProfile", () => {
     expect(result.current.error).toBeNull()
   })
 
+  it("keeps the message of a Supabase-style error object", async () => {
+    mockGetProfile.mockRejectedValueOnce({
+      message: "JWT expired",
+      code: "401",
+    })
+    mockGetIsCoach.mockResolvedValue(false)
+
+    const { result } = await render()
+    await waitFor(() => expect(result.current.error).not.toBeNull())
+    expect(result.current.error?.message).toBe("JWT expired")
+  })
+
+  it("does not show one user's error for the next user", async () => {
+    mockGetProfile.mockRejectedValueOnce(new Error("boom"))
+    mockGetIsCoach.mockResolvedValue(false)
+    const { result, rerender } = await render()
+    await waitFor(() => expect(result.current.error?.message).toBe("boom"))
+
+    const slow = deferred<Profile>()
+    mockGetProfile.mockReturnValueOnce(slow.promise)
+    signedIn("user-2")
+    await rerender({})
+
+    expect(result.current.error).toBeNull()
+    expect(result.current.isLoading).toBe(true)
+  })
+
   it("hides numbers when signed out", async () => {
     mockUseSession.mockReturnValue({ session: null, isLoading: false } as never)
 

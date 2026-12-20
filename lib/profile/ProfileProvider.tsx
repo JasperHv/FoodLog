@@ -16,6 +16,8 @@ type ProfileState = {
   profile: Profile | null
   isCoach: boolean
   error: Error | null
+  /** The user the error belongs to, so it is never shown for another user. */
+  errorUserId: string | null
   isFetching: boolean
 }
 
@@ -40,10 +42,26 @@ const EMPTY: ProfileState = {
   profile: null,
   isCoach: false,
   error: null,
+  errorUserId: null,
   isFetching: false,
 }
 
-const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)))
+/**
+ * Supabase throws plain objects with a `message`, not `Error`s, and
+ * `String(object)` would turn that message into "[object Object]".
+ */
+const toError = (e: unknown) => {
+  if (e instanceof Error) return e
+  if (
+    typeof e === "object" &&
+    e !== null &&
+    "message" in e &&
+    typeof e.message === "string"
+  ) {
+    return new Error(e.message)
+  }
+  return new Error(String(e))
+}
 
 /**
  * Loads the signed-in user's profile and whether they coach anyone, once per
@@ -67,7 +85,7 @@ export function ProfileProvider({ children }: PropsWithChildren) {
     Promise.all([getProfile(id), getIsCoach(id)])
       .then(([profile, isCoach]) => {
         if (requestId !== latestRequest.current) return
-        setState({ profile, isCoach, error: null, isFetching: false })
+        setState({ ...EMPTY, profile, isCoach })
         if (__DEV__) {
           // Dev only: which profile signed in and what it may see.
           console.log(
@@ -80,7 +98,7 @@ export function ProfileProvider({ children }: PropsWithChildren) {
         const error = toError(e)
         if (__DEV__)
           console.log("[profile] could not load profile:", error.message)
-        setState({ ...EMPTY, error })
+        setState({ ...EMPTY, error, errorUserId: id })
       })
   }, [])
 
@@ -105,13 +123,15 @@ export function ProfileProvider({ children }: PropsWithChildren) {
     // effect has not run yet) counts as not loaded.
     const profile = state.profile?.id === userId ? state.profile : null
     const isCoach = profile ? state.isCoach : false
+    // Same masking for the error: another user's failure is not ours.
+    const error = state.errorUserId === userId ? state.error : null
     return {
       profile,
       isCoach,
       showMacros: canSeeMacros({ isCoach, showMacros: profile?.show_macros }),
       isLoading:
-        isSessionLoading || (userId !== undefined && !profile && !state.error),
-      error: state.error,
+        isSessionLoading || (userId !== undefined && !profile && !error),
+      error,
       refetch,
     }
   }, [state, userId, isSessionLoading, refetch])
