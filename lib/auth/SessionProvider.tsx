@@ -1,4 +1,3 @@
-import { getProfile } from "@lib/supabase/api"
 import { supabase } from "@lib/supabase/client"
 import type { Session } from "@supabase/supabase-js"
 import {
@@ -40,23 +39,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
       subscription.unsubscribe()
     }
   }, [])
-
-  // Dev only: log which profile (reference number) just signed in. A separate
-  // effect on purpose: querying inside onAuthStateChange's callback can deadlock.
-  const userId = session?.user.id
-  useEffect(() => {
-    if (!__DEV__ || !userId) return
-
-    getProfile(userId)
-      .then((profile) => {
-        console.log(
-          `[auth] profile #${profile.reference} (${profile.display_name ?? "no display name"})`,
-        )
-      })
-      .catch((error: Error) => {
-        console.log("[auth] could not load profile:", error.message)
-      })
-  }, [userId])
 
   return (
     <SessionContext.Provider value={{ session, isLoading }}>

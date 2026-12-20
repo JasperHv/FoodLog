@@ -1,4 +1,5 @@
 import { SessionProvider, useSession } from "@lib/auth/SessionProvider"
+import { ProfileProvider } from "@lib/profile/ProfileProvider"
 import { HealthProvider } from "@lib/open-food-facts/HealthProvider"
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
@@ -16,9 +17,11 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <SessionProvider>
-        <HealthProvider>
-          <RootNavigator />
-        </HealthProvider>
+        <ProfileProvider>
+          <HealthProvider>
+            <RootNavigator />
+          </HealthProvider>
+        </ProfileProvider>
       </SessionProvider>
     </ThemeProvider>
   )
