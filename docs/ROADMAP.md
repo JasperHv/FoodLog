@@ -1,0 +1,73 @@
+# FoodLog: roadmap
+
+What is built, what comes next, and what was deliberately left out. The design
+and decisions are in [PLAN.md](PLAN.md). Update this file when a PR lands.
+
+## Built
+
+- Auth: sign-in, register, reset password.
+- Food search on Open Food Facts, with recent foods (#16, #19).
+- Food details and add to the diary, for any day and meal (#16, #20).
+- Diary list: week strip, meals with kcal and share, day totals, eaten / planned
+  checkbox, today follows the clock (#20).
+- Delete an entry, from a small actions sheet (#21).
+- Profile state and the rule for who sees numbers: coach, or `show_macros` (#22).
+- Numbers hidden unless allowed, in the diary, details and search cards (#23).
+
+## Next, in this order
+
+1. **Custom foods.** Create a food by hand, and fill in name-only placeholders
+   later. Many everyday foods are not in Open Food Facts, so today she cannot log
+   them at all.
+2. **Edit an entry.** Amount, meal or day. The `log_entries` column grant already
+   allows it; today the only fixes are delete and add again.
+3. **Hand it to her.**
+4. **Barcode scan.** First update while she uses it. Needs the camera permission
+   and a native module, so a dev build rebuild.
+5. **Coach view of her logs.** Not designed yet. Open questions: a separate
+   screen, or switching the diary to her; read-only, or able to plan for her (the
+   database already allows it); which totals and micronutrients to show, including
+   "N items have no data" when `entries_missing_data > 0`; where the week overview
+   lives.
+6. **Week overview in Settings**, from `daily_totals`, shown only when numbers
+   are visible. Plus the rest of Settings: display name, sign out, coach link line.
+
+## Known gaps
+
+Raised in review or noticed along the way, and not done yet. Each has the reason.
+
+- **Retry on a food that was not found** and a late `dismissTo` (#16): low value.
+- **Idempotent insert** (#16): generate `log_entries.id` on the client
+  (`expo-crypto` `randomUUID`, check against the SDK 58 docs), treat "no row
+  returned" as success on retry, and drop `eaten_at` from `addFoodToDiary`.
+- **Coach eligibility check on insert** (#16): only matters if the coach can write her entries.
+- **Shared `foods` catalog** (#16): restrict who can write it and add a check
+  constraint `(barcode is null) = (source = 'custom')`, then run
+  `npm run generate:types`. Do this before public sign-ups open.
+- **Status update checks only the row id** (#20): there is no move-entry feature
+  and only two accounts. Revisit if entries can move between days.
+- **Destination day not shown on food-details** (#20): the entry only goes to the
+  signed-in user's own diary after a tap.
+- **Implicit "today" on food-details** (#20): kept on purpose; an entry belongs to
+  the day the screen was opened (a late snack at 23:58 is that evening's).
+- **Refetch after unmount** (#20): rare, one extra read.
+- **Android and web**: not supported (iOS only), so SF Symbols are fine.
+- **Haptics on delete** (#21): `expo-haptics` needs a dev build rebuild.
+- **Coach deleting for the logger** (#21): untested. Whether the coach may edit
+  or delete her entries is part of the coach view design.
+- **Coach numbers appear a moment after the diary opens** (#23): the profile
+  loads first; accepted for now.
+- **Messages**: a "couldn't load recents" message and an empty-history hint.
+
+## Later (v2)
+
+- Frequently logged foods (better than recents).
+- Swipe between days, calendar or month picker, copy to another day.
+- Goals (needs a migration), planned-day totals.
+- Week overview details: more weeks, tap a day for sugars, fibre, salt and
+  vitamins (labelled partial).
+- Toggle `show_macros` from the app (needs a small database function).
+- Food archive (hide from search, keep history); refresh cached Open Food Facts
+  data; a second source (USDA FoodData Central) for generic foods.
+- Weight tracker (its own table, probably a third tab).
+- Coach planning or logging for her from the app (the database already allows it).
