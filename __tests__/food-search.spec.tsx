@@ -4,6 +4,7 @@ import {
   InvalidSearchQueryError,
   searchProducts,
 } from "@lib/open-food-facts/api"
+import { useProfile } from "@lib/profile/ProfileProvider"
 import type { Food } from "@lib/supabase/api"
 import {
   act,
@@ -16,6 +17,8 @@ import {
 import FoodSearchScreen from "../app/(app)/diary/food-search"
 
 jest.mock("@lib/hooks/use-recent-foods", () => ({ useRecentFoods: jest.fn() }))
+// The real provider pulls in the Supabase client, which needs native storage.
+jest.mock("@lib/profile/ProfileProvider", () => ({ useProfile: jest.fn() }))
 jest.mock("@lib/open-food-facts/api", () => ({
   searchProducts: jest.fn(),
   InvalidSearchQueryError: class extends Error {},
@@ -33,8 +36,17 @@ jest.mock(
   () => {
     const { Text } = require("react-native")
     return {
-      FoodSearchCard: ({ food }: { food: { name: string } }) => (
-        <Text>{food.name}</Text>
+      FoodSearchCard: ({
+        food,
+        showMacros,
+      }: {
+        food: { name: string }
+        showMacros: boolean
+      }) => (
+        <>
+          <Text>{food.name}</Text>
+          <Text testID="show-macros">{String(showMacros)}</Text>
+        </>
       ),
     }
   },
@@ -42,6 +54,7 @@ jest.mock(
 )
 
 const mockUseRecent = jest.mocked(useRecentFoods)
+const mockUseProfile = jest.mocked(useProfile)
 const mockSearch = jest.mocked(searchProducts)
 
 const food = (name: string, barcode: string | null = null) =>
@@ -83,6 +96,27 @@ beforeEach(() => {
     foods: [food("Recent Nutella", "111"), food("Recent Pasteli", "222")],
     isLoading: false,
     error: null,
+  })
+  mockUseProfile.mockReturnValue({ showMacros: true } as never)
+})
+
+describe("FoodSearchScreen macros", () => {
+  it("passes showMacros from the profile to every card", async () => {
+    await render(<FoodSearchScreen />)
+
+    expect(
+      screen.getAllByTestId("show-macros").map((n) => n.props.children),
+    ).toEqual(["true", "true"])
+  })
+
+  it("hides numbers on every card when the profile may not see them", async () => {
+    mockUseProfile.mockReturnValue({ showMacros: false } as never)
+
+    await render(<FoodSearchScreen />)
+
+    expect(
+      screen.getAllByTestId("show-macros").map((n) => n.props.children),
+    ).toEqual(["false", "false"])
   })
 })
 
