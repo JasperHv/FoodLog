@@ -7,6 +7,7 @@ import {
 } from "@lib/open-food-facts/api"
 import { searchHitToFood } from "@lib/open-food-facts/api/mapper/search"
 import { useRecentFoods } from "@lib/hooks/use-recent-foods"
+import { useProfile } from "@lib/profile/ProfileProvider"
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { useTheme } from "@lib/theme"
 import { type ReactElement, useRef, useState } from "react"
@@ -42,6 +43,9 @@ export default function FoodSearchScreen() {
   const [query, setQuery] = useState("")
   const [state, setState] = useState<State>({ status: "idle" })
   const { foods: recentFoods, isLoading: isLoadingRecents } = useRecentFoods()
+  // False until the profile has loaded, so numbers never flash for someone who
+  // may not see them.
+  const { showMacros } = useProfile()
   // The recents narrowed down by what is typed. Local only: Open Food Facts is
   // searched on submit, never while typing.
   const matchingRecents = filterFoodsByText(recentFoods, query)
@@ -160,7 +164,11 @@ export default function FoodSearchScreen() {
         keyboardShouldPersistTaps="handled"
         ListFooterComponent={footer}
         renderItem={({ item }) => (
-          <FoodSearchCard food={item.food} onPress={handlePress} />
+          <FoodSearchCard
+            food={item.food}
+            onPress={handlePress}
+            showMacros={showMacros}
+          />
         )}
       />
     </View>

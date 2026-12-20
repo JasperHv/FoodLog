@@ -11,6 +11,7 @@ import {
   findFood,
   type ResolvedFood,
 } from "@lib/food/resolve-food/resolve-food"
+import { useProfile } from "@lib/profile/ProfileProvider"
 import { useTheme } from "@lib/theme"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState } from "react"
@@ -57,6 +58,9 @@ function FoodDetailLoader({
 }) {
   const { t } = useTranslation()
   const theme = useTheme()
+  // False until the profile has loaded, so numbers never flash for someone who
+  // may not see them.
+  const { showMacros } = useProfile()
   const [state, setState] = useState<State>({ status: "loading" })
   // Bumped by the retry button to run the effect (and so findFood) again.
   const [reloadKey, setReloadKey] = useState(0)
@@ -120,6 +124,7 @@ function FoodDetailLoader({
       date={date}
       food={state.food}
       initialMealSlot={mealSlot}
+      showMacros={showMacros}
     />
   )
 }

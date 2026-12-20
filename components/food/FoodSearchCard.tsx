@@ -3,8 +3,10 @@ import { useTheme } from "@lib/theme"
 import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 
-type Props = {
+type FoodSearchCardProps = {
   food: FoodRowInput
+  /** False hides the calories and macros; name, brand and serving always show. */
+  showMacros: boolean
   onPress: (food: FoodRowInput) => void
 }
 
@@ -23,7 +25,18 @@ function Macro({ label, value, color }: MacroProps) {
   )
 }
 
-export function FoodSearchCard({ food, onPress }: Props) {
+/**
+ * One food in the search results or the recents: name, brand, and (when allowed)
+ * the calories and macros per 100 g or 100 ml.
+ * @param props.food The food to show.
+ * @param props.showMacros Whether the user may see numbers (required, no default).
+ * @param props.onPress Called with the food when the card is pressed.
+ */
+export function FoodSearchCard({
+  food,
+  showMacros,
+  onPress,
+}: FoodSearchCardProps) {
   const theme = useTheme()
   const { t } = useTranslation()
   // The nutrition values are per 100 g or per 100 ml, which is not the serving.
@@ -64,7 +77,7 @@ export function FoodSearchCard({ food, onPress }: Props) {
             </Text>
           ) : null}
         </View>
-        {food.kcal_per_100 != null ? (
+        {showMacros && food.kcal_per_100 != null ? (
           <View style={styles.energy}>
             <Text style={[styles.kcal, { color: theme.colors.textPrimary }]}>
               {Math.round(food.kcal_per_100)} kcal
@@ -76,36 +89,43 @@ export function FoodSearchCard({ food, onPress }: Props) {
         ) : null}
       </View>
 
-      <View style={styles.macros}>
-        {food.kcal_per_100 == null && hasMacros ? (
-          <Text style={[styles.basis, { color: theme.colors.textSecondary }]}>
-            {basis}:
-          </Text>
-        ) : null}
-        <Macro
-          label="P"
-          value={food.protein_per_100}
-          color={theme.colors.textSecondary}
-        />
-        <Macro
-          label="C"
-          value={food.carbs_per_100}
-          color={theme.colors.textSecondary}
-        />
-        <Macro
-          label="F"
-          value={food.fat_per_100}
-          color={theme.colors.textSecondary}
-        />
-        {food.serving_label ? (
-          <Text
-            numberOfLines={1}
-            style={[styles.serving, { color: theme.colors.textSecondary }]}
-          >
-            · {food.serving_label}
-          </Text>
-        ) : null}
-      </View>
+      {showMacros || food.serving_label ? (
+        <View style={styles.macros}>
+          {showMacros && food.kcal_per_100 == null && hasMacros ? (
+            <Text style={[styles.basis, { color: theme.colors.textSecondary }]}>
+              {basis}:
+            </Text>
+          ) : null}
+          {showMacros ? (
+            <>
+              <Macro
+                label="P"
+                value={food.protein_per_100}
+                color={theme.colors.textSecondary}
+              />
+              <Macro
+                label="C"
+                value={food.carbs_per_100}
+                color={theme.colors.textSecondary}
+              />
+              <Macro
+                label="F"
+                value={food.fat_per_100}
+                color={theme.colors.textSecondary}
+              />
+            </>
+          ) : null}
+          {food.serving_label ? (
+            <Text
+              numberOfLines={1}
+              style={[styles.serving, { color: theme.colors.textSecondary }]}
+            >
+              {showMacros ? "· " : ""}
+              {food.serving_label}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
     </Pressable>
   )
 }
