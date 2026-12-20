@@ -189,7 +189,6 @@ describe("logEntriesReducer: deleting", () => {
       type: "deleteFailed",
       date: DAY,
       entry: entry("a"),
-      previousIds: ["a", "b"],
       error: new Error("denied"),
     })
 
@@ -210,7 +209,6 @@ describe("logEntriesReducer: deleting", () => {
       type: "deleteFailed",
       date: DAY,
       entry: entry("b"),
-      previousIds: ["a", "b", "c"],
       error: failure,
     })
 
@@ -223,7 +221,6 @@ describe("logEntriesReducer: deleting", () => {
       type: "deleteFailed",
       date: DAY,
       entry: entry("b"),
-      previousIds: ["a", "b"],
       error: new Error("denied"),
     })
 
@@ -281,14 +278,12 @@ describe("logEntriesReducer: deleting", () => {
       type: "deleteFailed",
       date: DAY,
       entry: entry("b"),
-      previousIds: ["a", "b", "c"], // the list when b was deleted
       error: new Error("offline"),
     })
     state = logEntriesReducer(state, {
       type: "deleteFailed",
       date: DAY,
       entry: entry("a"),
-      previousIds: ["a", "c"], // b was already gone when a was deleted
       error: new Error("offline"),
     })
 
@@ -302,5 +297,30 @@ describe("logEntriesReducer: deleting", () => {
     )
 
     expect(state.loaded).toEqual({ date: "2026-12-18", entries: [entry("z")] })
+  })
+
+  it("restores the order when a later delete fails after an earlier one", () => {
+    let state = loadedWith(entry("a"), entry("b"), entry("c"))
+    for (const id of ["a", "b"]) {
+      state = logEntriesReducer(state, { type: "deleteStarted", date: DAY, id })
+    }
+
+    for (const id of ["a", "b"]) {
+      state = logEntriesReducer(state, {
+        type: "deleteFailed",
+        date: DAY,
+        entry: entry(id),
+        error: new Error("offline"),
+      })
+    }
+
+    expect(entryIds(state)).toEqual(["a", "b", "c"])
+  })
+
+  it("forgets the order once nothing is saving", () => {
+    let state = deleting("a", entry("a"), entry("b"))
+    state = logEntriesReducer(state, { type: "deleteEnded", id: "a" })
+
+    expect(state.orderIds).toEqual([])
   })
 })

@@ -113,7 +113,6 @@ export function useLogEntriesForDay(date: string) {
     const { loaded } = state
     const shown = loaded?.date === date ? loaded.entries : []
     if (!shown.some((e) => e.id === id)) return "ignored"
-    const previousIds = shown.flatMap((e) => (e.id ? [e.id] : []))
 
     saving.current.add(id)
     latestRequest.current++ // drop any fetch that is on its way
@@ -129,7 +128,6 @@ export function useLogEntriesForDay(date: string) {
         type: "deleteFailed",
         date,
         entry,
-        previousIds,
         error: toError(e),
       })
       return "failed"

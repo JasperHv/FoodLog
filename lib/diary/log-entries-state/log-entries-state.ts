@@ -10,6 +10,12 @@ export type LogEntriesState = {
   pendingIds: ReadonlySet<string>
   /** The day each pending entry belongs to, so a save only holds back fetches of its own day. */
   pendingDates: ReadonlyMap<string, string>
+  /**
+   * The ids of the loaded day in their original order, including entries whose
+   * delete is still saving. Set by the first pending delete and cleared when no
+   * save is pending; a failed delete is put back by it.
+   */
+  orderIds: readonly string[]
   /** The last status change failed. Cleared when the next one starts. */
   toggleError: Error | null
   /** The last delete failed. Cleared when the next one starts. */
@@ -21,6 +27,7 @@ export const initialLogEntriesState: LogEntriesState = {
   error: null,
   pendingIds: new Set(),
   pendingDates: new Map(),
+  orderIds: [],
   toggleError: null,
   deleteError: null,
 }
@@ -43,8 +50,6 @@ export type LogEntriesAction =
       type: "deleteFailed"
       date: string
       entry: DayEntry
-      /** The ids of the day's entries, in order, when the delete started. */
-      previousIds: readonly string[]
       error: Error
     }
   | { type: "deleteEnded"; id: string }
@@ -85,19 +90,18 @@ function startPending(state: LogEntriesState, id: string, date: string) {
 
 /**
  * Puts a deleted entry back where it was. Other deletes may still be saving, so
- * an index from when this one started could point somewhere else by now: the
- * entry goes after the nearest entry that came before it and is still in the
- * list, or first if there is none.
+ * the entry goes after the nearest entry that came before it in `order` and is
+ * still in the list, or first if there is none.
  */
 function reinsert(
   entries: DayEntry[],
   entry: DayEntry,
-  previousIds: readonly string[],
+  order: readonly string[],
 ): DayEntry[] {
   if (entries.some((e) => e.id === entry.id)) return entries
-  const at = previousIds.indexOf(entry.id ?? "")
+  const at = order.indexOf(entry.id ?? "")
   for (let i = at - 1; i >= 0; i--) {
-    const index = entries.findIndex((e) => e.id === previousIds[i])
+    const index = entries.findIndex((e) => e.id === order[i])
     if (index >= 0) {
       return [
         ...entries.slice(0, index + 1),
@@ -159,7 +163,12 @@ export function logEntriesReducer(
       pendingIds.delete(action.id)
       const pendingDates = new Map(state.pendingDates)
       pendingDates.delete(action.id)
-      return { ...state, pendingIds, pendingDates }
+      return {
+        ...state,
+        pendingIds,
+        pendingDates,
+        orderIds: pendingIds.size === 0 ? [] : state.orderIds,
+      }
     }
 
     case "deleteStarted":
@@ -169,6 +178,12 @@ export function logEntriesReducer(
           entries.filter((entry) => entry.id !== action.id),
         ),
         ...startPending(state, action.id, action.date),
+        orderIds:
+          state.orderIds.length > 0
+            ? state.orderIds
+            : (state.loaded?.entries ?? []).flatMap((e) =>
+                e.id ? [e.id] : [],
+              ),
         deleteError: null,
       }
 
@@ -176,7 +191,7 @@ export function logEntriesReducer(
       return {
         ...state,
         loaded: withEntries(state, action.date, (entries) =>
-          reinsert(entries, action.entry, action.previousIds),
+          reinsert(entries, action.entry, state.orderIds),
         ),
         deleteError: action.error,
       }
