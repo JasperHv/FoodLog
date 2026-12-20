@@ -31,6 +31,7 @@
   },
   "common": {
     "back": "Terug",
+    "close": "Sluiten",
     "retry": "Opnieuw proberen"
   },
   "diary": {
@@ -43,6 +44,7 @@
     "dayHeader": {
       "missingData": "Van sommige items is geen voedingsinfo bekend, dus deze totalen kunnen te laag zijn."
     },
+    "deleteError": "Dit item kon niet worden verwijderd. Probeer het opnieuw.",
     "description": "Hier kun je je eten loggen",
     "details": {
       "addButton": "Toevoegen aan logboek",
@@ -92,7 +94,12 @@
     },
     "empty": "Je hebt nog geen eten gelogd voor deze dag",
     "entry": {
-      "kcal": "{{kcal}} kcal"
+      "actions": "Opties voor {{name}}",
+      "delete": "Verwijderen",
+      "deleted": "{{name}} verwijderd",
+      "eaten": "Gegeten",
+      "kcal": "{{kcal}} kcal",
+      "planned": "Gepland"
     },
     "loadError": "Je logboek kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
     "meal": {

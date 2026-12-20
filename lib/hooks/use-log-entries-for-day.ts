@@ -4,19 +4,24 @@ import {
   logEntriesReducer,
 } from "@lib/diary/log-entries-state/log-entries-state"
 import {
+  deleteLogEntry,
   getEntriesForDay,
   updateEntryStatus,
   type DayEntry,
   type EntryStatus,
 } from "@lib/supabase/api"
+import { EntryNotFoundError } from "@lib/supabase/errors"
 import { useFocusEffect } from "expo-router"
 import { useCallback, useEffect, useReducer, useRef } from "react"
+
+/** How a `deleteEntry` ended: `ignored` means nothing was sent (already saving, or not shown). */
+export type DeleteOutcome = "deleted" | "failed" | "ignored"
 
 const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)))
 
 /**
  * The signed-in user's entries for one day (`YYYY-MM-DD`), and the eaten/planned
- * toggle. What changes when is decided by `logEntriesReducer`; this hook loads
+ * toggle and delete. What changes when is decided by `logEntriesReducer`; this hook loads
  * and saves.
  *
  * - Loads when the screen is focused and when `date` changes. A refetch keeps
@@ -27,6 +32,10 @@ const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)))
  *   save puts back that entry's old status and sets `toggleError`. A saving entry
  *   ignores more taps (`pendingIds`), and when the last save ends the day is
  *   refetched once, quietly.
+ * - `deleteEntry` removes the entry at once and saves in the background. A failed
+ *   delete puts the entry back at its old place and sets `deleteError`. An entry
+ *   that is already gone (`EntryNotFoundError`) counts as deleted. It shares
+ *   `pendingIds` and the final quiet refetch with `toggleEntry`.
  */
 export function useLogEntriesForDay(date: string) {
   const { session, isLoading: isSessionLoading } = useSession()
@@ -98,6 +107,37 @@ export function useLogEntriesForDay(date: string) {
     }
   }
 
+  const deleteEntry = async (entry: DayEntry): Promise<DeleteOutcome> => {
+    const id = entry.id
+    if (!id || saving.current.has(id)) return "ignored"
+    const { loaded } = state
+    const shown = loaded?.date === date ? loaded.entries : []
+    if (!shown.some((e) => e.id === id)) return "ignored"
+
+    saving.current.add(id)
+    latestRequest.current++ // drop any fetch that is on its way
+    dispatch({ type: "deleteStarted", date, id })
+
+    try {
+      await deleteLogEntry(id)
+      return "deleted"
+    } catch (e) {
+      // Already gone (another device, or an earlier delete): nothing to put back.
+      if (e instanceof EntryNotFoundError) return "deleted"
+      dispatch({
+        type: "deleteFailed",
+        date,
+        entry,
+        error: toError(e),
+      })
+      return "failed"
+    } finally {
+      saving.current.delete(id)
+      dispatch({ type: "deleteEnded", id })
+      if (saving.current.size === 0) fetchDayRef.current()
+    }
+  }
+
   const { loaded } = state
   const hasLoadedThisDay = loaded?.date === date
 
@@ -112,5 +152,7 @@ export function useLogEntriesForDay(date: string) {
     toggleEntry,
     pendingIds: state.pendingIds,
     toggleError: state.toggleError,
+    deleteEntry,
+    deleteError: state.deleteError,
   }
 }

@@ -11,29 +11,26 @@ type Props = {
   entry: DayEntry
   /** False hides the calories. The food name and amount always show. */
   showMacros?: boolean
-  /** False hides the checkbox (future days are always planned). */
-  canToggle: boolean
-  /** True while the status change is being saved; the checkbox ignores taps. */
+  /** True while a save is running for this entry; the status icon ignores taps. */
   pending?: boolean
-  onToggle: (entry: DayEntry) => void
+  /** Called when the status icon is pressed, to open the entry's actions. */
+  onPressActions: (entry: DayEntry) => void
 }
 
 /**
- * One diary entry: a checkbox (eaten or planned), the food, its amount and its
- * calories. Planned entries are faded with an empty checkbox, eaten ones are
- * solid and ticked.
+ * One diary entry: the food, its amount, its calories and, on the right, a status
+ * icon (eaten or planned) that opens the entry's actions. Planned entries are
+ * faded, eaten ones are solid; both show the same outlined circle.
  * @param props.entry The entry from `log_entries_with_nutrition`.
  * @param props.showMacros False hides the calories.
- * @param props.canToggle Whether the checkbox is shown.
  * @param props.pending Whether a save is running for this entry.
- * @param props.onToggle Called when the checkbox is tapped.
+ * @param props.onPressActions Called when the status icon is pressed.
  */
 export function DiaryEntryRow({
   entry,
   showMacros = true,
-  canToggle,
   pending = false,
-  onToggle,
+  onPressActions,
 }: Props) {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
@@ -47,22 +44,6 @@ export function DiaryEntryRow({
 
   return (
     <View style={[styles.row, { opacity: eaten ? 1 : PLANNED_OPACITY }]}>
-      {canToggle ? (
-        <Pressable
-          accessibilityLabel={entry.food_name ?? undefined}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: eaten, busy: pending }}
-          disabled={pending}
-          hitSlop={8}
-          onPress={() => onToggle(entry)}
-        >
-          <SymbolView
-            name={eaten ? "checkmark.circle.fill" : "circle"}
-            size={26}
-            tintColor={eaten ? theme.colors.accent : theme.colors.textSecondary}
-          />
-        </Pressable>
-      ) : null}
       <View style={styles.info}>
         <Text
           numberOfLines={1}
@@ -86,6 +67,25 @@ export function DiaryEntryRow({
             : t("diary.entry.kcal", { kcal: Math.round(entry.kcal) })}
         </Text>
       ) : null}
+      <Pressable
+        accessibilityLabel={t("diary.entry.actions", {
+          name: entry.food_name ?? "",
+        })}
+        accessibilityRole="button"
+        accessibilityState={{ busy: pending }}
+        accessibilityValue={{
+          text: eaten ? t("diary.entry.eaten") : t("diary.entry.planned"),
+        }}
+        disabled={pending}
+        hitSlop={8}
+        onPress={() => onPressActions(entry)}
+      >
+        <SymbolView
+          name="circle"
+          size={26}
+          tintColor={theme.colors.textSecondary}
+        />
+      </Pressable>
     </View>
   )
 }
