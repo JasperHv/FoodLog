@@ -8,6 +8,7 @@ import { canToggleStatus } from "@lib/diary/entry-status/entry-status"
 import { groupByMeal } from "@lib/diary/meal-groups/meal-groups"
 import { useLogEntriesForDay } from "@lib/hooks/use-log-entries-for-day"
 import { useSelectedDate } from "@lib/hooks/use-selected-date"
+import { useProfile } from "@lib/profile/ProfileProvider"
 import { useTheme } from "@lib/theme"
 import type { MealSlot } from "@lib/food/meal-slots/meal-slots"
 import { useRouter } from "expo-router"
@@ -29,6 +30,9 @@ export default function DiaryScreen() {
   const theme = useTheme()
   const { navigate } = useRouter()
   const { top } = useSafeAreaInsets()
+  // False until the profile has loaded, so numbers never flash for someone who
+  // may not see them.
+  const { showMacros } = useProfile()
 
   const { today, selectedDate, setSelectedDate } = useSelectedDate()
   const {
@@ -74,7 +78,7 @@ export default function DiaryScreen() {
           selectedDate={selectedDate}
           today={today}
         />
-        <DiaryDayHeader totals={totals} />
+        <DiaryDayHeader showMacros={showMacros} totals={totals} />
         {error ? (
           <View style={styles.message}>
             <Text style={{ color: theme.colors.danger }}>
@@ -105,6 +109,7 @@ export default function DiaryScreen() {
               onAdd={addFood}
               onPressActions={(entry) => setSheetEntryId(entry.id)}
               pendingIds={pendingIds}
+              showMacros={showMacros}
             />
           ))
         ) : error ? null : (

@@ -7,10 +7,10 @@ import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
 import { DiaryEntryRow } from "./DiaryEntryRow"
 
-type Props = {
+type MealSectionProps = {
   group: MealGroup<DayEntry>
   /** False hides the meal's calories and share, and the calories on each row. */
-  showMacros?: boolean
+  showMacros: boolean
   /** Ids of entries whose status change is being saved. */
   pendingIds: ReadonlySet<string>
   onAdd: (slot: MealSlot) => void
@@ -21,16 +21,17 @@ type Props = {
  * One meal of the day: its name, its eaten calories and share of the day, a "+"
  * to add food to this meal, and its entries.
  * @param props.group The meal from `groupByMeal`.
+ * @param props.showMacros Whether the user may see numbers; passed on to each row.
  * @param props.onAdd Called with the meal slot when "+" is tapped.
  * @param props.onPressActions Called when an entry's status icon is pressed.
  */
 export function MealSection({
   group,
-  showMacros = true,
+  showMacros,
   pendingIds,
   onAdd,
   onPressActions,
-}: Props) {
+}: MealSectionProps) {
   const { t } = useTranslation()
   const theme = useTheme()
   const meal = t(`diary.mealSlots.${group.slot}`)
