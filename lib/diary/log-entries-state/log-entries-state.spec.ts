@@ -189,7 +189,7 @@ describe("logEntriesReducer: deleting", () => {
       type: "deleteFailed",
       date: DAY,
       entry: entry("a"),
-      index: 0,
+      previousIds: ["a", "b"],
       error: new Error("denied"),
     })
 
@@ -210,7 +210,7 @@ describe("logEntriesReducer: deleting", () => {
       type: "deleteFailed",
       date: DAY,
       entry: entry("b"),
-      index: 1,
+      previousIds: ["a", "b", "c"],
       error: failure,
     })
 
@@ -223,7 +223,7 @@ describe("logEntriesReducer: deleting", () => {
       type: "deleteFailed",
       date: DAY,
       entry: entry("b"),
-      index: 1,
+      previousIds: ["a", "b"],
       error: new Error("denied"),
     })
 
@@ -262,5 +262,45 @@ describe("logEntriesReducer: deleting", () => {
     })
 
     expect(entryIds(state)).toEqual(["a"])
+  })
+
+  it("restores the order when overlapping deletes both fail", () => {
+    let state = loadedWith(entry("a"), entry("b"), entry("c"))
+    state = logEntriesReducer(state, {
+      type: "deleteStarted",
+      date: DAY,
+      id: "b",
+    })
+    state = logEntriesReducer(state, {
+      type: "deleteStarted",
+      date: DAY,
+      id: "a",
+    })
+
+    state = logEntriesReducer(state, {
+      type: "deleteFailed",
+      date: DAY,
+      entry: entry("b"),
+      previousIds: ["a", "b", "c"], // the list when b was deleted
+      error: new Error("offline"),
+    })
+    state = logEntriesReducer(state, {
+      type: "deleteFailed",
+      date: DAY,
+      entry: entry("a"),
+      previousIds: ["a", "c"], // b was already gone when a was deleted
+      error: new Error("offline"),
+    })
+
+    expect(entryIds(state)).toEqual(["a", "b", "c"])
+  })
+
+  it("accepts fetched entries of another day while a delete is saving", () => {
+    const state = logEntriesReducer(
+      deleting("a", entry("a"), entry("b")), // saving on DAY
+      { type: "fetchSucceeded", date: "2026-12-18", entries: [entry("z")] },
+    )
+
+    expect(state.loaded).toEqual({ date: "2026-12-18", entries: [entry("z")] })
   })
 })

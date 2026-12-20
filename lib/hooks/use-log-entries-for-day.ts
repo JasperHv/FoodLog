@@ -14,6 +14,9 @@ import { EntryNotFoundError } from "@lib/supabase/errors"
 import { useFocusEffect } from "expo-router"
 import { useCallback, useEffect, useReducer, useRef } from "react"
 
+/** How a `deleteEntry` ended: `ignored` means nothing was sent (already saving, or not shown). */
+export type DeleteOutcome = "deleted" | "failed" | "ignored"
+
 const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)))
 
 /**
@@ -104,13 +107,13 @@ export function useLogEntriesForDay(date: string) {
     }
   }
 
-  const deleteEntry = async (entry: DayEntry) => {
+  const deleteEntry = async (entry: DayEntry): Promise<DeleteOutcome> => {
     const id = entry.id
-    if (!id || saving.current.has(id)) return
+    if (!id || saving.current.has(id)) return "ignored"
     const { loaded } = state
-    const index =
-      loaded?.date === date ? loaded.entries.findIndex((e) => e.id === id) : -1
-    if (index < 0) return
+    const shown = loaded?.date === date ? loaded.entries : []
+    if (!shown.some((e) => e.id === id)) return "ignored"
+    const previousIds = shown.flatMap((e) => (e.id ? [e.id] : []))
 
     saving.current.add(id)
     latestRequest.current++ // drop any fetch that is on its way
@@ -118,17 +121,18 @@ export function useLogEntriesForDay(date: string) {
 
     try {
       await deleteLogEntry(id)
+      return "deleted"
     } catch (e) {
       // Already gone (another device, or an earlier delete): nothing to put back.
-      if (!(e instanceof EntryNotFoundError)) {
-        dispatch({
-          type: "deleteFailed",
-          date,
-          entry,
-          index,
-          error: toError(e),
-        })
-      }
+      if (e instanceof EntryNotFoundError) return "deleted"
+      dispatch({
+        type: "deleteFailed",
+        date,
+        entry,
+        previousIds,
+        error: toError(e),
+      })
+      return "failed"
     } finally {
       saving.current.delete(id)
       dispatch({ type: "deleteEnded", id })

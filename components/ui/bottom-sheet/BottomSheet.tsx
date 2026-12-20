@@ -95,7 +95,8 @@ export function BottomSheet({
       transparent
       visible={mounted}
     >
-      <View style={styles.root}>
+      {/* The modal scope is the common parent, so the backdrop's close control stays reachable. */}
+      <View accessibilityViewIsModal style={styles.root}>
         <Animated.View style={[styles.backdrop, backdropStyle]}>
           <Pressable
             accessibilityLabel={t("common.close")}
@@ -106,7 +107,6 @@ export function BottomSheet({
         </Animated.View>
         <Animated.View
           accessibilityLabel={title ? undefined : accessibilityLabel}
-          accessibilityViewIsModal
           style={[
             styles.sheet,
             { paddingBottom: Math.max(bottom, 20) },

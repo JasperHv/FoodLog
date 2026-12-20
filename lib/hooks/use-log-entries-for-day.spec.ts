@@ -346,7 +346,7 @@ describe("useLogEntriesForDay: deleteEntry", () => {
     mockDelete.mockReturnValue(save.promise)
     mockGet.mockResolvedValueOnce([entry("b")])
 
-    let done!: Promise<void>
+    let done!: Promise<unknown>
     await act(() => {
       done = result.current.deleteEntry(result.current.entries[0])
     })
@@ -403,7 +403,7 @@ describe("useLogEntriesForDay: deleteEntry", () => {
     mockDelete.mockReturnValue(save.promise)
     mockGet.mockResolvedValueOnce([entry("b")])
 
-    let done!: Promise<void>
+    let done!: Promise<unknown>
     await act(() => {
       done = result.current.deleteEntry(result.current.entries[0])
     })
@@ -425,7 +425,7 @@ describe("useLogEntriesForDay: deleteEntry", () => {
     mockGet.mockResolvedValueOnce([entry("b")])
     const target = result.current.entries[0]
 
-    let first!: Promise<void>
+    let first!: Promise<unknown>
     await act(() => {
       first = result.current.deleteEntry(target)
       void result.current.deleteEntry(target)
@@ -460,5 +460,33 @@ describe("useLogEntriesForDay: deleteEntry", () => {
     })
 
     expect(mockDelete).not.toHaveBeenCalled()
+  })
+
+  it("returns how the delete ended", async () => {
+    const all = [entry("a"), entry("b"), entry("c")]
+    const { result } = await load(all)
+    mockGet.mockResolvedValue(all) // every refetch brings all three back
+    mockDelete
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockRejectedValueOnce(new EntryNotFoundError("c", "deleted"))
+
+    const outcomes: unknown[] = []
+    for (const target of all) {
+      await act(async () => {
+        outcomes.push(await result.current.deleteEntry(target))
+      })
+      await waitFor(() => expect(result.current.entries).toHaveLength(3))
+    }
+
+    expect(outcomes).toEqual(["deleted", "failed", "deleted"])
+  })
+
+  it("returns ignored when nothing is sent", async () => {
+    const { result } = await load([entry("a")])
+
+    await act(async () => {
+      expect(await result.current.deleteEntry(entry("zzz"))).toBe("ignored")
+    })
   })
 })

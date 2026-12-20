@@ -8,6 +8,8 @@ export type LogEntriesState = {
   error: Error | null
   /** Entries whose status change or delete is being saved. */
   pendingIds: ReadonlySet<string>
+  /** The day each pending entry belongs to, so a save only holds back fetches of its own day. */
+  pendingDates: ReadonlyMap<string, string>
   /** The last status change failed. Cleared when the next one starts. */
   toggleError: Error | null
   /** The last delete failed. Cleared when the next one starts. */
@@ -18,6 +20,7 @@ export const initialLogEntriesState: LogEntriesState = {
   loaded: null,
   error: null,
   pendingIds: new Set(),
+  pendingDates: new Map(),
   toggleError: null,
   deleteError: null,
 }
@@ -40,7 +43,8 @@ export type LogEntriesAction =
       type: "deleteFailed"
       date: string
       entry: DayEntry
-      index: number
+      /** The ids of the day's entries, in order, when the delete started. */
+      previousIds: readonly string[]
       error: Error
     }
   | { type: "deleteEnded"; id: string }
@@ -71,15 +75,50 @@ function withEntries(
   return { ...loaded, entries: change(loaded.entries) }
 }
 
+/** Marks an entry as saving, on the day it belongs to. */
+function startPending(state: LogEntriesState, id: string, date: string) {
+  return {
+    pendingIds: new Set(state.pendingIds).add(id),
+    pendingDates: new Map(state.pendingDates).set(id, date),
+  }
+}
+
+/**
+ * Puts a deleted entry back where it was. Other deletes may still be saving, so
+ * an index from when this one started could point somewhere else by now: the
+ * entry goes after the nearest entry that came before it and is still in the
+ * list, or first if there is none.
+ */
+function reinsert(
+  entries: DayEntry[],
+  entry: DayEntry,
+  previousIds: readonly string[],
+): DayEntry[] {
+  if (entries.some((e) => e.id === entry.id)) return entries
+  const at = previousIds.indexOf(entry.id ?? "")
+  for (let i = at - 1; i >= 0; i--) {
+    const index = entries.findIndex((e) => e.id === previousIds[i])
+    if (index >= 0) {
+      return [
+        ...entries.slice(0, index + 1),
+        entry,
+        ...entries.slice(index + 1),
+      ]
+    }
+  }
+  return [entry, ...entries]
+}
+
 /**
  * How a day's entries change. The rules that matter:
  * - A status change shows at once (`toggleStarted`) and is undone if saving
  *   fails (`toggleFailed`).
  * - A delete removes the entry at once (`deleteStarted`) and puts it back at its
  *   old place if saving fails (`deleteFailed`).
- * - Fetched entries are ignored while any status change or delete is saving:
- *   they may predate the change and would flip the checkbox back or bring a
- *   deleted entry back. The caller refetches once the last one ends.
+ * - Fetched entries are ignored while a status change or delete is saving on
+ *   that same day: they may predate the change and would flip the checkbox back
+ *   or bring a deleted entry back. A save on another day holds nothing back. The
+ *   caller refetches once the last one ends.
  */
 export function logEntriesReducer(
   state: LogEntriesState,
@@ -90,7 +129,7 @@ export function logEntriesReducer(
       return { ...state, error: null }
 
     case "fetchSucceeded":
-      if (state.pendingIds.size > 0) return state
+      if ([...state.pendingDates.values()].includes(action.date)) return state
       return {
         ...state,
         loaded: { date: action.date, entries: action.entries },
@@ -103,7 +142,7 @@ export function logEntriesReducer(
       return {
         ...state,
         loaded: withStatus(state, action.date, action.id, action.status),
-        pendingIds: new Set(state.pendingIds).add(action.id),
+        ...startPending(state, action.id, action.date),
         toggleError: null,
       }
 
@@ -118,7 +157,9 @@ export function logEntriesReducer(
     case "deleteEnded": {
       const pendingIds = new Set(state.pendingIds)
       pendingIds.delete(action.id)
-      return { ...state, pendingIds }
+      const pendingDates = new Map(state.pendingDates)
+      pendingDates.delete(action.id)
+      return { ...state, pendingIds, pendingDates }
     }
 
     case "deleteStarted":
@@ -127,7 +168,7 @@ export function logEntriesReducer(
         loaded: withEntries(state, action.date, (entries) =>
           entries.filter((entry) => entry.id !== action.id),
         ),
-        pendingIds: new Set(state.pendingIds).add(action.id),
+        ...startPending(state, action.id, action.date),
         deleteError: null,
       }
 
@@ -135,13 +176,7 @@ export function logEntriesReducer(
       return {
         ...state,
         loaded: withEntries(state, action.date, (entries) =>
-          entries.some((entry) => entry.id === action.entry.id)
-            ? entries
-            : [
-                ...entries.slice(0, action.index),
-                action.entry,
-                ...entries.slice(action.index),
-              ],
+          reinsert(entries, action.entry, action.previousIds),
         ),
         deleteError: action.error,
       }

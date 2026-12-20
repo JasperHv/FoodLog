@@ -13,7 +13,7 @@ type Props = {
   entry: DayEntry | null
   /** False hides the eaten/planned action (future days are always planned). */
   canToggle: boolean
-  /** True while a save is running for this entry; both actions are disabled. */
+  /** True while a save is running for this entry; both actions are disabled (and while the sheet closes). */
   pending: boolean
   onToggle: (entry: DayEntry) => void
   onDelete: (entry: DayEntry) => void
@@ -48,6 +48,8 @@ export function EntryActionsSheet({
   if (entry && entry !== shown) setShown(entry)
 
   const current = entry ?? shown
+  // While the sheet slides out `entry` is null but the buttons are still on screen.
+  const disabled = pending || entry === null
   const eaten = current?.status === "eaten"
   const ink = theme.colors.textPrimary
 
@@ -61,7 +63,7 @@ export function EntryActionsSheet({
         <View style={styles.actions}>
           {canToggle ? (
             <Action
-              disabled={pending}
+              disabled={disabled}
               icon={
                 eaten ? (
                   <StrikeCheckMarkIcon
@@ -81,7 +83,7 @@ export function EntryActionsSheet({
           ) : null}
           <Action
             danger
-            disabled={pending}
+            disabled={disabled}
             icon={
               <SymbolView
                 name="trash"

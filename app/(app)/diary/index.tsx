@@ -118,11 +118,15 @@ export default function DiaryScreen() {
         entry={sheetEntry}
         onClose={() => setSheetEntryId(null)}
         onDelete={(entry) => {
-          // The row disappears under a screen reader's focus, so say what happened.
-          AccessibilityInfo.announceForAccessibility(
-            t("diary.entry.deleted", { name: entry.food_name ?? "" }),
-          )
-          void deleteEntry(entry)
+          // The row disappears under a screen reader's focus, so say how it ended.
+          void deleteEntry(entry).then((outcome) => {
+            if (outcome === "ignored") return
+            AccessibilityInfo.announceForAccessibility(
+              outcome === "deleted"
+                ? t("diary.entry.deleted", { name: entry.food_name ?? "" })
+                : t("diary.deleteError"),
+            )
+          })
         }}
         onToggle={toggleEntry}
         pending={sheetEntry?.id != null && pendingIds.has(sheetEntry.id)}
