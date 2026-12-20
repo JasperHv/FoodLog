@@ -1,16 +1,19 @@
-# FoodLog: project plan
+# FoodLog: design and decisions
 
 A private iOS food-logging app for two people. She logs what she eats and sees
 only her food list. You are her coach: you see the nutrition numbers, and can
 also plan meals for her. Stack: Expo / React Native, Supabase (Postgres + auth),
 Open Food Facts as the food database.
 
-## Decisions so far
+This file holds the design and the decisions behind it. What is built and what is
+still open lives in [ROADMAP.md](ROADMAP.md).
+
+## Decisions
 
 | Topic            | Decision                                                                                                                                 |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Platform / users | iOS only, two users (her and you)                                                                                                        |
-| Logging          | Search and barcode scan                                                                                                                  |
+| Logging          | Search first, barcode scan as the first update after hand-over, custom foods for what Open Food Facts lacks                              |
 | Food database    | Open Food Facts; a product is copied into our own `foods` table the first time it is logged or planned                                   |
 | Accounts         | Two accounts. `profiles.coach_id` on her row points at you. No roles table, no role column                                               |
 | Her view         | Food list only. Numbers shown only if her `show_macros` flag is on (off by default)                                                      |
@@ -53,8 +56,9 @@ Row Level Security (RLS) in short:
 ## Screens (v1)
 
 Two tabs for both of you: **Log** and **Settings**. (Settings also holds the
-week overview, so a better tab name may come later.) In v1 the coach is view
-only and does not log their own food.
+week overview, so a better tab name may come later.) Both of you use the same
+Log screen for your own food. How the coach looks at her logs is not designed
+yet (see ROADMAP.md).
 
 **Log**
 
@@ -67,10 +71,9 @@ only and does not log their own food.
 - Planned items are shown faded with a checkbox; tapping it marks the item as
   eaten. Eaten items are solid. Entries stay editable and deletable after eaten.
 - Numbers per item only when allowed (coach, or her `show_macros` is on).
-- Coach: the same screen showing her day, read only (no "+", no ticking, no
-  editing).
+- Coach looking at her logs: not designed yet.
 
-**Add food** (flow opened from Log, her only)
+**Add food** (flow opened from Log, for whoever is logging)
 
 - Search or barcode scan, then amount (g/ml or servings), then slot (skipped
   when started from a slot's "+").
@@ -92,25 +95,10 @@ only and does not log their own food.
 
 Status: migration pushed, both accounts created, coach link set.
 
-## Not in v1 / later
+## Later and open work
 
-- Food "archive" (hide from search but keep for history).
-- Refreshing cached Open Food Facts data.
-- Toggling `show_macros` from inside the app (needs a small database function).
-- A second food source (USDA FoodData Central) for generic foods.
-- Planned-day totals view.
-- Day total (kcal and macros) at the top of the Log screen.
-- Week overview details: how many days, going back to earlier weeks, tapping a
-  day for sugars/fibre/salt/vitamins (vitamins labelled as partial).
-- Weight tracker (needs its own table, probably a third tab).
-- Coach logging and planning from the app (the database already allows it).
-
-## Still to plan
-
-1. Add food flow in detail: search results, barcode scan, amount entry.
-2. Open Food Facts integration: search/lookup, mapping to `foods`.
-3. Auth: sign-in method and session handling.
-4. App structure: Expo Router layout, Supabase client, data fetching.
+See [ROADMAP.md](ROADMAP.md): what is built, what comes next, what was
+deliberately deferred, and the v2 ideas.
 
 Before writing Expo code, check the docs matching the `expo` version in
 `package.json` (see `AGENTS.md`).
