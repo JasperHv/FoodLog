@@ -10,7 +10,7 @@ import {
 } from "@lib/food/nutrition/nutrition"
 import {
   convertAmountForUnit,
-  getDefaultAmount,
+  getDefaultPortion,
   getFoodUnit,
   parseAmount,
   toStoredAmount,
@@ -69,8 +69,13 @@ export function FoodDetailsContent({
   const [mealSlot, setMealSlot] = useState<MealSlot>(
     () => initialMealSlot ?? getDefaultMealSlot(new Date()),
   )
-  const [amount, setAmount] = useState(() => String(getDefaultAmount(food)))
-  const [unit, setUnit] = useState<PortionUnit>(() => getFoodUnit(food))
+  // One serving for a custom food with a serving size, otherwise see getDefaultPortion.
+  const [amount, setAmount] = useState(() =>
+    String(getDefaultPortion(food).amount),
+  )
+  const [unit, setUnit] = useState<PortionUnit>(
+    () => getDefaultPortion(food).unit,
+  )
 
   // The exact amount (in g or ml) while the field shows a rounded conversion of
   // it. Set by a unit change, cleared as soon as the user types.

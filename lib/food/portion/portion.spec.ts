@@ -4,6 +4,7 @@ import {
   MAX_AMOUNT,
   convertAmountForUnit,
   getDefaultAmount,
+  getDefaultPortion,
   getUnitOptions,
   parseAmount,
   toStoredAmount,
@@ -51,6 +52,40 @@ describe("getDefaultAmount", () => {
   it("starts at 100 when the serving size is unknown", () => {
     expect(getDefaultAmount(noServing)).toBe(DEFAULT_AMOUNT)
     expect(getDefaultAmount({ unit: "g", serving_amount: 0 })).toBe(100)
+  })
+})
+
+describe("getDefaultPortion", () => {
+  it("starts a custom food with a serving size at one serving", () => {
+    expect(getDefaultPortion({ ...withServing, source: "custom" })).toEqual({
+      amount: 1,
+      unit: "serving",
+    })
+    expect(getDefaultPortion({ ...drink, source: "custom" })).toEqual({
+      amount: 1,
+      unit: "serving",
+    })
+  })
+
+  it("starts any other food at its serving size in its own unit", () => {
+    expect(getDefaultPortion({ ...withServing, source: "off" })).toEqual({
+      amount: 30,
+      unit: "g",
+    })
+    expect(getDefaultPortion({ ...drink, source: "off" })).toEqual({
+      amount: 250,
+      unit: "ml",
+    })
+  })
+
+  it("starts at 100 of the food's unit when the serving size is unknown", () => {
+    expect(getDefaultPortion({ ...noServing, source: "custom" })).toEqual({
+      amount: 100,
+      unit: "g",
+    })
+    expect(
+      getDefaultPortion({ unit: "ml", serving_amount: 0, source: "custom" }),
+    ).toEqual({ amount: 100, unit: "ml" })
   })
 })
 
