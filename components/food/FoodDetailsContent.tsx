@@ -48,15 +48,18 @@ const NO_NUTRITION: PortionNutrition = {
  * @param props.food The loaded food, saved in our database or fresh from Open Food Facts.
  * @param props.date The diary day the food is added to, `YYYY-MM-DD`.
  * @param props.initialMealSlot The meal to preselect; defaults to the meal that fits the time of day.
+ * @param props.showMacros Whether the user may see numbers (required, no default); false hides the calories, macros and nutrition facts.
  */
 export function FoodDetailsContent({
   food,
   date,
   initialMealSlot,
+  showMacros,
 }: {
   food: ResolvedFood
   date: string
   initialMealSlot?: MealSlot
+  showMacros: boolean
 }) {
   const { t } = useTranslation()
   const theme = useTheme()
@@ -130,7 +133,7 @@ export function FoodDetailsContent({
             </Text>
           ) : null}
         </View>
-        <MacroSummary nutrition={nutrition} />
+        {showMacros ? <MacroSummary nutrition={nutrition} /> : null}
         <PortionInput
           amount={amount}
           food={food}
@@ -139,10 +142,12 @@ export function FoodDetailsContent({
           unit={unit}
         />
         <MealSlotInput onChange={setMealSlot} value={mealSlot} />
-        <NutritionInfo
-          amount={amountResult.valid ? amountResult.amount : null}
-          food={food}
-        />
+        {showMacros ? (
+          <NutritionInfo
+            amount={amountResult.valid ? amountResult.amount : null}
+            food={food}
+          />
+        ) : null}
       </ScrollView>
       {addError ? (
         <Text style={[styles.error, { color: theme.colors.textSecondary }]}>

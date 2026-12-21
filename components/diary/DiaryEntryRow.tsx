@@ -7,10 +7,10 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 /** Planned entries are shown faded. */
 const PLANNED_OPACITY = 0.5
 
-type Props = {
+type DiaryEntryRowProps = {
   entry: DayEntry
   /** False hides the calories. The food name and amount always show. */
-  showMacros?: boolean
+  showMacros: boolean
   /** True while a save is running for this entry; the status icon ignores taps. */
   pending?: boolean
   /** Called when the status icon is pressed, to open the entry's actions. */
@@ -22,16 +22,16 @@ type Props = {
  * icon (eaten or planned) that opens the entry's actions. Planned entries are
  * faded, eaten ones are solid; both show the same outlined circle.
  * @param props.entry The entry from `log_entries_with_nutrition`.
- * @param props.showMacros False hides the calories.
+ * @param props.showMacros False hides the calories (required, no default).
  * @param props.pending Whether a save is running for this entry.
  * @param props.onPressActions Called when the status icon is pressed.
  */
 export function DiaryEntryRow({
   entry,
-  showMacros = true,
+  showMacros,
   pending = false,
   onPressActions,
-}: Props) {
+}: DiaryEntryRowProps) {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const eaten = entry.status === "eaten"
