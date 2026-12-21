@@ -1,3 +1,4 @@
+import { CreateCustomFoodRow } from "@components/food/CreateCustomFoodRow"
 import { FoodSearchCard } from "@components/food/FoodSearchCard"
 import { toFoodDetailsParams } from "@lib/food/food-details-params/food-details-params"
 import { filterFoodsByText } from "@lib/food/recent-foods/helpers/filter-foods-by-text"
@@ -116,6 +117,19 @@ export default function FoodSearchScreen() {
     })
   }
 
+  // The way out when nothing matches: make the food by hand, with the typed text
+  // as its name. Always shown, because "no good match" cannot be told from a
+  // search that returns something unrelated.
+  const handleCreate = () =>
+    navigate({
+      pathname: "/(app)/diary/custom-food",
+      params: {
+        ...(query.trim() && { name: query.trim() }),
+        ...(date && { date }),
+        ...(mealSlot && { mealSlot }),
+      },
+    })
+
   // Below the list: a spinner, the error, or a message when the list is empty.
   // An error shows even above recents, so a failed search is never silent.
   const message = (text: string, color: string) => (
@@ -158,6 +172,15 @@ export default function FoodSearchScreen() {
           },
         ]}
         value={query}
+      />
+
+      <CreateCustomFoodRow
+        label={
+          query.trim()
+            ? t("customFood.createNamed", { name: query.trim() })
+            : t("customFood.create")
+        }
+        onPress={handleCreate}
       />
 
       <FlatList

@@ -29,6 +29,27 @@ jest.mock("@lib/open-food-facts/api/mapper/search", () => ({
 }))
 const mockNavigate = jest.fn()
 let mockParams: Record<string, string> = {}
+// Virtual stub too: the row only needs its label and its press.
+jest.mock(
+  "@components/food/CreateCustomFoodRow",
+  () => {
+    const { Pressable, Text } = require("react-native")
+    return {
+      CreateCustomFoodRow: ({
+        label,
+        onPress,
+      }: {
+        label: string
+        onPress: () => void
+      }) => (
+        <Pressable onPress={onPress}>
+          <Text>{label}</Text>
+        </Pressable>
+      ),
+    }
+  },
+  { virtual: true },
+)
 jest.mock("expo-router", () => ({
   useRouter: () => ({ navigate: mockNavigate }),
   useLocalSearchParams: () => mockParams,
@@ -350,6 +371,47 @@ describe("FoodSearchScreen opening a food", () => {
     expect(mockNavigate).toHaveBeenCalledWith({
       pathname: "/(app)/diary/food-details",
       params: { code: "222", date: "2026-12-21", mealSlot: "lunch" },
+    })
+  })
+})
+
+describe("FoodSearchScreen create row", () => {
+  it("offers to create a custom food, also before anything is typed", async () => {
+    await render(<FoodSearchScreen />)
+
+    expect(screen.getByText("customFood.create")).toBeTruthy()
+  })
+
+  it("names the typed text in the row", async () => {
+    await render(<FoodSearchScreen />)
+
+    await type("  pastel ")
+
+    expect(screen.getByText("customFood.createNamed")).toBeTruthy()
+    expect(screen.queryByText("customFood.create")).toBeNull()
+  })
+
+  it("opens the form with the typed name and the day and meal", async () => {
+    mockParams = { date: "2026-12-21", mealSlot: "lunch" }
+    await render(<FoodSearchScreen />)
+    await type("  pastel ")
+
+    await fireEvent.press(screen.getByText("customFood.createNamed"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: "/(app)/diary/custom-food",
+      params: { name: "pastel", date: "2026-12-21", mealSlot: "lunch" },
+    })
+  })
+
+  it("opens the form without a name when nothing is typed", async () => {
+    await render(<FoodSearchScreen />)
+
+    await fireEvent.press(screen.getByText("customFood.create"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: "/(app)/diary/custom-food",
+      params: {},
     })
   })
 })
