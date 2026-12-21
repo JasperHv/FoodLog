@@ -56,6 +56,8 @@
         "serving": "serving ({{amount}} {{unit}})"
       },
       "eatenFor": "Eaten for",
+      "entryGone": "This entry no longer exists.",
+      "entryLoadError": "Couldn't load this entry. Please try again.",
       "error": "Could not load product. Please try again.",
       "macros": {
         "calories": "Calories",
@@ -90,6 +92,9 @@
         "zinc": "Zinc"
       },
       "nutrientsTitle": "Nutrition facts",
+      "saveButton": "Save changes",
+      "saveError": "Couldn't save your changes. Check your connection and try again.",
+      "saved": "{{name}} updated",
       "unit": "Unit"
     },
     "empty": "You have not logged any food for this day",

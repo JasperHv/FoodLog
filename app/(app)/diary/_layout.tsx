@@ -40,6 +40,10 @@ export default function DiaryLayout() {
           presentation: "modal",
         }}
       />
+      <Stack.Screen
+        name="edit-entry"
+        options={{ headerShown: false, presentation: "modal" }}
+      />
     </Stack>
   )
 }
