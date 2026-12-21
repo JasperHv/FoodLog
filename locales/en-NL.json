@@ -103,6 +103,9 @@
       "delete": "Delete",
       "deleted": "{{name}} deleted",
       "eaten": "Eaten",
+      "edit": "Edit",
+      "editEntry": "Edit {{name}}",
+      "editHint": "Opens the amount and meal",
       "kcal": "{{kcal}} kcal",
       "planned": "Planned"
     },

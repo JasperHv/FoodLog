@@ -103,6 +103,9 @@
       "delete": "Verwijderen",
       "deleted": "{{name}} verwijderd",
       "eaten": "Gegeten",
+      "edit": "Bewerken",
+      "editEntry": "{{name}} bewerken",
+      "editHint": "Opent de hoeveelheid en maaltijd",
       "kcal": "{{kcal}} kcal",
       "planned": "Gepland"
     },

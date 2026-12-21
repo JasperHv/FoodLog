@@ -15,6 +15,7 @@ type Props = {
   canToggle: boolean
   /** True while a save is running for this entry; both actions are disabled (and while the sheet closes). */
   pending: boolean
+  onEdit: (entry: DayEntry) => void
   onToggle: (entry: DayEntry) => void
   onDelete: (entry: DayEntry) => void
   onClose: () => void
@@ -22,12 +23,13 @@ type Props = {
 
 /**
  * What can be done with one diary entry, as a small row of icon actions: switch it
- * between eaten and planned, or delete it. An eaten entry offers "Planned" with a
+ * edit it (amount and meal), switch it between eaten and planned, or delete it. An eaten entry offers "Planned" with a
  * struck-through checkmark, a planned one offers "Eaten" with a checkmark. Both
  * close the sheet at once; the diary updates optimistically.
  * @param props.entry The entry, or null when the sheet is closed.
  * @param props.canToggle Whether the eaten/planned action is shown.
  * @param props.pending Whether a save is running for this entry.
+ * @param props.onEdit Called when the edit action is pressed.
  * @param props.onToggle Called when the eaten/planned action is pressed.
  * @param props.onDelete Called when the delete action is pressed.
  * @param props.onClose Called when the user asks to close the sheet.
@@ -36,6 +38,7 @@ export function EntryActionsSheet({
   entry,
   canToggle,
   pending,
+  onEdit,
   onToggle,
   onDelete,
   onClose,
@@ -61,6 +64,15 @@ export function EntryActionsSheet({
     >
       {current ? (
         <View style={styles.actions}>
+          <Action
+            disabled={disabled}
+            icon={<SymbolView name="pencil" size={22} tintColor={ink} />}
+            label={t("diary.entry.edit")}
+            onPress={() => {
+              onClose()
+              onEdit(current)
+            }}
+          />
           {canToggle ? (
             <Action
               disabled={disabled}
