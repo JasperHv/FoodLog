@@ -1,4 +1,5 @@
 import { FoodSearchCard } from "@components/food/FoodSearchCard"
+import { toFoodDetailsParams } from "@lib/food/food-details-params/food-details-params"
 import { filterFoodsByText } from "@lib/food/recent-foods/helpers/filter-foods-by-text"
 import { mergeRecentsWithResults } from "@lib/food/recent-foods/helpers/merge-recents-with-results"
 import {
@@ -102,11 +103,13 @@ export default function FoodSearchScreen() {
   }
 
   const handlePress = (food: FoodRowInput) => {
-    if (!food.barcode) return
+    // By barcode, or for a custom food (no barcode) by its id.
+    const target = toFoodDetailsParams(food)
+    if (!target) return
     navigate({
       pathname: "/(app)/diary/food-details",
       params: {
-        code: food.barcode,
+        ...target,
         ...(date && { date }),
         ...(mealSlot && { mealSlot }),
       },

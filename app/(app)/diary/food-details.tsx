@@ -6,12 +6,17 @@ import {
   parseDateParam,
   parseMealSlotParam,
 } from "@lib/diary/route-params/route-params"
+import {
+  parseFoodReference,
+  type FoodReference,
+} from "@lib/food/food-details-params/food-details-params"
 import type { MealSlot } from "@lib/food/meal-slots/meal-slots"
 import {
   findFood,
   type ResolvedFood,
 } from "@lib/food/resolve-food/resolve-food"
 import { useProfile } from "@lib/profile/ProfileProvider"
+import { getFoodById } from "@lib/supabase/api"
 import { useTheme } from "@lib/theme"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect, useState } from "react"
@@ -26,7 +31,8 @@ type State =
 
 export default function FoodDetailScreen() {
   const params = useLocalSearchParams<{
-    code: string
+    code?: string
+    foodId?: string
     date?: string
     mealSlot?: string
   }>()
@@ -35,24 +41,33 @@ export default function FoodDetailScreen() {
   const date = parseDateParam(params.date) ?? toLocalDateString(new Date())
   const mealSlot = parseMealSlotParam(params.mealSlot)
 
-  // The key remounts the loader when the code changes (for example a link to
+  // A food comes by its product code (Open Food Facts, or a saved copy of it) or,
+  // for a custom food that has no barcode, by its id.
+  const foodReference = parseFoodReference({
+    foodId: params.foodId,
+    code: params.code,
+  })
+
+  // The key remounts the loader when the food changes (for example a link to
   // another food), so the previous food and its Add button never stay on screen.
   return (
     <FoodDetailLoader
-      code={params.code}
       date={date}
-      key={params.code}
+      foodReference={foodReference}
+      key={
+        foodReference ? `${foodReference.kind}:${foodReference.value}` : "none"
+      }
       mealSlot={mealSlot}
     />
   )
 }
 
 function FoodDetailLoader({
-  code,
+  foodReference,
   date,
   mealSlot,
 }: {
-  code: string | undefined
+  foodReference: FoodReference | undefined
   date: string
   mealSlot: MealSlot | undefined
 }) {
@@ -65,12 +80,19 @@ function FoodDetailLoader({
   // Bumped by the retry button to run the effect (and so findFood) again.
   const [reloadKey, setReloadKey] = useState(0)
 
+  const referenceKind = foodReference?.kind
+  const referenceValue = foodReference?.value
+
   useEffect(() => {
-    if (!code) return
+    if (!referenceKind || !referenceValue) return
 
     let cancelled = false
 
-    findFood(code)
+    const load =
+      referenceKind === "id"
+        ? getFoodById(referenceValue)
+        : findFood(referenceValue)
+    load
       .then((food) => {
         if (cancelled) return
         setState(food ? { status: "ready", food } : { status: "notFound" })
@@ -83,14 +105,14 @@ function FoodDetailLoader({
     return () => {
       cancelled = true
     }
-  }, [code, reloadKey])
+  }, [referenceKind, referenceValue, reloadKey])
 
   const retry = () => {
     setState({ status: "loading" })
     setReloadKey((key) => key + 1)
   }
 
-  if (!code || state.status === "notFound") {
+  if (!foodReference || state.status === "notFound") {
     return (
       <StatusScreen>
         <Text style={{ color: theme.colors.textPrimary }}>

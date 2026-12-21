@@ -27,6 +27,12 @@ jest.mock("@lib/open-food-facts/api", () => ({
 jest.mock("@lib/open-food-facts/api/mapper/search", () => ({
   searchHitToFood: (hit: unknown) => hit,
 }))
+const mockNavigate = jest.fn()
+let mockParams: Record<string, string> = {}
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ navigate: mockNavigate }),
+  useLocalSearchParams: () => mockParams,
+}))
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
@@ -34,19 +40,21 @@ jest.mock("react-i18next", () => ({
 jest.mock(
   "@components/food/FoodSearchCard",
   () => {
-    const { Text } = require("react-native")
+    const { Pressable, Text } = require("react-native")
     return {
       FoodSearchCard: ({
         food,
         showMacros,
+        onPress,
       }: {
         food: { name: string }
         showMacros: boolean
+        onPress: (food: { name: string }) => void
       }) => (
-        <>
+        <Pressable onPress={() => onPress(food)}>
           <Text>{food.name}</Text>
           <Text testID="show-macros">{String(showMacros)}</Text>
-        </>
+        </Pressable>
       ),
     }
   },
@@ -92,6 +100,7 @@ const listed = () =>
 
 beforeEach(() => {
   jest.resetAllMocks()
+  mockParams = {}
   mockUseRecent.mockReturnValue({
     foods: [food("Recent Nutella", "111"), food("Recent Pasteli", "222")],
     isLoading: false,
@@ -299,5 +308,48 @@ describe("FoodSearchScreen messages", () => {
       expect(listed()).toEqual(["Recent Pasteli", "Found Pastel"]),
     )
     expect(screen.queryByText("diary.search.error")).toBeNull()
+  })
+})
+
+describe("FoodSearchScreen opening a food", () => {
+  const custom = { id: "custom-1", name: "Recent Homemade", barcode: null } as Food
+
+  it("opens a food with a barcode by its code", async () => {
+    await render(<FoodSearchScreen />)
+
+    await fireEvent.press(screen.getByText("Recent Nutella"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: "/(app)/diary/food-details",
+      params: { code: "111" },
+    })
+  })
+
+  it("opens a custom food, which has no barcode, by its id", async () => {
+    mockUseRecent.mockReturnValue({
+      foods: [custom],
+      isLoading: false,
+      error: null,
+    })
+    await render(<FoodSearchScreen />)
+
+    await fireEvent.press(screen.getByText("Recent Homemade"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: "/(app)/diary/food-details",
+      params: { foodId: "custom-1" },
+    })
+  })
+
+  it("keeps the day and the meal the diary asked for", async () => {
+    mockParams = { date: "2026-12-21", mealSlot: "lunch" }
+    await render(<FoodSearchScreen />)
+
+    await fireEvent.press(screen.getByText("Recent Pasteli"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: "/(app)/diary/food-details",
+      params: { code: "222", date: "2026-12-21", mealSlot: "lunch" },
+    })
   })
 })
