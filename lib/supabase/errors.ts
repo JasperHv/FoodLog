@@ -18,3 +18,14 @@ export class EntryNotFoundError extends Error {
     this.id = id
   }
 }
+
+/** A food update matched no row: the food is gone, or row level security does not let you edit it. */
+export class FoodNotUpdatedError extends Error {
+  readonly id: string
+
+  constructor(id: string) {
+    super(`Food ${id} was not updated: not found or not allowed`)
+    this.name = "FoodNotUpdatedError"
+    this.id = id
+  }
+}
