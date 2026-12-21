@@ -1,11 +1,13 @@
+import { isPlaceholder } from "@lib/food/custom-food/is-placeholder"
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { useTheme } from "@lib/theme"
+import { NeedsNutritionBadge } from "./NeedsNutritionBadge"
 import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 
 type FoodSearchCardProps = {
   food: FoodRowInput
-  /** False hides the calories and macros; name, brand and serving always show. */
+  /** False hides the calories, macros and the "needs nutrition" badge; name, brand and serving always show. */
   showMacros: boolean
   onPress: (food: FoodRowInput) => void
 }
@@ -76,6 +78,7 @@ export function FoodSearchCard({
               {food.brand}
             </Text>
           ) : null}
+          {showMacros && isPlaceholder(food) ? <NeedsNutritionBadge /> : null}
         </View>
         {showMacros && food.kcal_per_100 != null ? (
           <View style={styles.energy}>

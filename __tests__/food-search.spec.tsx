@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
+import { useCustomFoods } from "@lib/hooks/use-custom-foods"
 import { useRecentFoods } from "@lib/hooks/use-recent-foods"
 import {
   InvalidSearchQueryError,
@@ -17,6 +18,7 @@ import {
 import FoodSearchScreen from "../app/(app)/diary/food-search"
 
 jest.mock("@lib/hooks/use-recent-foods", () => ({ useRecentFoods: jest.fn() }))
+jest.mock("@lib/hooks/use-custom-foods", () => ({ useCustomFoods: jest.fn() }))
 // The real provider pulls in the Supabase client, which needs native storage.
 jest.mock("@lib/profile/ProfileProvider", () => ({ useProfile: jest.fn() }))
 jest.mock("@lib/open-food-facts/api", () => ({
@@ -83,6 +85,7 @@ jest.mock(
 )
 
 const mockUseRecent = jest.mocked(useRecentFoods)
+const mockUseCustom = jest.mocked(useCustomFoods)
 const mockUseProfile = jest.mocked(useProfile)
 const mockSearch = jest.mocked(searchProducts)
 
@@ -128,6 +131,7 @@ beforeEach(() => {
     error: null,
   })
   mockUseProfile.mockReturnValue({ showMacros: true } as never)
+  mockUseCustom.mockReturnValue({ foods: [], isLoading: false, error: null })
 })
 
 describe("FoodSearchScreen macros", () => {
@@ -413,5 +417,51 @@ describe("FoodSearchScreen create row", () => {
       pathname: "/(app)/diary/custom-food",
       params: {},
     })
+  })
+})
+
+describe("FoodSearchScreen custom foods", () => {
+  const customFoods = [
+    { id: "c1", name: "Recent Homemade soup", brand: null, barcode: null },
+    { id: "c2", name: "Found Homemade bread", brand: null, barcode: null },
+  ] as Food[]
+
+  beforeEach(() => {
+    mockUseCustom.mockReturnValue({
+      foods: customFoods,
+      isLoading: false,
+      error: null,
+    })
+  })
+
+  it("does not list the custom foods before anything is typed", async () => {
+    await render(<FoodSearchScreen />)
+
+    expect(listed()).toEqual(["Recent Nutella", "Recent Pasteli"])
+  })
+
+  it("lists the custom foods that match the text, after the recents, without searching", async () => {
+    await render(<FoodSearchScreen />)
+
+    await type("homemade")
+
+    expect(listed()).toEqual(["Recent Homemade soup", "Found Homemade bread"])
+    expect(mockSearch).not.toHaveBeenCalled()
+  })
+
+  it("puts the custom foods between the recents and the search results", async () => {
+    mockSearch.mockResolvedValue(hits("Found Homemade jam"))
+    await render(<FoodSearchScreen />)
+
+    await type("homemade")
+    await submit()
+
+    await waitFor(() =>
+      expect(listed()).toEqual([
+        "Recent Homemade soup",
+        "Found Homemade bread",
+        "Found Homemade jam",
+      ]),
+    )
   })
 })

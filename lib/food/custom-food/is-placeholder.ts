@@ -7,8 +7,9 @@ import type { Food } from "@lib/supabase/api"
  * @param food The food's source and calories per 100.
  * @returns True for a custom food without calories; false for any Open Food Facts food.
  */
-export function isPlaceholder(
-  food: Pick<Food, "source" | "kcal_per_100">,
-): boolean {
+export function isPlaceholder(food: {
+  source: Food["source"]
+  kcal_per_100?: number | null
+}): boolean {
   return food.source === "custom" && food.kcal_per_100 == null
 }
