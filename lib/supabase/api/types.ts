@@ -1,4 +1,4 @@
-import type { Enums, Tables, TablesUpdate } from "@lib/supabase/database.types"
+import type { Enums, Tables } from "@lib/supabase/database.types"
 
 /** Whether a diary entry is `planned` or already `eaten`. */
 export type EntryStatus = Enums<"entry_status">
@@ -21,8 +21,8 @@ export type LogEntry = Tables<"log_entries">
 /** One diary entry together with the food it points at (what `getEntryWithFood` returns). */
 export type EntryWithFood = { entry: LogEntry; food: Food }
 
-/** The fields of an entry the app lets the user edit (a subset of the column grant). */
-export type EntryPatch = Pick<
-  TablesUpdate<"log_entries">,
-  "amount" | "meal_slot"
->
+/** The fields of an entry the user can edit, named like the columns. */
+export type EditableEntryFields = Pick<LogEntry, "amount" | "meal_slot">
+
+/** What gets saved: only the editable fields that changed. */
+export type EntryPatch = Partial<EditableEntryFields>
