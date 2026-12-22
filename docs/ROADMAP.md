@@ -13,23 +13,22 @@ and decisions are in [PLAN.md](PLAN.md). Update this file when a PR lands.
 - Delete an entry, from a small actions sheet (#21).
 - Profile state and the rule for who sees numbers: coach, or `show_macros` (#22).
 - Numbers hidden unless allowed, in the diary, details and search cards (#23).
+- Custom foods: create one by hand from search, even with just a name, find it
+  again in search, and edit it later (creator or coach) (#25).
 
 ## Next, in this order
 
-1. **Custom foods.** Create a food by hand, and fill in name-only placeholders
-   later. Many everyday foods are not in Open Food Facts, so today she cannot log
-   them at all.
-2. **Edit an entry.** Amount, meal or day. The `log_entries` column grant already
+1. **Edit an entry.** Amount, meal or day. The `log_entries` column grant already
    allows it; today the only fixes are delete and add again.
-3. **Hand it to her.**
-4. **Barcode scan.** First update while she uses it. Needs the camera permission
+2. **Hand it to her.**
+3. **Barcode scan.** First update while she uses it. Needs the camera permission
    and a native module, so a dev build rebuild.
-5. **Coach view of her logs.** Not designed yet. Open questions: a separate
+4. **Coach view of her logs.** Not designed yet. Open questions: a separate
    screen, or switching the diary to her; read-only, or able to plan for her (the
    database already allows it); which totals and micronutrients to show, including
    "N items have no data" when `entries_missing_data > 0`; where the week overview
    lives.
-6. **Week overview in Settings**, from `daily_totals`, shown only when numbers
+5. **Week overview in Settings**, from `daily_totals`, shown only when numbers
    are visible. Plus the rest of Settings: display name, sign out, coach link line.
 
 ## Known gaps
@@ -57,6 +56,10 @@ Raised in review or noticed along the way, and not done yet. Each has the reason
   or delete her entries is part of the coach view design.
 - **Coach numbers appear a moment after the diary opens** (#23): the profile
   loads first; accepted for now.
+- **Custom food search** (#25): all custom foods (at most 500) load once and are
+  filtered on the phone. Search on the server if the catalogue grows.
+- **Edit screen has no component test** (#25): its rules and save hook are tested.
+- **Deleting a custom food** (#25): not possible in the app; see "Food archive".
 - **Messages**: a "couldn't load recents" message and an empty-history hint.
 
 ## Later (v2)
