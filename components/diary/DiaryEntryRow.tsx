@@ -55,6 +55,8 @@ export function DiaryEntryRow({
         })}
         accessibilityRole="button"
         accessibilityState={{ busy: pending }}
+        // The label replaces the child texts, so the brand and amount are the value.
+        accessibilityValue={{ text: detail }}
         disabled={pending}
         onPress={() => onPressEntry(entry)}
         style={styles.info}
