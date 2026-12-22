@@ -13,23 +13,23 @@ and decisions are in [PLAN.md](PLAN.md). Update this file when a PR lands.
 - Delete an entry, from a small actions sheet (#21).
 - Profile state and the rule for who sees numbers: coach, or `show_macros` (#22).
 - Numbers hidden unless allowed, in the diary, details and search cards (#23).
+- Edit an entry: amount and meal, from a row tap or the entry sheet. The day
+  cannot be changed (#24).
 
 ## Next, in this order
 
 1. **Custom foods.** Create a food by hand, and fill in name-only placeholders
    later. Many everyday foods are not in Open Food Facts, so today she cannot log
    them at all.
-2. **Edit an entry.** Amount, meal or day. The `log_entries` column grant already
-   allows it; today the only fixes are delete and add again.
-3. **Hand it to her.**
-4. **Barcode scan.** First update while she uses it. Needs the camera permission
+2. **Hand it to her.**
+3. **Barcode scan.** First update while she uses it. Needs the camera permission
    and a native module, so a dev build rebuild.
-5. **Coach view of her logs.** Not designed yet. Open questions: a separate
+4. **Coach view of her logs.** Not designed yet. Open questions: a separate
    screen, or switching the diary to her; read-only, or able to plan for her (the
    database already allows it); which totals and micronutrients to show, including
    "N items have no data" when `entries_missing_data > 0`; where the week overview
    lives.
-6. **Week overview in Settings**, from `daily_totals`, shown only when numbers
+5. **Week overview in Settings**, from `daily_totals`, shown only when numbers
    are visible. Plus the rest of Settings: display name, sign out, coach link line.
 
 ## Known gaps
@@ -45,7 +45,8 @@ Raised in review or noticed along the way, and not done yet. Each has the reason
   constraint `(barcode is null) = (source = 'custom')`, then run
   `npm run generate:types`. Do this before public sign-ups open.
 - **Status update checks only the row id** (#20): there is no move-entry feature
-  and only two accounts. Revisit if entries can move between days.
+  and only two accounts. Still true after editing an entry (amount and meal
+  only). Revisit if entries can move between days.
 - **Destination day not shown on food-details** (#20): the entry only goes to the
   signed-in user's own diary after a tap.
 - **Implicit "today" on food-details** (#20): kept on purpose; an entry belongs to
@@ -63,6 +64,7 @@ Raised in review or noticed along the way, and not done yet. Each has the reason
 
 - Frequently logged foods (better than recents).
 - Swipe between days, calendar or month picker, copy to another day.
+- Move an entry to another day (needs the expected-day check from the known gap above, and a rule for its status).
 - Goals (needs a migration), planned-day totals.
 - Week overview details: more weeks, tap a day for sugars, fibre, salt and
   vitamins (labelled partial).

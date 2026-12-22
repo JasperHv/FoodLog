@@ -56,6 +56,8 @@
         "serving": "portie ({{amount}} {{unit}})"
       },
       "eatenFor": "Gegeten bij",
+      "entryGone": "Dit item bestaat niet meer.",
+      "entryLoadError": "Kon dit item niet laden. Probeer het opnieuw.",
       "error": "Kon product niet laden. Probeer het opnieuw.",
       "macros": {
         "calories": "Calorieën",
@@ -90,6 +92,9 @@
         "zinc": "Zink"
       },
       "nutrientsTitle": "Voedingswaarden",
+      "saveButton": "Wijzigingen opslaan",
+      "saveError": "Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
+      "saved": "{{name}} bijgewerkt",
       "unit": "Eenheid"
     },
     "empty": "Je hebt nog geen eten gelogd voor deze dag",
@@ -98,6 +103,9 @@
       "delete": "Verwijderen",
       "deleted": "{{name}} verwijderd",
       "eaten": "Gegeten",
+      "edit": "Bewerken",
+      "editEntry": "{{name}} bewerken",
+      "editHint": "Opent de hoeveelheid en maaltijd",
       "kcal": "{{kcal}} kcal",
       "planned": "Gepland"
     },

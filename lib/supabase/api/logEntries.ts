@@ -1,7 +1,7 @@
 import { supabase } from "@lib/supabase/client"
 import type { TablesInsert } from "@lib/supabase/database.types"
 import { EntryNotFoundError } from "@lib/supabase/errors"
-import type { DayEntry, EntryStatus } from "./types"
+import type { DayEntry, EntryPatch, EntryStatus, EntryWithFood } from "./types"
 
 type LogEntryInput = Omit<TablesInsert<"log_entries">, "created_by">
 
@@ -91,5 +91,54 @@ export async function deleteLogEntry(id: string): Promise<void> {
   if (error) throw error
   if (data.length === 0) {
     throw new EntryNotFoundError(id, "deleted")
+  }
+}
+
+/**
+ * Gets one entry together with its food, for the edit screen: the food's serving
+ * size and nutrition per 100 are needed to show the amount and the numbers.
+ * Row level security hides entries you may not see, so "hidden" and "gone" look the same.
+ * @param id The ID of the entry.
+ * @returns The entry and its food, or null if there is no such entry.
+ * @throws The Supabase error if the query fails.
+ */
+export async function getEntryWithFood(
+  id: string,
+): Promise<EntryWithFood | null> {
+  const { data, error } = await supabase
+    .from("log_entries")
+    .select("*, foods(*)")
+    .eq("id", id)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  const { foods: food, ...entry } = data
+  return { entry, food }
+}
+
+/**
+ * Changes the amount and/or the meal slot of one entry. Only the fields in
+ * `patch` are sent; the status and `eaten_at` are never touched, so this cannot
+ * undo a status change that is still saving.
+ *
+ * Like the other writes, an update that matches no row is not an error, so the
+ * updated rows are read back: no row means the entry is gone or not yours to
+ * edit, and that is thrown.
+ * @param id The ID of the entry.
+ * @param patch The changed fields.
+ * @throws The Supabase error if the update fails, or an `EntryNotFoundError` if no entry was updated.
+ */
+export async function updateLogEntry(
+  id: string,
+  patch: EntryPatch,
+): Promise<void> {
+  const { data, error } = await supabase
+    .from("log_entries")
+    .update(patch)
+    .eq("id", id)
+    .select("id")
+  if (error) throw error
+  if (data.length === 0) {
+    throw new EntryNotFoundError(id, "updated")
   }
 }

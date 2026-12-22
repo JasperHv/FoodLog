@@ -15,6 +15,8 @@ type DiaryEntryRowProps = {
   pending?: boolean
   /** Called when the status icon is pressed, to open the entry's actions. */
   onPressActions: (entry: DayEntry) => void
+  /** Called when the food and amount are pressed, to edit the entry. */
+  onPressEntry: (entry: DayEntry) => void
 }
 
 /**
@@ -25,12 +27,14 @@ type DiaryEntryRowProps = {
  * @param props.showMacros False hides the calories (required, no default).
  * @param props.pending Whether a save is running for this entry.
  * @param props.onPressActions Called when the status icon is pressed.
+ * @param props.onPressEntry Called when the food and amount are pressed (not while saving).
  */
 export function DiaryEntryRow({
   entry,
   showMacros,
   pending = false,
   onPressActions,
+  onPressEntry,
 }: DiaryEntryRowProps) {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
@@ -44,7 +48,19 @@ export function DiaryEntryRow({
 
   return (
     <View style={[styles.row, { opacity: eaten ? 1 : PLANNED_OPACITY }]}>
-      <View style={styles.info}>
+      <Pressable
+        accessibilityHint={t("diary.entry.editHint")}
+        accessibilityLabel={t("diary.entry.editEntry", {
+          name: entry.food_name ?? "",
+        })}
+        accessibilityRole="button"
+        accessibilityState={{ busy: pending }}
+        // The label replaces the child texts, so the brand and amount are the value.
+        accessibilityValue={{ text: detail }}
+        disabled={pending}
+        onPress={() => onPressEntry(entry)}
+        style={styles.info}
+      >
         <Text
           numberOfLines={1}
           style={[styles.name, { color: theme.colors.textPrimary }]}
@@ -59,7 +75,7 @@ export function DiaryEntryRow({
             {detail}
           </Text>
         ) : null}
-      </View>
+      </Pressable>
       {showMacros ? (
         <Text style={[styles.kcal, { color: theme.colors.textSecondary }]}>
           {entry.kcal == null

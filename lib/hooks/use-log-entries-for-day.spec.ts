@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
 import { useSession } from "@lib/auth/SessionProvider"
+import { notifyEntryChanged } from "@lib/diary/entry-changes/entry-changes"
 import {
   deleteLogEntry,
   getEntriesForDay,
@@ -82,6 +83,19 @@ describe("useLogEntriesForDay: loading", () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false))
     expect(mockGet).toHaveBeenCalledWith("user-1", DAY)
     expect(ids(result.current.entries)).toEqual(["a", "b"])
+  })
+
+  it("reloads when an entry is saved on another screen", async () => {
+    mockGet.mockResolvedValue([entry("a")])
+    const { result } = await renderDay()
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    mockGet.mockResolvedValue([entry("a"), entry("b")])
+    await act(async () => {
+      notifyEntryChanged()
+    })
+
+    await waitFor(() => expect(ids(result.current.entries)).toEqual(["a", "b"]))
   })
 
   it("waits for the session before it stops loading", async () => {
