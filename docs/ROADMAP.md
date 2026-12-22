@@ -16,7 +16,8 @@ and decisions are in [PLAN.md](PLAN.md). Update this file when a PR lands.
 - Edit an entry: amount and meal, from a row tap or the entry sheet. The day
   cannot be changed (#24).
 - Custom foods: create one by hand from search, even with just a name, find it
-  again in search, and edit it later (creator or coach) (#25).
+  again in search, and edit it later (creator or coach), from the food's details
+  or from a diary entry (#25).
 
 ## Next, in this order
 
