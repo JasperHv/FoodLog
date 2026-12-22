@@ -1,3 +1,4 @@
+import { notifyEntryChanged } from "@lib/diary/entry-changes/entry-changes"
 import { buildEntryPatch } from "@lib/diary/entry-edit/entry-edit"
 import { updateLogEntry, type EditableEntryFields } from "@lib/supabase/api"
 import { EntryNotFoundError } from "@lib/supabase/errors"
@@ -49,6 +50,8 @@ export function useUpdateEntry(
     setSaveError(null)
     try {
       await updateLogEntry(id, patch)
+      // Even if this screen is gone: the diary may have loaded the old values.
+      notifyEntryChanged()
       return true
     } catch (error) {
       setSaveError(error instanceof EntryNotFoundError ? "notFound" : "failed")

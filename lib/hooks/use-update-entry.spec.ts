@@ -6,6 +6,7 @@ import {
   it,
   jest,
 } from "@jest/globals"
+import { notifyEntryChanged } from "@lib/diary/entry-changes/entry-changes"
 import { updateLogEntry } from "@lib/supabase/api"
 import { EntryNotFoundError } from "@lib/supabase/errors"
 import { act, renderHook } from "@testing-library/react-native"
@@ -13,6 +14,9 @@ import { ERROR_VISIBLE_MS, useUpdateEntry } from "./use-update-entry"
 
 // The real api module pulls in the Supabase client and reads env vars at import time.
 jest.mock("@lib/supabase/api", () => ({ updateLogEntry: jest.fn() }))
+jest.mock("@lib/diary/entry-changes/entry-changes", () => ({
+  notifyEntryChanged: jest.fn(),
+}))
 
 const mockUpdate = jest.mocked(updateLogEntry)
 
@@ -65,6 +69,7 @@ describe("useUpdateEntry", () => {
     })
 
     expect(saved).toBe(true)
+    expect(notifyEntryChanged).toHaveBeenCalledTimes(1)
     expect(mockUpdate).toHaveBeenCalledWith("entry-1", {
       amount: 80,
       meal_slot: "dinner",
@@ -111,6 +116,7 @@ describe("useUpdateEntry", () => {
     })
 
     expect(saved).toBe(false)
+    expect(notifyEntryChanged).not.toHaveBeenCalled()
     expect(result.current.saveError).toBe("failed")
     expect(result.current.isSaving).toBe(false)
   })
