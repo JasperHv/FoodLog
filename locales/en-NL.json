@@ -61,6 +61,7 @@
       "too_long": "This is too long."
     },
     "fewerNutrients": "Fewer nutrients",
+    "label": "Custom food",
     "main": {
       "carbs": "Carbs (g)",
       "fat": "Fat (g)",

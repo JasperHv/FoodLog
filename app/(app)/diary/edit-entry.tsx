@@ -1,11 +1,13 @@
 import { FoodDetailsContent } from "@components/food/FoodDetailsContent"
 import { StatusScreen } from "@components/food/StatusScreen"
 import { Button } from "@components/ui/buttons/Button"
+import { useSession } from "@lib/auth/SessionProvider"
+import { canEditCustomFood } from "@lib/food/custom-food/can-edit-custom-food"
 import { useProfile } from "@lib/profile/ProfileProvider"
 import { getEntryWithFood, type EntryWithFood } from "@lib/supabase/api"
 import { useTheme } from "@lib/theme"
-import { useLocalSearchParams } from "expo-router"
-import { useEffect, useState } from "react"
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ActivityIndicator, Text } from "react-native"
 
@@ -28,7 +30,9 @@ function EditEntryLoader({ id }: { id: string | undefined }) {
   const theme = useTheme()
   // False until the profile has loaded, so numbers never flash for someone who
   // may not see them.
-  const { showMacros } = useProfile()
+  const { showMacros, isCoach } = useProfile()
+  const { session } = useSession()
+  const { push } = useRouter()
   const [state, setState] = useState<State>({ status: "loading" })
   // Bumped by the retry button to run the effect (and so the load) again.
   const [reloadKey, setReloadKey] = useState(0)
@@ -47,12 +51,25 @@ function EditEntryLoader({ id }: { id: string | undefined }) {
       })
       .catch(() => {
         if (cancelled) return
-        setState({ status: "error" })
+        // A failed reload after editing the food keeps what is on screen.
+        setState((current) =>
+          current.status === "ready" ? current : { status: "error" },
+        )
       })
     return () => {
       cancelled = true
     }
   }, [id, reloadKey])
+
+  // Coming back from editing the food: load it again, without the spinner, so the
+  // unsaved amount and meal stay. The first focus is the initial load above.
+  const hasBeenFocused = useRef(false)
+  useFocusEffect(
+    useCallback(() => {
+      if (hasBeenFocused.current) setReloadKey((key) => key + 1)
+      hasBeenFocused.current = true
+    }, []),
+  )
 
   const retry = () => {
     setState({ status: "loading" })
@@ -89,6 +106,12 @@ function EditEntryLoader({ id }: { id: string | undefined }) {
   }
 
   const { entry, food } = state.entryWithFood
+  const canEdit = canEditCustomFood({
+    food,
+    userId: session?.user.id,
+    isCoach,
+  })
+
   return (
     <FoodDetailsContent
       date={entry.entry_date}
@@ -98,6 +121,15 @@ function EditEntryLoader({ id }: { id: string | undefined }) {
         meal_slot: entry.meal_slot,
       }}
       food={food}
+      onEditFood={
+        canEdit
+          ? () =>
+              push({
+                pathname: "/(app)/diary/custom-food",
+                params: { foodId: food.id },
+              })
+          : undefined
+      }
       showMacros={showMacros}
     />
   )

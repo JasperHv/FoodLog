@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next"
 import {
   AccessibilityInfo,
   Keyboard,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -57,7 +58,7 @@ const NO_NUTRITION: PortionNutrition = {
  * @param props.food The loaded food, saved in our database or fresh from Open Food Facts.
  * @param props.date The diary day the food is added to, `YYYY-MM-DD`.
  * @param props.initialMealSlot The meal to preselect; defaults to the meal that fits the time of day.
- * @param props.onEditFood Opens the food for editing; the Edit button shows only when given.
+ * @param props.onEditFood Opens the food for editing; "Edit food" shows next to the "Custom food" label only when given.
  * @param props.editEntry Set to edit an existing diary entry instead of adding the food: the entry's id and
  *   stored amount and meal. The screen then starts from those values and saves the changes to that entry.
  * @param props.showMacros Whether the user may see numbers (required, no default); false hides the calories, macros and nutrition facts.
@@ -153,6 +154,13 @@ export function FoodDetailsContent({
     setUnit(nextUnit)
   }
 
+  // Editing the food can change or remove its serving size, which would silently
+  // change a quantity picked in servings. So leave in g or ml.
+  const handleEditFood = () => {
+    if (unit !== getFoodUnit(food)) handleUnitChange(getFoodUnit(food))
+    onEditFood?.()
+  }
+
   const handleAddToDiary = async () => {
     if (!amountResult.valid) return
     const added = await add({
@@ -183,17 +191,7 @@ export function FoodDetailsContent({
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.topBar}>
-        <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
-        {onEditFood ? (
-          <Button
-            accessibilityLabel={t("customFood.editFood")}
-            icon="pencil"
-            onPress={onEditFood}
-            type="ghost"
-          />
-        ) : null}
-      </View>
+      <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -207,6 +205,32 @@ export function FoodDetailsContent({
             <Text style={[styles.brand, { color: theme.colors.textSecondary }]}>
               {food.brand}
             </Text>
+          ) : null}
+          {food.source === "custom" ? (
+            <View style={styles.source}>
+              <Text
+                style={[styles.sourceText, { color: theme.colors.textSecondary }]}
+              >
+                {t("customFood.label")}
+                {onEditFood ? " ·" : ""}
+              </Text>
+              {onEditFood ? (
+                <Pressable
+                  accessibilityRole="button"
+                  hitSlop={12}
+                  onPress={handleEditFood}
+                  style={({ pressed }) => ({
+                    opacity: pressed ? theme.states.pressed : 1,
+                  })}
+                >
+                  <Text
+                    style={[styles.editFood, { color: theme.colors.accent }]}
+                  >
+                    {t("customFood.editFood")}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
           ) : null}
         </View>
         {showMacros ? <MacroSummary nutrition={nutrition} /> : null}
@@ -274,11 +298,13 @@ export function FoodDetailsContent({
 
 const styles = StyleSheet.create({
   container: { flex: 1, paddingHorizontal: 16 },
-  topBar: { flexDirection: "row", justifyContent: "space-between" },
   content: { gap: 16, paddingBottom: 16, paddingTop: 8 },
   header: { alignItems: "center", gap: 2, paddingVertical: 8 },
   name: { fontSize: 26, fontWeight: "800", textAlign: "center" },
   brand: { fontSize: 16, textAlign: "center" },
+  source: { flexDirection: "row", gap: 4, paddingTop: 4 },
+  sourceText: { fontSize: 14 },
+  editFood: { fontSize: 14, fontWeight: "600" },
   button: { marginBottom: 8, marginTop: 8 },
   error: { fontSize: 14, textAlign: "center" },
 })
