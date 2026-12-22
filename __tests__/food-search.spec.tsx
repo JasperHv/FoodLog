@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals"
+import { useCustomFoods } from "@lib/hooks/use-custom-foods"
 import { useRecentFoods } from "@lib/hooks/use-recent-foods"
 import {
   InvalidSearchQueryError,
@@ -17,6 +18,7 @@ import {
 import FoodSearchScreen from "../app/(app)/diary/food-search"
 
 jest.mock("@lib/hooks/use-recent-foods", () => ({ useRecentFoods: jest.fn() }))
+jest.mock("@lib/hooks/use-custom-foods", () => ({ useCustomFoods: jest.fn() }))
 // The real provider pulls in the Supabase client, which needs native storage.
 jest.mock("@lib/profile/ProfileProvider", () => ({ useProfile: jest.fn() }))
 jest.mock("@lib/open-food-facts/api", () => ({
@@ -27,6 +29,33 @@ jest.mock("@lib/open-food-facts/api", () => ({
 jest.mock("@lib/open-food-facts/api/mapper/search", () => ({
   searchHitToFood: (hit: unknown) => hit,
 }))
+const mockNavigate = jest.fn()
+let mockParams: Record<string, string> = {}
+// Virtual stub too: the row only needs its label and its press.
+jest.mock(
+  "@components/food/CreateCustomFoodRow",
+  () => {
+    const { Pressable, Text } = require("react-native")
+    return {
+      CreateCustomFoodRow: ({
+        label,
+        onPress,
+      }: {
+        label: string
+        onPress: () => void
+      }) => (
+        <Pressable onPress={onPress}>
+          <Text>{label}</Text>
+        </Pressable>
+      ),
+    }
+  },
+  { virtual: true },
+)
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ navigate: mockNavigate }),
+  useLocalSearchParams: () => mockParams,
+}))
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
@@ -34,19 +63,21 @@ jest.mock("react-i18next", () => ({
 jest.mock(
   "@components/food/FoodSearchCard",
   () => {
-    const { Text } = require("react-native")
+    const { Pressable, Text } = require("react-native")
     return {
       FoodSearchCard: ({
         food,
         showMacros,
+        onPress,
       }: {
         food: { name: string }
         showMacros: boolean
+        onPress: (food: { name: string }) => void
       }) => (
-        <>
+        <Pressable onPress={() => onPress(food)}>
           <Text>{food.name}</Text>
           <Text testID="show-macros">{String(showMacros)}</Text>
-        </>
+        </Pressable>
       ),
     }
   },
@@ -54,6 +85,7 @@ jest.mock(
 )
 
 const mockUseRecent = jest.mocked(useRecentFoods)
+const mockUseCustom = jest.mocked(useCustomFoods)
 const mockUseProfile = jest.mocked(useProfile)
 const mockSearch = jest.mocked(searchProducts)
 
@@ -92,12 +124,14 @@ const listed = () =>
 
 beforeEach(() => {
   jest.resetAllMocks()
+  mockParams = {}
   mockUseRecent.mockReturnValue({
     foods: [food("Recent Nutella", "111"), food("Recent Pasteli", "222")],
     isLoading: false,
     error: null,
   })
   mockUseProfile.mockReturnValue({ showMacros: true } as never)
+  mockUseCustom.mockReturnValue({ foods: [], isLoading: false, error: null })
 })
 
 describe("FoodSearchScreen macros", () => {
@@ -299,5 +333,135 @@ describe("FoodSearchScreen messages", () => {
       expect(listed()).toEqual(["Recent Pasteli", "Found Pastel"]),
     )
     expect(screen.queryByText("diary.search.error")).toBeNull()
+  })
+})
+
+describe("FoodSearchScreen opening a food", () => {
+  const custom = { id: "custom-1", name: "Recent Homemade", barcode: null } as Food
+
+  it("opens a food with a barcode by its code", async () => {
+    await render(<FoodSearchScreen />)
+
+    await fireEvent.press(screen.getByText("Recent Nutella"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: "/(app)/diary/food-details",
+      params: { code: "111" },
+    })
+  })
+
+  it("opens a custom food, which has no barcode, by its id", async () => {
+    mockUseRecent.mockReturnValue({
+      foods: [custom],
+      isLoading: false,
+      error: null,
+    })
+    await render(<FoodSearchScreen />)
+
+    await fireEvent.press(screen.getByText("Recent Homemade"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: "/(app)/diary/food-details",
+      params: { foodId: "custom-1" },
+    })
+  })
+
+  it("keeps the day and the meal the diary asked for", async () => {
+    mockParams = { date: "2026-12-21", mealSlot: "lunch" }
+    await render(<FoodSearchScreen />)
+
+    await fireEvent.press(screen.getByText("Recent Pasteli"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: "/(app)/diary/food-details",
+      params: { code: "222", date: "2026-12-21", mealSlot: "lunch" },
+    })
+  })
+})
+
+describe("FoodSearchScreen create row", () => {
+  it("offers to create a custom food, also before anything is typed", async () => {
+    await render(<FoodSearchScreen />)
+
+    expect(screen.getByText("customFood.create")).toBeTruthy()
+  })
+
+  it("names the typed text in the row", async () => {
+    await render(<FoodSearchScreen />)
+
+    await type("  pastel ")
+
+    expect(screen.getByText("customFood.createNamed")).toBeTruthy()
+    expect(screen.queryByText("customFood.create")).toBeNull()
+  })
+
+  it("opens the form with the typed name and the day and meal", async () => {
+    mockParams = { date: "2026-12-21", mealSlot: "lunch" }
+    await render(<FoodSearchScreen />)
+    await type("  pastel ")
+
+    await fireEvent.press(screen.getByText("customFood.createNamed"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: "/(app)/diary/custom-food",
+      params: { name: "pastel", date: "2026-12-21", mealSlot: "lunch" },
+    })
+  })
+
+  it("opens the form without a name when nothing is typed", async () => {
+    await render(<FoodSearchScreen />)
+
+    await fireEvent.press(screen.getByText("customFood.create"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: "/(app)/diary/custom-food",
+      params: {},
+    })
+  })
+})
+
+describe("FoodSearchScreen custom foods", () => {
+  const customFoods = [
+    { id: "c1", name: "Recent Homemade soup", brand: null, barcode: null },
+    { id: "c2", name: "Found Homemade bread", brand: null, barcode: null },
+  ] as Food[]
+
+  beforeEach(() => {
+    mockUseCustom.mockReturnValue({
+      foods: customFoods,
+      isLoading: false,
+      error: null,
+    })
+  })
+
+  it("does not list the custom foods before anything is typed", async () => {
+    await render(<FoodSearchScreen />)
+
+    expect(listed()).toEqual(["Recent Nutella", "Recent Pasteli"])
+  })
+
+  it("lists the custom foods that match the text, after the recents, without searching", async () => {
+    await render(<FoodSearchScreen />)
+
+    await type("homemade")
+
+    expect(listed()).toEqual(["Recent Homemade soup", "Found Homemade bread"])
+    expect(mockSearch).not.toHaveBeenCalled()
+  })
+
+  it("puts the custom foods between the recents and the search results", async () => {
+    mockSearch.mockResolvedValue(hits("Found Homemade jam"))
+    await render(<FoodSearchScreen />)
+
+    await type("homemade")
+    await submit()
+
+    await waitFor(() =>
+      expect(listed()).toEqual([
+        "Recent Homemade soup",
+        "Found Homemade bread",
+        "Found Homemade jam",
+      ]),
+    )
   })
 })

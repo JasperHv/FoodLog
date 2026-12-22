@@ -1,11 +1,13 @@
+import { needsNutrition } from "@lib/food/custom-food/needs-nutrition"
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { useTheme } from "@lib/theme"
+import { NeedsNutritionBadge } from "./NeedsNutritionBadge"
 import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 
 type FoodSearchCardProps = {
   food: FoodRowInput
-  /** False hides the calories and macros; name, brand and serving always show. */
+  /** False hides the calories, macros and the "needs nutrition" badge; name, brand and serving always show. */
   showMacros: boolean
   onPress: (food: FoodRowInput) => void
 }
@@ -76,6 +78,7 @@ export function FoodSearchCard({
               {food.brand}
             </Text>
           ) : null}
+          {showMacros && needsNutrition(food) ? <NeedsNutritionBadge /> : null}
         </View>
         {showMacros && food.kcal_per_100 != null ? (
           <View style={styles.energy}>
@@ -120,7 +123,7 @@ export function FoodSearchCard({
               numberOfLines={1}
               style={[styles.serving, { color: theme.colors.textSecondary }]}
             >
-              {showMacros ? "· " : ""}
+              {showMacros && hasMacros ? "· " : ""}
               {food.serving_label}
             </Text>
           ) : null}

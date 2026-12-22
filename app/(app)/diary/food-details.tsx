@@ -1,20 +1,27 @@
 import { FoodDetailsContent } from "@components/food/FoodDetailsContent"
 import { StatusScreen } from "@components/food/StatusScreen"
 import { Button } from "@components/ui/buttons/Button"
+import { useSession } from "@lib/auth/SessionProvider"
+import { canEditCustomFood } from "@lib/food/custom-food/can-edit-custom-food"
 import { toLocalDateString } from "@lib/date/local-date"
 import {
   parseDateParam,
   parseMealSlotParam,
 } from "@lib/diary/route-params/route-params"
+import {
+  parseFoodReference,
+  type FoodReference,
+} from "@lib/food/food-details-params/food-details-params"
 import type { MealSlot } from "@lib/food/meal-slots/meal-slots"
 import {
   findFood,
   type ResolvedFood,
 } from "@lib/food/resolve-food/resolve-food"
 import { useProfile } from "@lib/profile/ProfileProvider"
+import { getFoodById } from "@lib/supabase/api"
 import { useTheme } from "@lib/theme"
-import { useLocalSearchParams } from "expo-router"
-import { useEffect, useState } from "react"
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ActivityIndicator, Text } from "react-native"
 
@@ -26,7 +33,8 @@ type State =
 
 export default function FoodDetailScreen() {
   const params = useLocalSearchParams<{
-    code: string
+    code?: string
+    foodId?: string
     date?: string
     mealSlot?: string
   }>()
@@ -35,24 +43,33 @@ export default function FoodDetailScreen() {
   const date = parseDateParam(params.date) ?? toLocalDateString(new Date())
   const mealSlot = parseMealSlotParam(params.mealSlot)
 
-  // The key remounts the loader when the code changes (for example a link to
+  // A food comes by its product code (Open Food Facts, or a saved copy of it) or,
+  // for a custom food that has no barcode, by its id.
+  const foodReference = parseFoodReference({
+    foodId: params.foodId,
+    code: params.code,
+  })
+
+  // The key remounts the loader when the food changes (for example a link to
   // another food), so the previous food and its Add button never stay on screen.
   return (
     <FoodDetailLoader
-      code={params.code}
       date={date}
-      key={params.code}
+      foodReference={foodReference}
+      key={
+        foodReference ? `${foodReference.kind}:${foodReference.value}` : "none"
+      }
       mealSlot={mealSlot}
     />
   )
 }
 
 function FoodDetailLoader({
-  code,
+  foodReference,
   date,
   mealSlot,
 }: {
-  code: string | undefined
+  foodReference: FoodReference | undefined
   date: string
   mealSlot: MealSlot | undefined
 }) {
@@ -60,37 +77,59 @@ function FoodDetailLoader({
   const theme = useTheme()
   // False until the profile has loaded, so numbers never flash for someone who
   // may not see them.
-  const { showMacros } = useProfile()
+  const { showMacros, isCoach } = useProfile()
+  const { session } = useSession()
+  const { push } = useRouter()
   const [state, setState] = useState<State>({ status: "loading" })
   // Bumped by the retry button to run the effect (and so findFood) again.
   const [reloadKey, setReloadKey] = useState(0)
 
+  const referenceKind = foodReference?.kind
+  const referenceValue = foodReference?.value
+
   useEffect(() => {
-    if (!code) return
+    if (!referenceKind || !referenceValue) return
 
     let cancelled = false
 
-    findFood(code)
+    const load =
+      referenceKind === "id"
+        ? getFoodById(referenceValue)
+        : findFood(referenceValue)
+    load
       .then((food) => {
         if (cancelled) return
         setState(food ? { status: "ready", food } : { status: "notFound" })
       })
       .catch(() => {
         if (cancelled) return
-        setState({ status: "error" })
+        // A failed reload after an edit keeps the food that is on screen.
+        setState((current) =>
+          current.status === "ready" ? current : { status: "error" },
+        )
       })
 
     return () => {
       cancelled = true
     }
-  }, [code, reloadKey])
+  }, [referenceKind, referenceValue, reloadKey])
+
+  // Coming back from editing: load the food again, without the spinner. The first
+  // focus is the initial load, which the effect above already does.
+  const hasBeenFocused = useRef(false)
+  useFocusEffect(
+    useCallback(() => {
+      if (hasBeenFocused.current) setReloadKey((key) => key + 1)
+      hasBeenFocused.current = true
+    }, []),
+  )
 
   const retry = () => {
     setState({ status: "loading" })
     setReloadKey((key) => key + 1)
   }
 
-  if (!code || state.status === "notFound") {
+  if (!foodReference || state.status === "notFound") {
     return (
       <StatusScreen>
         <Text style={{ color: theme.colors.textPrimary }}>
@@ -119,10 +158,25 @@ function FoodDetailLoader({
     )
   }
 
+  // Only a saved food has a creator; a fresh Open Food Facts product does not.
+  const saved = "created_by" in state.food ? state.food : undefined
+  const canEdit =
+    saved !== undefined &&
+    canEditCustomFood({ food: saved, userId: session?.user.id, isCoach })
+
   return (
     <FoodDetailsContent
       date={date}
       food={state.food}
+      onEditFood={
+        saved && canEdit
+          ? () =>
+              push({
+                pathname: "/(app)/diary/custom-food",
+                params: { foodId: saved.id },
+              })
+          : undefined
+      }
       initialMealSlot={mealSlot}
       showMacros={showMacros}
     />

@@ -10,7 +10,7 @@ import {
 } from "@lib/food/nutrition/nutrition"
 import {
   convertAmountForUnit,
-  getDefaultAmount,
+  getDefaultPortion,
   getFoodUnit,
   parseAmount,
   toStoredAmount,
@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next"
 import {
   AccessibilityInfo,
   Keyboard,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -57,6 +58,7 @@ const NO_NUTRITION: PortionNutrition = {
  * @param props.food The loaded food, saved in our database or fresh from Open Food Facts.
  * @param props.date The diary day the food is added to, `YYYY-MM-DD`.
  * @param props.initialMealSlot The meal to preselect; defaults to the meal that fits the time of day.
+ * @param props.onEditFood Opens the food for editing; "Edit food" shows next to the "Custom food" label only when given.
  * @param props.editEntry Set to edit an existing diary entry instead of adding the food: the entry's id and
  *   stored amount and meal. The screen then starts from those values and saves the changes to that entry.
  * @param props.showMacros Whether the user may see numbers (required, no default); false hides the calories, macros and nutrition facts.
@@ -67,12 +69,14 @@ export function FoodDetailsContent({
   initialMealSlot,
   editEntry,
   showMacros,
+  onEditFood,
 }: {
   food: ResolvedFood
   date: string
   initialMealSlot?: MealSlot
   editEntry?: { id: string } & EditableEntryFields
   showMacros: boolean
+  onEditFood?: () => void
 }) {
   const { t } = useTranslation()
   const theme = useTheme()
@@ -83,10 +87,15 @@ export function FoodDetailsContent({
     () =>
       editEntry?.meal_slot ?? initialMealSlot ?? getDefaultMealSlot(new Date()),
   )
-  const [amount, setAmount] = useState(() =>
-    String(editEntry?.amount ?? getDefaultAmount(food)),
+  // An entry stores its amount in g or ml, so editing one starts in the food's
+  // own unit. Only a new entry gets the default portion (maybe "1 serving").
+  const [initial] = useState(() =>
+    editEntry
+      ? { amount: editEntry.amount, unit: getFoodUnit(food) }
+      : getDefaultPortion(food),
   )
-  const [unit, setUnit] = useState<PortionUnit>(() => getFoodUnit(food))
+  const [amount, setAmount] = useState(() => String(initial.amount))
+  const [unit, setUnit] = useState<PortionUnit>(initial.unit)
 
   // The exact amount (in g or ml) while the field shows a rounded conversion of
   // it. Set by a unit change, cleared as soon as the user types.
@@ -145,6 +154,13 @@ export function FoodDetailsContent({
     setUnit(nextUnit)
   }
 
+  // Editing the food can change or remove its serving size, which would silently
+  // change a quantity picked in servings. So leave in g or ml.
+  const handleEditFood = () => {
+    if (unit !== getFoodUnit(food)) handleUnitChange(getFoodUnit(food))
+    onEditFood?.()
+  }
+
   const handleAddToDiary = async () => {
     if (!amountResult.valid) return
     const added = await add({
@@ -189,6 +205,32 @@ export function FoodDetailsContent({
             <Text style={[styles.brand, { color: theme.colors.textSecondary }]}>
               {food.brand}
             </Text>
+          ) : null}
+          {food.source === "custom" ? (
+            <View style={styles.source}>
+              <Text
+                style={[styles.sourceText, { color: theme.colors.textSecondary }]}
+              >
+                {t("customFood.label")}
+                {onEditFood ? " ·" : ""}
+              </Text>
+              {onEditFood ? (
+                <Pressable
+                  accessibilityRole="button"
+                  hitSlop={12}
+                  onPress={handleEditFood}
+                  style={({ pressed }) => ({
+                    opacity: pressed ? theme.states.pressed : 1,
+                  })}
+                >
+                  <Text
+                    style={[styles.editFood, { color: theme.colors.accent }]}
+                  >
+                    {t("customFood.editFood")}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
           ) : null}
         </View>
         {showMacros ? <MacroSummary nutrition={nutrition} /> : null}
@@ -260,6 +302,9 @@ const styles = StyleSheet.create({
   header: { alignItems: "center", gap: 2, paddingVertical: 8 },
   name: { fontSize: 26, fontWeight: "800", textAlign: "center" },
   brand: { fontSize: 16, textAlign: "center" },
+  source: { flexDirection: "row", gap: 4, paddingTop: 4 },
+  sourceText: { fontSize: 14 },
+  editFood: { fontSize: 14, fontWeight: "600" },
   button: { marginBottom: 8, marginTop: 8 },
   error: { fontSize: 14, textAlign: "center" },
 })

@@ -59,6 +59,29 @@ export function getDefaultAmount(food: FoodPortion): number {
   return hasServing(food) ? (food.serving_amount as number) : DEFAULT_AMOUNT
 }
 
+/** What the amount field and the unit dropdown start with. */
+export type DefaultPortion = { amount: number; unit: PortionUnit }
+
+/**
+ * Gets what the details screen starts with.
+ * - A custom food with a serving size starts at one serving: the serving size
+ *   was typed on purpose ("1 slice = 25 g"), so "1 serving" is what is wanted.
+ * - Any other food with a serving size starts at that size in the food's own
+ *   unit. Open Food Facts serving sizes are less reliable (odd portions), so the
+ *   number is shown as it is.
+ * - A food without a serving size starts at 100 of the food's own unit.
+ * @param food The food's source, unit and serving info.
+ * @returns The amount and the unit to start with.
+ */
+export function getDefaultPortion(
+  food: FoodPortion & { source?: Enums<"food_source"> },
+): DefaultPortion {
+  if (food.source === "custom" && hasServing(food)) {
+    return { amount: 1, unit: "serving" }
+  }
+  return { amount: getDefaultAmount(food), unit: getFoodUnit(food) }
+}
+
 /**
  * Turns the text in the amount field into a number. Accepts a comma as the
  * decimal separator ("1,5"). Does not validate: pass the result to

@@ -15,21 +15,21 @@ and decisions are in [PLAN.md](PLAN.md). Update this file when a PR lands.
 - Numbers hidden unless allowed, in the diary, details and search cards (#23).
 - Edit an entry: amount and meal, from a row tap or the entry sheet. The day
   cannot be changed (#24).
+- Custom foods: create one by hand from search, even with just a name, find it
+  again in search, and edit it later (creator or coach), from the food's details
+  or from a diary entry (#25).
 
 ## Next, in this order
 
-1. **Custom foods.** Create a food by hand, and fill in name-only placeholders
-   later. Many everyday foods are not in Open Food Facts, so today she cannot log
-   them at all.
-2. **Hand it to her.**
-3. **Barcode scan.** First update while she uses it. Needs the camera permission
+1. **Hand it to her.**
+2. **Barcode scan.** First update while she uses it. Needs the camera permission
    and a native module, so a dev build rebuild.
-4. **Coach view of her logs.** Not designed yet. Open questions: a separate
+3. **Coach view of her logs.** Not designed yet. Open questions: a separate
    screen, or switching the diary to her; read-only, or able to plan for her (the
    database already allows it); which totals and micronutrients to show, including
    "N items have no data" when `entries_missing_data > 0`; where the week overview
    lives.
-5. **Week overview in Settings**, from `daily_totals`, shown only when numbers
+4. **Week overview in Settings**, from `daily_totals`, shown only when numbers
    are visible. Plus the rest of Settings: display name, sign out, coach link line.
 
 ## Known gaps
@@ -58,6 +58,17 @@ Raised in review or noticed along the way, and not done yet. Each has the reason
   or delete her entries is part of the coach view design.
 - **Coach numbers appear a moment after the diary opens** (#23): the profile
   loads first; accepted for now.
+- **Custom food search** (#25): all custom foods (at most 500) load once and are
+  filtered on the phone. Search on the server if the catalogue grows.
+- **Coach sees "Edit food" on any custom food** (#25): it should show for the
+  coach's clients only. Do this with the coaching logic. The database already
+  refuses other saves.
+- **Failed custom food load is silent** (#25): like recents (see "Messages").
+- **Two people editing one food** (#25): the last save wins.
+- **Retry after a lost connection can create a food twice** (#25): needs a way to
+  recognise a repeated save.
+- **Edit screen has no component test** (#25): its rules and save hook are tested.
+- **Deleting a custom food** (#25): not possible in the app; see "Food archive".
 - **Messages**: a "couldn't load recents" message and an empty-history hint.
 
 ## Later (v2)

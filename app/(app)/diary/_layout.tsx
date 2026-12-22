@@ -32,6 +32,23 @@ export default function DiaryLayout() {
         }}
       />
       <Stack.Screen
+        name="custom-food"
+        options={{
+          headerShown: true,
+          headerTransparent: false, // same as food-search: opaque on iOS 26
+          presentation: "modal",
+          title: t("customFood.title"),
+          headerLeft: () => (
+            <Button
+              accessibilityLabel={t("common.back")}
+              icon="xmark"
+              onPress={back}
+              type="ghost"
+            />
+          ),
+        }}
+      />
+      <Stack.Screen
         name="food-details"
         options={{
           headerShown: false,

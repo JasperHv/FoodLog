@@ -1,7 +1,7 @@
 type Searchable = { name: string; brand?: string | null }
 
 /** Lower case, no accents, single spaces: "Crème  Brûlée" becomes "creme brulee". */
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")

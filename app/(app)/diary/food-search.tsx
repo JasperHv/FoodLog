@@ -1,4 +1,7 @@
+import { CreateCustomFoodRow } from "@components/food/CreateCustomFoodRow"
 import { FoodSearchCard } from "@components/food/FoodSearchCard"
+import { toFoodDetailsParams } from "@lib/food/food-details-params/food-details-params"
+import { addMatchingCustomFoods } from "@lib/food/recent-foods/helpers/add-matching-custom-foods"
 import { filterFoodsByText } from "@lib/food/recent-foods/helpers/filter-foods-by-text"
 import { mergeRecentsWithResults } from "@lib/food/recent-foods/helpers/merge-recents-with-results"
 import {
@@ -6,6 +9,7 @@ import {
   searchProducts,
 } from "@lib/open-food-facts/api"
 import { searchHitToFood } from "@lib/open-food-facts/api/mapper/search"
+import { useCustomFoods } from "@lib/hooks/use-custom-foods"
 import { useRecentFoods } from "@lib/hooks/use-recent-foods"
 import { useProfile } from "@lib/profile/ProfileProvider"
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
@@ -43,16 +47,20 @@ export default function FoodSearchScreen() {
   const [query, setQuery] = useState("")
   const [state, setState] = useState<State>({ status: "idle" })
   const { foods: recentFoods, isLoading: isLoadingRecents } = useRecentFoods()
+  // Every custom food (the catalogue is shared), so a food that was made but not
+  // logged yet, or made by the coach, can be found. Loaded once, filtered locally.
+  const { foods: customFoods } = useCustomFoods()
   // False until the profile has loaded, so numbers never flash for someone who
   // may not see them.
   const { showMacros } = useProfile()
   // The recents narrowed down by what is typed. Local only: Open Food Facts is
   // searched on submit, never while typing.
   const matchingRecents = filterFoodsByText(recentFoods, query)
-  // One list: the matching recents first, then the Open Food Facts results once
-  // a search has been submitted (without the foods that are already a recent).
+  // One list: the matching recents first, then the custom foods that match the
+  // typed text, then the Open Food Facts results once a search has been
+  // submitted (without the foods that are already in the list).
   const items = mergeRecentsWithResults(
-    matchingRecents,
+    addMatchingCustomFoods(matchingRecents, customFoods, query),
     state.status === "done" ? state.results : [],
   )
   // Counts submitted searches; only the latest one may update the screen.
@@ -102,16 +110,31 @@ export default function FoodSearchScreen() {
   }
 
   const handlePress = (food: FoodRowInput) => {
-    if (!food.barcode) return
+    // By barcode, or for a custom food (no barcode) by its id.
+    const target = toFoodDetailsParams(food)
+    if (!target) return
     navigate({
       pathname: "/(app)/diary/food-details",
       params: {
-        code: food.barcode,
+        ...target,
         ...(date && { date }),
         ...(mealSlot && { mealSlot }),
       },
     })
   }
+
+  // The way out when nothing matches: make the food by hand, with the typed text
+  // as its name. Always shown, because "no good match" cannot be told from a
+  // search that returns something unrelated.
+  const handleCreate = () =>
+    navigate({
+      pathname: "/(app)/diary/custom-food",
+      params: {
+        ...(query.trim() && { name: query.trim() }),
+        ...(date && { date }),
+        ...(mealSlot && { mealSlot }),
+      },
+    })
 
   // Below the list: a spinner, the error, or a message when the list is empty.
   // An error shows even above recents, so a failed search is never silent.
@@ -155,6 +178,15 @@ export default function FoodSearchScreen() {
           },
         ]}
         value={query}
+      />
+
+      <CreateCustomFoodRow
+        label={
+          query.trim()
+            ? t("customFood.createNamed", { name: query.trim() })
+            : t("customFood.create")
+        }
+        onPress={handleCreate}
       />
 
       <FlatList
