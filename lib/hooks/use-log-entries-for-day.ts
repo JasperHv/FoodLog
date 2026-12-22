@@ -1,4 +1,5 @@
 import { useSession } from "@lib/auth/SessionProvider"
+import { subscribeToEntryChanges } from "@lib/diary/entry-changes/entry-changes"
 import {
   initialLogEntriesState,
   logEntriesReducer,
@@ -24,6 +25,8 @@ const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)))
  * toggle and delete. What changes when is decided by `logEntriesReducer`; this hook loads
  * and saves.
  *
+ * - Also reloads when an entry is saved on the edit screen, which can be after
+ *   the diary got focus back.
  * - Loads when the screen is focused and when `date` changes. A refetch keeps
  *   the entries on screen: `isLoading` is true only until the first load of a day.
  * - Only the latest request may update state, so a quick day switch never shows
@@ -75,6 +78,8 @@ export function useLogEntriesForDay(date: string) {
   useEffect(() => {
     fetchDayRef.current = fetchDay
   }, [fetchDay])
+
+  useEffect(() => subscribeToEntryChanges(() => fetchDayRef.current()), [])
 
   useFocusEffect(
     useCallback(() => {

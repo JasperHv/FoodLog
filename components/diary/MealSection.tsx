@@ -15,6 +15,7 @@ type MealSectionProps = {
   pendingIds: ReadonlySet<string>
   onAdd: (slot: MealSlot) => void
   onPressActions: (entry: DayEntry) => void
+  onPressEntry: (entry: DayEntry) => void
 }
 
 /**
@@ -24,6 +25,7 @@ type MealSectionProps = {
  * @param props.showMacros Whether the user may see numbers; passed on to each row.
  * @param props.onAdd Called with the meal slot when "+" is tapped.
  * @param props.onPressActions Called when an entry's status icon is pressed.
+ * @param props.onPressEntry Called when an entry's food and amount are pressed.
  */
 export function MealSection({
   group,
@@ -31,6 +33,7 @@ export function MealSection({
   pendingIds,
   onAdd,
   onPressActions,
+  onPressEntry,
 }: MealSectionProps) {
   const { t } = useTranslation()
   const theme = useTheme()
@@ -72,6 +75,7 @@ export function MealSection({
           entry={entry}
           key={entry.id ?? `${group.slot}-${index}`}
           onPressActions={onPressActions}
+          onPressEntry={onPressEntry}
           pending={entry.id != null && pendingIds.has(entry.id)}
           showMacros={showMacros}
         />

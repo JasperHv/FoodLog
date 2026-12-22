@@ -8,6 +8,7 @@ import { canToggleStatus } from "@lib/diary/entry-status/entry-status"
 import { groupByMeal } from "@lib/diary/meal-groups/meal-groups"
 import { useLogEntriesForDay } from "@lib/hooks/use-log-entries-for-day"
 import { useSelectedDate } from "@lib/hooks/use-selected-date"
+import type { DayEntry } from "@lib/supabase/api/types"
 import { useProfile } from "@lib/profile/ProfileProvider"
 import { useTheme } from "@lib/theme"
 import type { MealSlot } from "@lib/food/meal-slots/meal-slots"
@@ -62,6 +63,12 @@ export default function DiaryScreen() {
       params: { date: selectedDate, ...(mealSlot && { mealSlot }) },
     })
 
+  // Opens the edit screen for one entry.
+  const editEntry = (entry: DayEntry) => {
+    if (!entry.id) return
+    navigate({ pathname: "/(app)/diary/edit-entry", params: { id: entry.id } })
+  }
+
   return (
     <View
       style={[
@@ -108,6 +115,7 @@ export default function DiaryScreen() {
               key={group.slot}
               onAdd={addFood}
               onPressActions={(entry) => setSheetEntryId(entry.id)}
+              onPressEntry={editEntry}
               pendingIds={pendingIds}
               showMacros={showMacros}
             />
@@ -122,6 +130,7 @@ export default function DiaryScreen() {
         canToggle={canToggleStatus(selectedDate, today)}
         entry={sheetEntry}
         onClose={() => setSheetEntryId(null)}
+        onEdit={editEntry}
         onDelete={(entry) => {
           // The row disappears under a screen reader's focus, so say how it ended.
           void deleteEntry(entry).then((outcome) => {

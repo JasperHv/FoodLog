@@ -19,11 +19,20 @@ import {
 } from "@lib/food/portion/portion"
 import { type ResolvedFood } from "@lib/food/resolve-food/resolve-food"
 import { useAddFoodToDiary } from "@lib/hooks/use-add-food-to-diary"
+import { useUpdateEntry } from "@lib/hooks/use-update-entry"
+import type { EditableEntryFields } from "@lib/supabase/api"
 import { useTheme } from "@lib/theme"
 import { useRouter } from "expo-router"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { ScrollView, StyleSheet, Text, View } from "react-native"
+import {
+  AccessibilityInfo,
+  Keyboard,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { MacroSummary } from "./MacroSummary"
 import { MealSlotInput } from "./MealSlotInput"
@@ -49,18 +58,22 @@ const NO_NUTRITION: PortionNutrition = {
  * @param props.date The diary day the food is added to, `YYYY-MM-DD`.
  * @param props.initialMealSlot The meal to preselect; defaults to the meal that fits the time of day.
  * @param props.onEditFood Opens the food for editing; the Edit button shows only when given.
+ * @param props.editEntry Set to edit an existing diary entry instead of adding the food: the entry's id and
+ *   stored amount and meal. The screen then starts from those values and saves the changes to that entry.
  * @param props.showMacros Whether the user may see numbers (required, no default); false hides the calories, macros and nutrition facts.
  */
 export function FoodDetailsContent({
   food,
   date,
   initialMealSlot,
+  editEntry,
   showMacros,
   onEditFood,
 }: {
   food: ResolvedFood
   date: string
   initialMealSlot?: MealSlot
+  editEntry?: { id: string } & EditableEntryFields
   showMacros: boolean
   onEditFood?: () => void
 }) {
@@ -70,15 +83,18 @@ export function FoodDetailsContent({
   const { add, isSaving, addError } = useAddFoodToDiary()
 
   const [mealSlot, setMealSlot] = useState<MealSlot>(
-    () => initialMealSlot ?? getDefaultMealSlot(new Date()),
+    () =>
+      editEntry?.meal_slot ?? initialMealSlot ?? getDefaultMealSlot(new Date()),
   )
-  // One serving for a custom food with a serving size, otherwise see getDefaultPortion.
-  const [amount, setAmount] = useState(() =>
-    String(getDefaultPortion(food).amount),
+  // An entry stores its amount in g or ml, so editing one starts in the food's
+  // own unit. Only a new entry gets the default portion (maybe "1 serving").
+  const [initial] = useState(() =>
+    editEntry
+      ? { amount: editEntry.amount, unit: getFoodUnit(food) }
+      : getDefaultPortion(food),
   )
-  const [unit, setUnit] = useState<PortionUnit>(
-    () => getDefaultPortion(food).unit,
-  )
+  const [amount, setAmount] = useState(() => String(initial.amount))
+  const [unit, setUnit] = useState<PortionUnit>(initial.unit)
 
   // The exact amount (in g or ml) while the field shows a rounded conversion of
   // it. Set by a unit change, cleared as soon as the user types.
@@ -87,6 +103,34 @@ export function FoodDetailsContent({
   const parsed = parseAmount(amount)
   const baseAmount = exactBase ?? toStoredAmount(parsed, unit, food) // 2 servings of 30 g gives 60
   const amountResult = validateAmount(baseAmount) // { valid: true, amount } or { valid: false, reason }
+
+  // Hooks cannot be conditional, so this also runs when adding. There the stored
+  // fields are the draft itself, so nothing ever counts as changed and it is not used.
+  const draft = { amount: baseAmount, meal_slot: mealSlot }
+  const update = useUpdateEntry(editEntry?.id ?? "", editEntry ?? draft, draft)
+  const entryGone = editEntry != null && update.saveError === "notFound"
+  const saveErrorMessage =
+    update.saveError === "notFound"
+      ? t("diary.details.entryGone")
+      : update.saveError === "failed"
+        ? t("diary.details.saveError")
+        : null
+  // The message appears under the focused button, so say it for a screen reader.
+  useEffect(() => {
+    if (saveErrorMessage) {
+      AccessibilityInfo.announceForAccessibility(saveErrorMessage)
+    }
+  }, [saveErrorMessage])
+
+  // Back and swipe-down still work while saving, so a save can end after this
+  // screen is gone. Dismissing then would close whatever screen is open by now.
+  const isMounted = useRef(true)
+  useEffect(() => {
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
+    }
+  }, [])
 
   const handleAmountChange = (text: string) => {
     setExactBase(null)
@@ -120,6 +164,19 @@ export function FoodDetailsContent({
     if (added) dismissTo("/(app)/diary")
   }
 
+  const handleSaveEntry = async () => {
+    // The request holds what was filled in now, and success closes the screen, so
+    // later typing would be lost. The form ignores touches while saving (below).
+    Keyboard.dismiss()
+    if (await update.save()) {
+      // The screen closes under the screen reader's focus, so say how it ended.
+      AccessibilityInfo.announceForAccessibility(
+        t("diary.details.saved", { name: food.name }),
+      )
+      if (isMounted.current) dismissTo("/(app)/diary")
+    }
+  }
+
   const nutrition = amountResult.valid
     ? scaleNutrition(food, amountResult.amount)
     : NO_NUTRITION // every field null
@@ -140,6 +197,7 @@ export function FoodDetailsContent({
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        pointerEvents={update.isSaving ? "none" : "auto"}
       >
         <View style={styles.header}>
           <Text style={[styles.name, { color: theme.colors.textPrimary }]}>
@@ -167,19 +225,49 @@ export function FoodDetailsContent({
           />
         ) : null}
       </ScrollView>
-      {addError ? (
-        <Text style={[styles.error, { color: theme.colors.textSecondary }]}>
-          {t("diary.details.addError")}
-        </Text>
-      ) : null}
-      <Button
-        onPress={handleAddToDiary}
-        status={isSaving ? "loading" : amountResult.valid ? "idle" : "disabled"}
-        style={styles.button}
-        variant="secondary"
-      >
-        {t("diary.details.addButton")}
-      </Button>
+      {editEntry ? (
+        <>
+          {saveErrorMessage ? (
+            <Text style={[styles.error, { color: theme.colors.textSecondary }]}>
+              {saveErrorMessage}
+            </Text>
+          ) : null}
+          <Button
+            onPress={
+              entryGone ? () => dismissTo("/(app)/diary") : handleSaveEntry
+            }
+            status={
+              update.isSaving
+                ? "loading"
+                : entryGone || update.canSave
+                  ? "idle"
+                  : "disabled"
+            }
+            style={styles.button}
+            variant="secondary"
+          >
+            {entryGone ? t("common.close") : t("diary.details.saveButton")}
+          </Button>
+        </>
+      ) : (
+        <>
+          {addError ? (
+            <Text style={[styles.error, { color: theme.colors.textSecondary }]}>
+              {t("diary.details.addError")}
+            </Text>
+          ) : null}
+          <Button
+            onPress={handleAddToDiary}
+            status={
+              isSaving ? "loading" : amountResult.valid ? "idle" : "disabled"
+            }
+            style={styles.button}
+            variant="secondary"
+          >
+            {t("diary.details.addButton")}
+          </Button>
+        </>
+      )}
     </SafeAreaView>
   )
 }
