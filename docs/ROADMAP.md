@@ -60,6 +60,13 @@ Raised in review or noticed along the way, and not done yet. Each has the reason
   loads first; accepted for now.
 - **Custom food search** (#25): all custom foods (at most 500) load once and are
   filtered on the phone. Search on the server if the catalogue grows.
+- **Coach sees "Edit food" on any custom food** (#25): it should show for the
+  coach's clients only. Do this with the coaching logic. The database already
+  refuses other saves.
+- **Failed custom food load is silent** (#25): like recents (see "Messages").
+- **Two people editing one food** (#25): the last save wins.
+- **Retry after a lost connection can create a food twice** (#25): needs a way to
+  recognise a repeated save.
 - **Edit screen has no component test** (#25): its rules and save hook are tested.
 - **Deleting a custom food** (#25): not possible in the app; see "Food archive".
 - **Messages**: a "couldn't load recents" message and an empty-history hint.
