@@ -16,6 +16,7 @@ import {
   parseMealSlotParam,
 } from "@lib/diary/route-params/route-params"
 import { useCustomFoods } from "@lib/hooks/use-custom-foods"
+import { useIsMounted } from "@lib/hooks/use-is-mounted"
 import { useSaveCustomFood } from "@lib/hooks/use-save-custom-food"
 import { parseFoodReference } from "@lib/food/food-details-params/food-details-params"
 import { useProfile } from "@lib/profile/ProfileProvider"
@@ -81,6 +82,7 @@ function CreateCustomFood() {
   const { session } = useSession()
   const { foods: customFoods, isLoading: isLoadingFoods } = useCustomFoods()
   const { saveCustomFood, isSaving, saveError } = useSaveCustomFood()
+  const isMounted = useIsMounted()
 
   const [values, setValues] = useState<CustomFoodFormValues>(() => ({
     ...EMPTY_FORM_VALUES,
@@ -110,7 +112,8 @@ function CreateCustomFood() {
 
   const createFoodAndOpenDetails = async (row: CustomFoodRow) => {
     const food = await saveCustomFood(row)
-    if (food) openFoodDetails(food.id)
+    // The form may have been closed meanwhile; the food is saved either way.
+    if (food && isMounted.current) openFoodDetails(food.id)
   }
 
   const handleSubmit = () => {

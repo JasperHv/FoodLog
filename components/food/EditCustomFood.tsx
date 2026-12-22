@@ -13,6 +13,7 @@ import {
   type FormErrors,
 } from "@lib/food/custom-food/parse-custom-food-form"
 import { useCustomFoods } from "@lib/hooks/use-custom-foods"
+import { useIsMounted } from "@lib/hooks/use-is-mounted"
 import { useUpdateCustomFood } from "@lib/hooks/use-update-custom-food"
 import { getFoodById, type Food } from "@lib/supabase/api"
 import { useTheme } from "@lib/theme"
@@ -125,6 +126,7 @@ function EditForm({ food, showMacros }: { food: Food; showMacros: boolean }) {
   const { back, canGoBack, replace } = useRouter()
   const { foods: customFoods, isLoading: isLoadingFoods } = useCustomFoods()
   const { updateFood, isSaving, updateError } = useUpdateCustomFood()
+  const isMounted = useIsMounted()
 
   const [values, setValues] = useState<CustomFoodFormValues>(() =>
     foodToFormValues(food),
@@ -140,6 +142,8 @@ function EditForm({ food, showMacros }: { food: Food; showMacros: boolean }) {
 
   const saveAndClose = async (row: CustomFoodRow) => {
     if (!(await updateFood(food.id, row))) return
+    // Closed meanwhile: the change is saved, but back() would close another screen.
+    if (!isMounted.current) return
     // Back to the details screen, which reloads the food. Opened directly (deep
     // link) there is nothing to go back to.
     if (canGoBack()) back()
