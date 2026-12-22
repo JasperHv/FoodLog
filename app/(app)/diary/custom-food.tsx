@@ -1,4 +1,6 @@
 import { CustomFoodForm } from "@components/food/CustomFoodForm"
+import { EditCustomFood } from "@components/food/EditCustomFood"
+import { StatusScreen } from "@components/food/StatusScreen"
 import { useSession } from "@lib/auth/SessionProvider"
 import { findDuplicate } from "@lib/food/custom-food/find-duplicate"
 import {
@@ -15,17 +17,53 @@ import {
 } from "@lib/diary/route-params/route-params"
 import { useCustomFoods } from "@lib/hooks/use-custom-foods"
 import { useSaveCustomFood } from "@lib/hooks/use-save-custom-food"
+import { parseFoodReference } from "@lib/food/food-details-params/food-details-params"
 import { useProfile } from "@lib/profile/ProfileProvider"
-import { useLocalSearchParams, useRouter } from "expo-router"
+import { Stack, useLocalSearchParams, useRouter } from "expo-router"
+import { useTheme } from "@lib/theme"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Alert } from "react-native"
+import { Alert, Text } from "react-native"
+
+/**
+ * Creates a custom food, or edits the one named by the `foodId` param.
+ */
+export default function CustomFoodScreen() {
+  const { t } = useTranslation()
+  const theme = useTheme()
+  const params = useLocalSearchParams<{ foodId?: string }>()
+  const { showMacros, isCoach, isLoading } = useProfile()
+
+  if (params.foodId === undefined) return <CreateCustomFood />
+
+  const reference = parseFoodReference({ foodId: params.foodId })
+  return (
+    <>
+      <Stack.Screen options={{ title: t("customFood.editTitle") }} />
+      {reference ? (
+        <EditCustomFood
+          foodId={reference.value}
+          isCoach={isCoach}
+          isProfileLoading={isLoading}
+          key={reference.value}
+          showMacros={showMacros}
+        />
+      ) : (
+        <StatusScreen>
+          <Text style={{ color: theme.colors.textPrimary }}>
+            {t("diary.details.notFound")}
+          </Text>
+        </StatusScreen>
+      )}
+    </>
+  )
+}
 
 /**
  * Creates a custom food and goes straight to its details screen, so it can be
  * added to the diary with the day and meal the user came from.
  */
-export default function CustomFoodScreen() {
+function CreateCustomFood() {
   const { t } = useTranslation()
   const { replace } = useRouter()
   const params = useLocalSearchParams<{

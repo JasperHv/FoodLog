@@ -29,6 +29,8 @@ type Props = {
   errors: FormErrors
   /** Whether the user may see numbers (required, no default); false hides every nutrition field. */
   showMacros: boolean
+  /** Editing an existing food: the unit is locked and the button says "Save changes". */
+  isEditing?: boolean
   isSaving: boolean
   /** True when the last save failed. */
   hasSaveError: boolean
@@ -38,13 +40,14 @@ type Props = {
 }
 
 /**
- * The create-a-custom-food form. Controlled: the screen holds the values and the
+ * The custom food form, for creating and editing. Controlled: the screen holds the values and the
  * errors, and checks them with `parseCustomFoodForm`. The name and the unit are
  * required; everything else is optional, so a name alone is enough.
  * Nutrition fields are only shown when `showMacros` is true.
  * @param props.values What the fields hold, as text.
  * @param props.errors The error per field from the last submit.
  * @param props.showMacros Whether the nutrition fields are shown (required, no default).
+ * @param props.isEditing Locks the unit: diary entries store their amount in it.
  * @param props.isSaving Shows a spinner on the button and blocks a second tap.
  * @param props.hasSaveError Shows the "couldn't save" message above the button.
  * @param props.onChange Called on every edit.
@@ -54,6 +57,7 @@ export function CustomFoodForm({
   values,
   errors,
   showMacros,
+  isEditing = false,
   isSaving,
   hasSaveError,
   onChange,
@@ -107,35 +111,45 @@ export function CustomFoodForm({
           <Text style={[styles.label, { color: theme.colors.textSecondary }]}>
             {t("customFood.unit")}
           </Text>
-          <View
-            style={[
-              styles.unit,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-              },
-            ]}
-          >
-            <Host
-              matchContents={{ vertical: true }}
-              seedColor={theme.colors.textPrimary}
-              style={styles.picker}
+          {isEditing ? (
+            <Text style={[styles.locked, { color: theme.colors.textPrimary }]}>
+              {unitLabel}
+              {" · "}
+              <Text style={{ color: theme.colors.textSecondary }}>
+                {t("customFood.unitLocked")}
+              </Text>
+            </Text>
+          ) : (
+            <View
+              style={[
+                styles.unit,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.border,
+                },
+              ]}
             >
-              <Picker
-                accessibilityLabel={t("customFood.unit")}
-                selectedValue={values.unit}
-                onValueChange={(unit: FoodUnit) => onChange({ ...values, unit })}
+              <Host
+                matchContents={{ vertical: true }}
+                seedColor={theme.colors.textPrimary}
+                style={styles.picker}
               >
-                {UNITS.map((unit) => (
-                  <Picker.Item
-                    key={unit}
-                    label={t(`diary.details.amountUnit.${unit}`)}
-                    value={unit}
-                  />
-                ))}
-              </Picker>
-            </Host>
-          </View>
+                <Picker
+                  accessibilityLabel={t("customFood.unit")}
+                  selectedValue={values.unit}
+                  onValueChange={(unit: FoodUnit) => onChange({ ...values, unit })}
+                >
+                  {UNITS.map((unit) => (
+                    <Picker.Item
+                      key={unit}
+                      label={t(`diary.details.amountUnit.${unit}`)}
+                      value={unit}
+                    />
+                  ))}
+                </Picker>
+              </Host>
+            </View>
+          )}
         </View>
 
         <TextInput
@@ -244,7 +258,7 @@ export function CustomFoodForm({
         style={styles.button}
         variant="secondary"
       >
-        {t("customFood.save")}
+        {isEditing ? t("customFood.saveChanges") : t("customFood.save")}
       </Button>
     </SafeAreaView>
   )
@@ -258,6 +272,7 @@ const styles = StyleSheet.create({
   hint: { fontSize: 14 },
   label: { fontSize: 13 },
   unitGroup: { gap: 4 },
+  locked: { fontSize: 16, paddingVertical: 8 },
   unit: {
     borderRadius: 12,
     borderWidth: 1,

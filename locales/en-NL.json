@@ -44,9 +44,13 @@
     "duplicate": {
       "createAnyway": "Create anyway",
       "message": "Use the one that is already there, or create another one?",
+      "messageEdit": "Another custom food has this name and brand. Save anyway?",
+      "saveAnyway": "Save anyway",
       "title": "{{name}} already exists",
       "useExisting": "Use existing"
     },
+    "editFood": "Edit food",
+    "editTitle": "Edit custom food",
     "errors": {
       "amount_required": "Add a serving size too.",
       "invalid_number": "Enter a number, like 12,5.",
@@ -70,15 +74,18 @@
     "moreNutrients": "More nutrients",
     "name": "Name",
     "needsNutrition": "Needs nutrition",
+    "notAllowed": "You can't edit this food.",
     "nutritionHelper": "Leave empty what you don't know.",
     "nutritionTitle": "Nutrition per 100 {{unit}}",
     "save": "Save and continue",
+    "saveChanges": "Save changes",
     "saveError": "Couldn't save this food. Check your connection and try again.",
     "servingAmount": "Serving size in {{unit}} (optional)",
     "servingLabel": "Serving name (optional)",
     "servingLabelHelper": "For example: 1 slice",
     "title": "New custom food",
-    "unit": "Unit"
+    "unit": "Unit",
+    "unitLocked": "The unit can't be changed."
   },
   "diary": {
     "addFood": "Add food",

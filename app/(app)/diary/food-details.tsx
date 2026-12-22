@@ -1,6 +1,8 @@
 import { FoodDetailsContent } from "@components/food/FoodDetailsContent"
 import { StatusScreen } from "@components/food/StatusScreen"
 import { Button } from "@components/ui/buttons/Button"
+import { useSession } from "@lib/auth/SessionProvider"
+import { canEditCustomFood } from "@lib/food/custom-food/can-edit-custom-food"
 import { toLocalDateString } from "@lib/date/local-date"
 import {
   parseDateParam,
@@ -18,8 +20,8 @@ import {
 import { useProfile } from "@lib/profile/ProfileProvider"
 import { getFoodById } from "@lib/supabase/api"
 import { useTheme } from "@lib/theme"
-import { useLocalSearchParams } from "expo-router"
-import { useEffect, useState } from "react"
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ActivityIndicator, Text } from "react-native"
 
@@ -75,7 +77,9 @@ function FoodDetailLoader({
   const theme = useTheme()
   // False until the profile has loaded, so numbers never flash for someone who
   // may not see them.
-  const { showMacros } = useProfile()
+  const { showMacros, isCoach } = useProfile()
+  const { session } = useSession()
+  const { push } = useRouter()
   const [state, setState] = useState<State>({ status: "loading" })
   // Bumped by the retry button to run the effect (and so findFood) again.
   const [reloadKey, setReloadKey] = useState(0)
@@ -99,13 +103,26 @@ function FoodDetailLoader({
       })
       .catch(() => {
         if (cancelled) return
-        setState({ status: "error" })
+        // A failed reload after an edit keeps the food that is on screen.
+        setState((current) =>
+          current.status === "ready" ? current : { status: "error" },
+        )
       })
 
     return () => {
       cancelled = true
     }
   }, [referenceKind, referenceValue, reloadKey])
+
+  // Coming back from editing: load the food again, without the spinner. The first
+  // focus is the initial load, which the effect above already does.
+  const hasBeenFocused = useRef(false)
+  useFocusEffect(
+    useCallback(() => {
+      if (hasBeenFocused.current) setReloadKey((key) => key + 1)
+      hasBeenFocused.current = true
+    }, []),
+  )
 
   const retry = () => {
     setState({ status: "loading" })
@@ -141,10 +158,27 @@ function FoodDetailLoader({
     )
   }
 
+  // Only a saved food has a creator; a fresh Open Food Facts product does not.
+  const saved = "created_by" in state.food ? state.food : undefined
+  const canEdit =
+    saved !== undefined &&
+    canEditCustomFood({ food: saved, userId: session?.user.id, isCoach })
+
   return (
     <FoodDetailsContent
       date={date}
       food={state.food}
+      // An edit can remove the serving size, so the amount and unit start over.
+      key={saved?.updated_at}
+      onEditFood={
+        saved && canEdit
+          ? () =>
+              push({
+                pathname: "/(app)/diary/custom-food",
+                params: { foodId: saved.id },
+              })
+          : undefined
+      }
       initialMealSlot={mealSlot}
       showMacros={showMacros}
     />

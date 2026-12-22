@@ -44,9 +44,13 @@
     "duplicate": {
       "createAnyway": "Toch maken",
       "message": "Gebruik het product dat er al is, of maak er nog een?",
+      "messageEdit": "Een ander eigen product heeft deze naam en dit merk. Toch opslaan?",
+      "saveAnyway": "Toch opslaan",
       "title": "{{name}} bestaat al",
       "useExisting": "Bestaand gebruiken"
     },
+    "editFood": "Product bewerken",
+    "editTitle": "Eigen product bewerken",
     "errors": {
       "amount_required": "Vul ook een portiegrootte in.",
       "invalid_number": "Vul een getal in, zoals 12,5.",
@@ -70,15 +74,18 @@
     "moreNutrients": "Meer voedingswaarden",
     "name": "Naam",
     "needsNutrition": "Voedingswaarden ontbreken",
+    "notAllowed": "Je kunt dit product niet bewerken.",
     "nutritionHelper": "Laat leeg wat je niet weet.",
     "nutritionTitle": "Voedingswaarden per 100 {{unit}}",
     "save": "Opslaan en doorgaan",
+    "saveChanges": "Wijzigingen opslaan",
     "saveError": "Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
     "servingAmount": "Portiegrootte in {{unit}} (optioneel)",
     "servingLabel": "Portienaam (optioneel)",
     "servingLabelHelper": "Bijvoorbeeld: 1 plak",
     "title": "Nieuw eigen product",
-    "unit": "Eenheid"
+    "unit": "Eenheid",
+    "unitLocked": "De eenheid kan niet worden gewijzigd."
   },
   "diary": {
     "addFood": "Eten toevoegen",

@@ -48,6 +48,7 @@ const NO_NUTRITION: PortionNutrition = {
  * @param props.food The loaded food, saved in our database or fresh from Open Food Facts.
  * @param props.date The diary day the food is added to, `YYYY-MM-DD`.
  * @param props.initialMealSlot The meal to preselect; defaults to the meal that fits the time of day.
+ * @param props.onEditFood Opens the food for editing; the Edit button shows only when given.
  * @param props.showMacros Whether the user may see numbers (required, no default); false hides the calories, macros and nutrition facts.
  */
 export function FoodDetailsContent({
@@ -55,11 +56,13 @@ export function FoodDetailsContent({
   date,
   initialMealSlot,
   showMacros,
+  onEditFood,
 }: {
   food: ResolvedFood
   date: string
   initialMealSlot?: MealSlot
   showMacros: boolean
+  onEditFood?: () => void
 }) {
   const { t } = useTranslation()
   const theme = useTheme()
@@ -123,7 +126,17 @@ export function FoodDetailsContent({
 
   return (
     <SafeAreaView style={styles.container}>
-      <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
+      <View style={styles.topBar}>
+        <BackButton icon="chevron.left" fallbackHref="/(app)/diary" />
+        {onEditFood ? (
+          <Button
+            accessibilityLabel={t("customFood.editFood")}
+            icon="pencil"
+            onPress={onEditFood}
+            type="ghost"
+          />
+        ) : null}
+      </View>
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -173,6 +186,7 @@ export function FoodDetailsContent({
 
 const styles = StyleSheet.create({
   container: { flex: 1, paddingHorizontal: 16 },
+  topBar: { flexDirection: "row", justifyContent: "space-between" },
   content: { gap: 16, paddingBottom: 16, paddingTop: 8 },
   header: { alignItems: "center", gap: 2, paddingVertical: 8 },
   name: { fontSize: 26, fontWeight: "800", textAlign: "center" },
