@@ -168,8 +168,6 @@ function FoodDetailLoader({
     <FoodDetailsContent
       date={date}
       food={state.food}
-      // An edit can remove the serving size, so the amount and unit start over.
-      key={saved?.updated_at}
       onEditFood={
         saved && canEdit
           ? () =>

@@ -73,6 +73,7 @@ describe("parseCustomFoodForm: text and serving", () => {
 describe("parseCustomFoodForm: nutrition", () => {
   it("leaves nutrition out of the row when numbers are hidden", () => {
     const result = parseCustomFoodForm(values(withMain({ kcal: "500" })), { showMacros: false })
+    expect(result.ok).toBe(true)
     expect(result.ok && "kcal_per_100" in result.row).toBe(false)
     expect(result.ok && "nutrients" in result.row).toBe(false)
   })
