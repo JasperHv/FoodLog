@@ -74,7 +74,7 @@
     "nutritionTitle": "Nutrition per 100 {{unit}}",
     "save": "Save and continue",
     "saveError": "Couldn't save this food. Check your connection and try again.",
-    "servingAmount": "Serving size (optional)",
+    "servingAmount": "Serving size in {{unit}} (optional)",
     "servingLabel": "Serving name (optional)",
     "servingLabelHelper": "For example: 1 slice",
     "title": "New custom food",

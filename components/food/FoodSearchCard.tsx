@@ -123,7 +123,7 @@ export function FoodSearchCard({
               numberOfLines={1}
               style={[styles.serving, { color: theme.colors.textSecondary }]}
             >
-              {showMacros ? "· " : ""}
+              {showMacros && hasMacros ? "· " : ""}
               {food.serving_label}
             </Text>
           ) : null}

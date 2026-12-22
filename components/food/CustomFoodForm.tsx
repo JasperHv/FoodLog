@@ -141,7 +141,7 @@ export function CustomFoodForm({
         <TextInput
           errorMessage={errorOf("servingAmount")}
           keyboardType="decimal-pad"
-          label={`${t("customFood.servingAmount")} (${unitLabel})`}
+          label={t("customFood.servingAmount", { unit: unitLabel })}
           onChangeText={(servingAmount) =>
             set({ servingAmount }, "servingAmount")
           }

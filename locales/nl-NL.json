@@ -74,7 +74,7 @@
     "nutritionTitle": "Voedingswaarden per 100 {{unit}}",
     "save": "Opslaan en doorgaan",
     "saveError": "Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
-    "servingAmount": "Portiegrootte (optioneel)",
+    "servingAmount": "Portiegrootte in {{unit}} (optioneel)",
     "servingLabel": "Portienaam (optioneel)",
     "servingLabelHelper": "Bijvoorbeeld: 1 plak",
     "title": "Nieuw eigen product",
