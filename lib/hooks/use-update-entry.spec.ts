@@ -1,8 +1,15 @@
-import { beforeEach, describe, expect, it, jest } from "@jest/globals"
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals"
 import { updateLogEntry } from "@lib/supabase/api"
 import { EntryNotFoundError } from "@lib/supabase/errors"
 import { act, renderHook } from "@testing-library/react-native"
-import { useUpdateEntry } from "./use-update-entry"
+import { ERROR_VISIBLE_MS, useUpdateEntry } from "./use-update-entry"
 
 // The real api module pulls in the Supabase client and reads env vars at import time.
 jest.mock("@lib/supabase/api", () => ({ updateLogEntry: jest.fn() }))
@@ -132,6 +139,50 @@ describe("useUpdateEntry", () => {
     })
 
     expect(result.current.saveError).toBeNull()
+  })
+
+  describe("how long an error stays", () => {
+    beforeEach(() => {
+      jest.useFakeTimers()
+    })
+    afterEach(() => {
+      jest.useRealTimers()
+    })
+
+    const failToSave = async (error: Error) => {
+      mockUpdate.mockRejectedValue(error)
+      const { result } = await setup()
+      await act(async () => {
+        await result.current.save()
+      })
+      return result
+    }
+
+    it("clears `failed` after a while", async () => {
+      const result = await failToSave(new Error("offline"))
+
+      await act(async () => {
+        jest.advanceTimersByTime(ERROR_VISIBLE_MS - 1)
+      })
+      expect(result.current.saveError).toBe("failed")
+
+      await act(async () => {
+        jest.advanceTimersByTime(1)
+      })
+      expect(result.current.saveError).toBeNull()
+    })
+
+    it("keeps `notFound`", async () => {
+      const result = await failToSave(
+        new EntryNotFoundError("entry-1", "updated"),
+      )
+
+      await act(async () => {
+        jest.advanceTimersByTime(ERROR_VISIBLE_MS * 2)
+      })
+
+      expect(result.current.saveError).toBe("notFound")
+    })
   })
 
   it("ignores a second save while one is running", async () => {
