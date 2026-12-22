@@ -60,6 +60,14 @@ describe("parseCustomFoodForm: text and serving", () => {
     const label = parseCustomFoodForm(values({ servingLabel: "1 slice" }), { showMacros: false })
     expect(label).toEqual({ ok: false, errors: { servingAmount: "amount_required" } })
   })
+
+  it("rejects a serving amount that would be stored as 0", () => {
+    const tiny = parseCustomFoodForm(values({ servingAmount: "0,001" }), { showMacros: false })
+    expect(tiny).toEqual({ ok: false, errors: { servingAmount: "not_positive" } })
+
+    const smallest = parseCustomFoodForm(values({ servingAmount: "0,005" }), { showMacros: false })
+    expect(smallest).toMatchObject({ ok: true, row: { serving_amount: 0.01 } })
+  })
 })
 
 describe("parseCustomFoodForm: nutrition", () => {

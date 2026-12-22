@@ -163,10 +163,11 @@ export function parseCustomFoodForm(
   let servingAmount: number | null = null
   if (!serving.ok) {
     errors.servingAmount = serving.error
-  } else if (serving.value === 0) {
-    errors.servingAmount = "not_positive" // the column requires > 0
+  } else if (serving.value !== null && roundTo(serving.value, 2) === 0) {
+    // The column stores two decimals and requires > 0, so 0.001 is 0 too.
+    errors.servingAmount = "not_positive"
   } else {
-    servingAmount = serving.value
+    servingAmount = serving.value === null ? null : roundTo(serving.value, 2)
     if (servingAmount === null && servingLabel !== null) {
       errors.servingAmount = "amount_required"
     }
@@ -176,7 +177,7 @@ export function parseCustomFoodForm(
     name: name ?? "",
     brand,
     unit: values.unit,
-    serving_amount: servingAmount === null ? null : roundTo(servingAmount, 2),
+    serving_amount: servingAmount,
     serving_label: servingLabel,
   }
 
