@@ -23,7 +23,7 @@ import { useUpdateEntry } from "@lib/hooks/use-update-entry"
 import type { EditableEntryFields } from "@lib/supabase/api"
 import { useTheme } from "@lib/theme"
 import { useRouter } from "expo-router"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   AccessibilityInfo,
@@ -113,6 +113,16 @@ export function FoodDetailsContent({
     }
   }, [saveErrorMessage])
 
+  // Back and swipe-down still work while saving, so a save can end after this
+  // screen is gone. Dismissing then would close whatever screen is open by now.
+  const isMounted = useRef(true)
+  useEffect(() => {
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
+    }
+  }, [])
+
   const handleAmountChange = (text: string) => {
     setExactBase(null)
     setAmount(text)
@@ -151,7 +161,7 @@ export function FoodDetailsContent({
       AccessibilityInfo.announceForAccessibility(
         t("diary.details.saved", { name: food.name }),
       )
-      dismissTo("/(app)/diary")
+      if (isMounted.current) dismissTo("/(app)/diary")
     }
   }
 
