@@ -27,6 +27,7 @@ import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   AccessibilityInfo,
+  Keyboard,
   ScrollView,
   StyleSheet,
   Text,
@@ -156,6 +157,9 @@ export function FoodDetailsContent({
   }
 
   const handleSaveEntry = async () => {
+    // The request holds what was filled in now, and success closes the screen, so
+    // later typing would be lost. The form ignores touches while saving (below).
+    Keyboard.dismiss()
     if (await update.save()) {
       // The screen closes under the screen reader's focus, so say how it ended.
       AccessibilityInfo.announceForAccessibility(
@@ -175,6 +179,7 @@ export function FoodDetailsContent({
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        pointerEvents={update.isSaving ? "none" : "auto"}
       >
         <View style={styles.header}>
           <Text style={[styles.name, { color: theme.colors.textPrimary }]}>
