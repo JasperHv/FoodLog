@@ -79,7 +79,7 @@ function CreateCustomFood() {
   // someone who may not see numbers.
   const { showMacros } = useProfile()
   const { session } = useSession()
-  const { foods: customFoods } = useCustomFoods()
+  const { foods: customFoods, isLoading: isLoadingFoods } = useCustomFoods()
   const { saveCustomFood, isSaving, saveError } = useSaveCustomFood()
 
   const [values, setValues] = useState<CustomFoodFormValues>(() => ({
@@ -149,7 +149,9 @@ function CreateCustomFood() {
     <CustomFoodForm
       errors={errors}
       hasSaveError={saveError !== null}
-      isSaving={isSaving}
+      // Also busy until the existing foods are in: without them there is no
+      // duplicate warning. A failed load does not block saving.
+      isSaving={isSaving || isLoadingFoods}
       onChange={handleChange}
       onSubmit={handleSubmit}
       showMacros={showMacros}

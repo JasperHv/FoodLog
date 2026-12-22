@@ -48,7 +48,7 @@ type Props = {
  * @param props.errors The error per field from the last submit.
  * @param props.showMacros Whether the nutrition fields are shown (required, no default).
  * @param props.isEditing Locks the unit: diary entries store their amount in it.
- * @param props.isSaving Shows a spinner on the button and blocks a second tap.
+ * @param props.isSaving Shows a spinner on the button and blocks a tap: while saving, or while the screen is not ready to save.
  * @param props.hasSaveError Shows the "couldn't save" message above the button.
  * @param props.onChange Called on every edit.
  * @param props.onSubmit Called when the button is pressed.

@@ -123,7 +123,7 @@ export function EditCustomFood({
 function EditForm({ food, showMacros }: { food: Food; showMacros: boolean }) {
   const { t } = useTranslation()
   const { back, canGoBack, replace } = useRouter()
-  const { foods: customFoods } = useCustomFoods()
+  const { foods: customFoods, isLoading: isLoadingFoods } = useCustomFoods()
   const { updateFood, isSaving, updateError } = useUpdateCustomFood()
 
   const [values, setValues] = useState<CustomFoodFormValues>(() =>
@@ -184,7 +184,8 @@ function EditForm({ food, showMacros }: { food: Food; showMacros: boolean }) {
       errors={errors}
       hasSaveError={updateError !== null}
       isEditing
-      isSaving={isSaving}
+      // Also busy until the existing foods are in, for the duplicate warning.
+      isSaving={isSaving || isLoadingFoods}
       onChange={handleChange}
       onSubmit={handleSubmit}
       showMacros={showMacros}
