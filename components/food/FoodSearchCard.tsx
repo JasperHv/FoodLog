@@ -1,4 +1,4 @@
-import { isPlaceholder } from "@lib/food/custom-food/is-placeholder"
+import { needsNutrition } from "@lib/food/custom-food/needs-nutrition"
 import type { FoodRowInput } from "@lib/open-food-facts/api/mapper/shared"
 import { useTheme } from "@lib/theme"
 import { NeedsNutritionBadge } from "./NeedsNutritionBadge"
@@ -78,7 +78,7 @@ export function FoodSearchCard({
               {food.brand}
             </Text>
           ) : null}
-          {showMacros && isPlaceholder(food) ? <NeedsNutritionBadge /> : null}
+          {showMacros && needsNutrition(food) ? <NeedsNutritionBadge /> : null}
         </View>
         {showMacros && food.kcal_per_100 != null ? (
           <View style={styles.energy}>

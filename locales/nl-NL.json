@@ -35,6 +35,7 @@
     "retry": "Opnieuw proberen"
   },
   "customFood": {
+    "addLaterHint": "Je kunt de voedingswaarden later toevoegen.",
     "brand": "Merk (optioneel)",
     "cancel": "Annuleren",
     "create": "Eigen product maken",
@@ -71,7 +72,6 @@
     "needsNutrition": "Voedingswaarden ontbreken",
     "nutritionHelper": "Laat leeg wat je niet weet.",
     "nutritionTitle": "Voedingswaarden per 100 {{unit}}",
-    "placeholderHint": "Je kunt de voedingswaarden later toevoegen.",
     "save": "Opslaan en doorgaan",
     "saveError": "Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
     "servingAmount": "Portiegrootte (optioneel)",

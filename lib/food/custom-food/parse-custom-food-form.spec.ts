@@ -16,7 +16,7 @@ const withMain = (main: Partial<CustomFoodFormValues["main"]>) => ({
 })
 
 describe("parseCustomFoodForm: text and serving", () => {
-  it("accepts a name alone: a placeholder", () => {
+  it("accepts a name alone, without nutrition", () => {
     const result = parseCustomFoodForm(values(), { showMacros: false })
     expect(result).toEqual({
       ok: true,

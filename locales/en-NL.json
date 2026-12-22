@@ -35,6 +35,7 @@
     "retry": "Try again"
   },
   "customFood": {
+    "addLaterHint": "You can add the nutrition later.",
     "brand": "Brand (optional)",
     "cancel": "Cancel",
     "create": "Create a custom food",
@@ -71,7 +72,6 @@
     "needsNutrition": "Needs nutrition",
     "nutritionHelper": "Leave empty what you don't know.",
     "nutritionTitle": "Nutrition per 100 {{unit}}",
-    "placeholderHint": "You can add the nutrition later.",
     "save": "Save and continue",
     "saveError": "Couldn't save this food. Check your connection and try again.",
     "servingAmount": "Serving size (optional)",

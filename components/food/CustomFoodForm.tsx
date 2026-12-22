@@ -40,7 +40,7 @@ type Props = {
 /**
  * The create-a-custom-food form. Controlled: the screen holds the values and the
  * errors, and checks them with `parseCustomFoodForm`. The name and the unit are
- * required; everything else is optional, so a name alone makes a placeholder.
+ * required; everything else is optional, so a name alone is enough.
  * Nutrition fields are only shown when `showMacros` is true.
  * @param props.values What the fields hold, as text.
  * @param props.errors The error per field from the last submit.
@@ -228,7 +228,7 @@ export function CustomFoodForm({
           </View>
         ) : (
           <Text style={[styles.hint, { color: theme.colors.textSecondary }]}>
-            {t("customFood.placeholderHint")}
+            {t("customFood.addLaterHint")}
           </Text>
         )}
       </ScrollView>
