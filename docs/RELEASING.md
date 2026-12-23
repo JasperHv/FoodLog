@@ -28,8 +28,9 @@ It follows the commit prefixes, which land on `main` through squash-merged PR ti
 | `feat!: ...` or a `BREAKING CHANGE:` footer | major (1.2.0 to 2.0.0) |
 | `docs`, `chore`, `ci`, `test`, `style`, `build` | no release on their own |
 
-There are no tags yet, so the **first** release is **v1.0.0**, whatever the commits say. The
-version in `app.json` stays `0.0.1` until then.
+The first release was **v1.0.0**: with no tag yet, semantic-release starts there whatever the
+commits say. The version it picks is the highest bump since the last tag, so several merged
+PRs give one release.
 
 ## Trying it first
 
@@ -57,6 +58,51 @@ GitHub App pushes it, and that App is allowed to bypass the rule.
    `EXPO_TOKEN`.
 7. The `production` environment variables must already exist on Expo (`eas env:list
    --environment production`). They do if you published by hand before.
+
+## The Expo organization and her phone
+
+The Expo project belongs to the organization **`foodlog-jasperhv`**, not to a personal
+account. Expo Go only opens published updates for a project that is owned by the account you
+are logged in with, or by an organization you are a member of. So she needs her own free Expo
+account, **and** that account has to be a member of the organization.
+
+One-time setup:
+
+1. **Create the organization** on expo.dev (the free plan is enough): account menu, create a
+   new organization, name `foodlog-jasperhv`.
+2. **Move the project** into it: project settings, "Transfer project" (Expo's docs put it
+   under the General or the Advanced tab). You need to be Owner of the account it leaves and
+   Owner or Admin of the one it goes to. A project can only be transferred a few times.
+3. **Set `"owner": "foodlog-jasperhv"` in `app.json`.** It has to match: with the old owner
+   `eas project:info` reports a mismatch and `eas update` is refused. The `projectId`
+   (`extra.eas.projectId`) does not change.
+4. **Invite her** under the organization's Members, as Member. She accepts the invitation
+   from her own account.
+5. **Her phone.** She logs in to Expo Go with her own account and opens the **branch link**
+   once:
+
+   ```text
+   exp://u.expo.dev/<projectId>/branch/<branchId>
+   ```
+
+   The `projectId` is in `app.json`. The `branchId` is the one of the branch `main`: the
+   Branches tab in the Expo dashboard, or `eas branch:list --json`. The link also works as a
+   QR code (any QR generator; the iPhone camera opens it in Expo Go). It follows the **latest**
+   update on `main`. Do not use the Preview QR on an update's page in the dashboard: that one
+   is pinned to that single update and never moves on.
+6. **`EXPO_TOKEN`** (step 6 above) has to belong to an account that is Owner or Member of the
+   organization.
+
+After that, FoodLog stays in her Expo Go list and every release arrives on its own. If she
+still sees the old version after a release, she closes FoodLog completely and opens it again.
+The Profile tab shows the version at the bottom, so she can tell which one she is on.
+
+**Expo Go and the SDK.** The App Store version of Expo Go supports one SDK at a time. It is
+SDK 58 now and moves to SDK 59 in early January 2027. FoodLog has to be upgraded to SDK 59 in
+the same week, and her automatic app updates should stay off until then; an SDK 58 FoodLog
+does not open in an SDK 59 Expo Go. Expo also calls Expo Go a playground that is not meant for
+distribution to end users, so this is a pragmatic route without a paid Apple account, not a
+store replacement.
 
 ## Good to know
 
