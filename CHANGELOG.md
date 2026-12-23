@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/JasperHv/FoodLog/compare/v1.0.0...v1.0.1) (2026-12-23)
+
+
+### 🐛 Bug Fixes
+
+* publish under the foodlog-jasperhv Expo organization ([aeba5b3](https://github.com/JasperHv/FoodLog/commit/aeba5b36a0730e7f4921c4b3c7007f965d23332a0601826119be62d65ffd8782))
+
 ## 1.0.0 (2026-12-23)
 
 
