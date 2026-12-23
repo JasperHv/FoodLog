@@ -193,7 +193,8 @@
   "profile": {
     "description": "Here you can edit your profile",
     "name": "{{name}}",
-    "title": "Profile"
+    "title": "Profile",
+    "version": "Version {{version}}"
   },
   "title": "FoodLog"
 }
