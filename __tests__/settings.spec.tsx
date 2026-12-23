@@ -16,6 +16,11 @@ jest.mock("react-i18next", () => ({
       options?.version ? `${key} ${options.version}` : key,
   }),
 }))
+// A colour the default text could never have, so the test proves the title
+// takes it from the theme.
+jest.mock("@lib/theme", () => ({
+  useTheme: () => ({ colors: { textPrimary: "#abcdef" } }),
+}))
 // The alias is not mapped in the jest config, so the button is a virtual stub.
 jest.mock(
   "@components/ui/buttons/Button",
@@ -33,5 +38,12 @@ describe("SettingsScreen", () => {
     await render(<SettingsScreen />)
 
     expect(screen.getByText("profile.version 1.2.3")).toBeTruthy()
+  })
+
+  // Without a colour the title is black, which is invisible in dark mode.
+  it("colours the title with the primary text colour of the theme", async () => {
+    await render(<SettingsScreen />)
+
+    expect(screen.getByText("profile.title")).toHaveStyle({ color: "#abcdef" })
   })
 })

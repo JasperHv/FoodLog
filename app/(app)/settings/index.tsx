@@ -1,5 +1,6 @@
 import { Button } from "@components/ui/buttons/Button"
 import { supabase } from "@lib/supabase/client"
+import { useTheme } from "@lib/theme"
 import Constants from "expo-constants"
 import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, Text } from "react-native"
@@ -11,6 +12,7 @@ const appVersion = Constants.expoConfig?.version ?? "unknown"
 
 export default function Home() {
   const { t } = useTranslation()
+  const theme = useTheme()
 
   async function handleSignOut() {
     try {
@@ -23,7 +25,9 @@ export default function Home() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>{t("profile.title")}</Text>
+      <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+        {t("profile.title")}
+      </Text>
       <Text style={styles.subtitle}>{t("profile.description")}</Text>
       <Button onPress={handleSignOut}>{t("auth.actions.logout")}</Button>
       {/* Last in the file: pinned to the bottom of the screen. NativeTabs draws
