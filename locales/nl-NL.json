@@ -193,7 +193,8 @@
   "profile": {
     "description": "Hier kun je je profiel bewerken",
     "name": "{{name}}",
-    "title": "Profiel"
+    "title": "Profiel",
+    "version": "Versie {{version}}"
   },
   "title": "FoodLog"
 }
