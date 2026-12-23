@@ -7,6 +7,10 @@ name: release
 #            the GitHub Release.
 #   publish: puts that version on Expo Update (branch main), where Expo Go picks it up.
 # Setup and how it works: docs/RELEASING.md.
+
+# The title in the Actions run list, so a dry run is recognisable at a glance.
+run-name: ${{ inputs.dry_run && 'release (dry run)' || 'release' }}
+
 on:
   workflow_dispatch:
     inputs:
