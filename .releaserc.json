@@ -6,6 +6,7 @@
       "@semantic-release/commit-analyzer",
       {
         "preset": "conventionalcommits",
+        "presetConfig": {},
         "releaseRules": [
           { "breaking": true, "release": "major" },
           { "type": "refactor", "release": "patch" }
