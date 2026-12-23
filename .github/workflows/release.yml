@@ -1,0 +1,133 @@
+name: release
+
+# Manual: Actions, release, "Run workflow", on main.
+#   release: semantic-release works out the next version from the conventional commits
+#            since the last tag, bumps package.json and app.json (appVersion), writes
+#            CHANGELOG.md, pushes a "chore(release)" commit and the tag, and creates
+#            the GitHub Release.
+#   publish: puts that version on Expo Update (branch main), where Expo Go picks it up.
+# Setup and how it works: docs/RELEASING.md.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run (work out the next version and notes, change and publish nothing)
+        type: boolean
+        required: false
+        default: false
+
+# Each job asks for what it needs; everything else stays off.
+permissions: {}
+
+# Two releases at once would race on the same tag and commit.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # The release commit goes to main, so only run from main.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      published: ${{ steps.release.outputs.new_release_published }}
+      version: ${{ steps.release.outputs.new_release_version }}
+
+    steps:
+      # main is protected (pull request required). The release commit is pushed by this
+      # GitHub App, which is on the ruleset's bypass list. See docs/RELEASING.md.
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Get GitHub App user ID
+        id: app-user
+        run: |
+          id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
+          [[ "$id" =~ ^[0-9]+$ ]]
+          echo "id=${id}" >> "$GITHUB_OUTPUT"
+        env:
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # semantic-release reads the whole history and the tags.
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: true
+
+      # The exec plugin runs script/app-version/set-app-version.cjs with this Node.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Release
+        id: release
+        uses: cycjimmy/semantic-release-action@v6
+        with:
+          dry_run: ${{ inputs.dry_run }}
+          extra_plugins: |
+            @semantic-release/changelog@6.0.3
+            @semantic-release/exec@6.0.3
+            conventional-changelog-conventionalcommits@7.0.2
+          # Same pin as frank-app: newer majors need newer plugins.
+          semantic_version: 19.0.5
+        env:
+          # semantic-release sets GIT_AUTHOR_*/GIT_COMMITTER_* itself, which overrides
+          # `git config`, so set them here. The noreply address needs the bot user ID,
+          # not the App ID.
+          GIT_AUTHOR_EMAIL: ${{ steps.app-user.outputs.id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com
+          GIT_AUTHOR_NAME: ${{ steps.app-token.outputs.app-slug }}[bot]
+          GIT_COMMITTER_EMAIL: ${{ steps.app-user.outputs.id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: ${{ steps.app-token.outputs.app-slug }}[bot]
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+
+  publish:
+    name: publish update
+    needs: release
+    if: ${{ !inputs.dry_run && needs.release.outputs.published == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      # The tag points at the release commit, so the update has the new version in app.json.
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: v${{ needs.release.outputs.version }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      # --environment production: the EXPO_PUBLIC_ variables come from Expo's servers
+      # (eas env:set), not from a .env file.
+      # EAS_NO_VCS: this repo (and GitHub's copy of it) uses SHA-256 git hashes, 64
+      # characters, and Expo Update rejects a commit hash longer than 40 ("Invalid
+      # gitCommitHash"). Without git integration it sends no hash. Remove it once Expo
+      # accepts SHA-256 hashes.
+      - name: Publish update
+        run: eas update --branch main --environment production --platform ios --message "v${VERSION}" --non-interactive
+        env:
+          EAS_NO_VCS: "1"
+          VERSION: ${{ needs.release.outputs.version }}
