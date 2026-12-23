@@ -61,8 +61,13 @@ GitHub App pushes it, and that App is allowed to bypass the rule.
 ## Good to know
 
 - The repo uses SHA-256 git hashes (64 characters). Expo Update rejects hashes over 40
-  characters, so the publish job runs with `EAS_NO_VCS=1`. The first dry run is also the
-  first time semantic-release meets a SHA-256 repo, so read its log.
+  characters, so the publish job runs with `EAS_NO_VCS=1`. semantic-release itself works on
+  a SHA-256 repo.
+- A good run logs `The next release version is X.Y.Z` and the release notes. If the log
+  stops after `Start step "analyzeCommits"` the run is **not** fine, even though it shows
+  green: semantic-release exited silently. The commit analyzer needs `"presetConfig": {}`
+  in `.releaserc.json`; without it the `conventionalcommits` preset never finishes loading.
+  Nothing is released or published in that case.
 - Only people with write access can run the workflow, and secrets are not given to forks.
 - Two runs never overlap (`concurrency: release`).
 - The release commit has `[skip ci]`, so it does not trigger the other workflows.
