@@ -1,3 +1,20 @@
+## [1.1.0](https://github.com/JasperHv/FoodLog/compare/v1.0.1...v1.1.0) (2026-12-23)
+
+
+### ✨ Features
+
+* **settings:** show the app version on the profile page ([#31](https://github.com/JasperHv/FoodLog/issues/31)) ([017ba56](https://github.com/JasperHv/FoodLog/commit/017ba565a9f5194e67c045626810eacfc3777e7aa2531d91f95aebeac8390a22))
+
+
+### 🐛 Bug Fixes
+
+* **settings:** make the Profile title readable in dark mode ([#32](https://github.com/JasperHv/FoodLog/issues/32)) ([5bff65d](https://github.com/JasperHv/FoodLog/commit/5bff65d9571f30706e4cb80fdac050e9ec3ed4e447a74c664ea161c406ededf7))
+
+
+### 👷 CI/CD
+
+* show dry runs in the release run list ([8270e28](https://github.com/JasperHv/FoodLog/commit/8270e282e03d7eb948e799275d87a830a33bac82a30505492280dbf2bccd3c35))
+
 ## [1.0.1](https://github.com/JasperHv/FoodLog/compare/v1.0.0...v1.0.1) (2026-12-23)
 
 
